@@ -1,8 +1,20 @@
-# 无界 · 沉浸式云观展
+# “神秘”与认知边界
 
-当前交付是 Agent 1 的网页骨架。首页为纯 2D，展馆暂用 DOM 占位；漫游按钮此时不会锁定鼠标，也不会响应 WASD。底图标定、展品数据和 3D 由对应负责人交付。
+正式展名：“神秘”与认知边界；英文按负责人提供的拼写保留为 SIGNS, RITUALS, AND THE UNKOWABLE。首页顺序为主视觉与展名、宣传视频、三个单元、团队介绍。按负责人反馈移除独立设计理念引言区、首屏说明、重复标语与标签。宣传视频按负责人最新授权暂用 `/videos/video_test.mp4`，标注为测试片，提供原生播放控件、默认不自动播放、预加载元数据，离开首页暂停。页面标题和展馆入口共用 `content/exhibition.ts` 的文案。
 
-已验收：`npm run build` 成功，`/` 与 `/exhibition` 静态生成；`npm run typecheck` 通过；Chromium 开发环境 7/7 测试通过，生产环境 6 项通过、1 项开发预览测试按设计跳过。测试确认调用了浏览器转场 API，三次往返保留占位节点，生产环境不显示预览按钮。Canvas 和 WebGL 上下文尚待场景接入后验证。
+团队来自北京大学「视觉艺术与计算美学」课程组，名单与组长标记录入 `content/team.ts`；不虚构成员分工。
+
+首页视觉采用非对称展览长页：错位书法标题、三个不同构图的单元、第三单元的黑白反转；删除装饰英文、箭头与轨道图案，英文仅保留正式展名。样式独立位于 `app/entrance.css`。最新截图保存为 `artifacts/entrance-sequence-desktop.png`、`entrance-sequence-mobile.png`。
+
+标题字体使用本地加载的马善政、站酷小薇与志莽行书；三个 WOFF2 子集合计约 22 KB，原许可证见 `public/fonts/`。新增 `EntranceMotion` 参照 ceramic-journal 的渐显与视差节奏：标题 1.1 秒分层揭示，内容 0.7–0.85 秒入场，滚动视差限制在 30 像素内，移动端减半。不改变原生滚动；支持实时切换减少动态效果，无 JS 时内容仍可阅读，离开首页清理监听与帧请求。
+
+导航锚点由 `useAnchorNavigation` 渐进增强：点击后按距离在 0.68–1.2 秒内平滑抵达，滚轮、触摸、键盘和再次点击可接管或改选；保留 URL hash、到达后的焦点、减少动态效果与无 JS 原生锚点降级。只增强点击，不接管日常滚动。视差先批量读取父容器位置再批量写样式，避免读写交错；标题两行使用同向的轻微视差，英文展名作为从属信息对齐。
+
+并行验收请使用 `npm run test:e2e -- --output .qa-entrance`；首页截图写入 `artifacts/entrance-current/`，避免与其他任务的默认 test-results 目录互相清理。
+
+Agent 2 的 Canvas 已动态接入原有持久宿主。网页回归涵盖三个单元、视频实际播放与离页暂停、团队名单与展示顺序、两页标题、弹窗、导航和三次往返的 Canvas/WebGL 上下文身份。网页测试替换真实锁定请求并模拟浏览器事件，真实鼠标锁定留待联合实测。
+
+本轮最终验证：生产构建成功，类型检查通过；生产环境 12 项通过、1 项开发预览测试按设计跳过。测试确认已删除的衬字和引言不再展示，并保留浏览顺序、成员资料、视频播放、字体、动效、导航与弹窗检查。精简后的截图见 `artifacts/entrance-trimmed-desktop.png`、`entrance-trimmed-mobile.png`。
 
 ## 本地运行
 
@@ -25,7 +37,7 @@ npm start -- --port 3001
 
 ## 页面验收
 
-1. 首页点击“进入展馆”，点击“开始漫游”，确认按钮变成“继续漫游”，占位阶段不申请鼠标锁定。
+1. 首页依次浏览主视觉、测试宣传视频、展厅设计理念与三个单元、团队介绍；也可直接点击“进入展馆”。场景加载完成后启用“开始漫游”；只有浏览器报告真实锁定才记为开始，Esc 解锁后显示“继续漫游”。
 2. 开发模式下点右下角“预览弹窗”。确认淡入、初始焦点位于关闭按钮、Tab 不离开弹窗。
 3. 分别用关闭按钮、Esc、弹窗外空白关闭，确认淡出后焦点回到 `#enter-walk`。
 4. 从展馆返回首页再进入，重复三次；试浏览器后退和前进。弹窗打开后后退离开展馆，再前进，弹窗应保持关闭。
@@ -46,10 +58,10 @@ npm run test:e2e
 ## Agent 2 接入契约
 
 - `app/layout.tsx` 的 `ExhibitionHost` 是唯一持久宿主，在 `PageTransition` 外面。
-- Agent 2 仅交付 `components/scene/ExhibitionCanvas.tsx`，默认导出组件，props 为 `{ active: boolean }`；由 Agent 1 替换宿主当前的 `SceneSlot` import。建议在客户端宿主通过 `next/dynamic`、`ssr: false` 加载。占位适配器在 `components/runtime/SceneSlot.tsx`，不占用场景目录。
+- Agent 2 交付 `components/scene/ExhibitionCanvas.tsx`，默认导出组件，props 为 `{ active: boolean }`；Agent 1 已在客户端宿主通过 `next/dynamic`、`ssr: false` 加载。原占位适配器 `components/runtime/SceneSlot.tsx` 不再挂载。
 - 宿主第一次进馆（含直接访问）才挂载场景，此后保留组件，首页传 `active={false}` 并隐藏、设为 inert。不可添加 pathname key，不可移入 page/template/转场边界。
-- 场景负责 `active=false` 时停止帧循环、清空按键、释放输入；隐藏 DOM 本身不会暂停 R3F。当前自动化只验证占位节点保留，Canvas/WebGL 复用要在场景交付后验收。
-- `#enter-walk` 位于活动展馆页面，作为 Drei `PointerLockControls` 的 selector。锁定须由按钮的用户手势申请；宿主不伪造锁定状态。场景监听实际锁定/失焦后清空按键。
+- 场景负责 `active=false` 时停止帧循环、清空按键、释放输入；隐藏 DOM 本身不会暂停 R3F。自动化已验证三次往返时同一 Canvas 节点和 WebGL 上下文保留。
+- `#enter-walk` 位于活动展馆页面，锁定时保留节点并隐藏；React onClick 经 store 同步转交 Agent 2 注册的处理器。Drei 使用 `selector=":not(*)"` 禁用默认点击绑定，避免重复申请或绑定失效。Agent 2 已确认 [漫游接线契约](docs/walk-input-contract.md)。场景监听实际锁定/失焦后清空按键。
 - 展馆页面的覆盖层默认 `pointer-events: none`，仅操作按钮与链接接收指针，供底层 Canvas 接收射线事件。
 - store 从 `stores/useExhibitionStore.ts` 命名导出；初始值和动作严格沿用 AGENTS.md。宿主同步真实 `pointerlockchange`，弹窗打开时解锁，离开展馆时关闭弹窗、退出调试并解锁。
 

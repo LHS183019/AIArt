@@ -1,0 +1,74 @@
+{
+  "exhibits": [
+    {
+      "id": "blue-test-01",
+      "title": "蓝色单元测试展品",
+      "position": [
+        -11.244,
+        1.5,
+        0.255
+      ],
+      "type": "image",
+      "content": {
+        "url": "/images/exhibits/blue-test-01.jpeg",
+        "description": "蓝色单元测试展品。"
+      }
+    },
+    {
+      "id": "orange-test-01",
+      "title": "橙色单元测试展品",
+      "position": [
+        2.682,
+        1.5,
+        0.255
+      ],
+      "type": "image",
+      "content": {
+        "url": "/images/exhibits/orange-test-01.png",
+        "description": "橙色单元测试展品。"
+      }
+    },
+    {
+      "id": "purple-test-01",
+      "title": "紫色单元测试展品",
+      "position": [
+        17.123,
+        1.5,
+        0.255
+      ],
+      "type": "image",
+      "content": {
+        "url": "/images/exhibits/purple-test-01.jpeg",
+        "description": "紫色单元测试展品。"
+      }
+    },
+    {
+      "id": "video-test-01",
+      "title": "视频测试展品",
+      "position": [
+        0,
+        1.5,
+        -2
+      ],
+      "type": "video",
+      "content": {
+        "url": "/videos/video_test.mp4",
+        "description": "测试视频。"
+      }
+    },
+    {
+      "id": "game-test-01",
+      "title": "互动测试展品",
+      "position": [
+        13,
+        1.5,
+        -2
+      ],
+      "type": "iframe",
+      "content": {
+        "url": "/mini-games/game-01/index.html",
+        "description": "互动内容测试。"
+      }
+    }
+  ]
+}

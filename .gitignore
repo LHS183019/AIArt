@@ -4,6 +4,7 @@ out/
 *.tsbuildinfo
 next-env.d.ts
 test-results/
+.qa-entrance/
 playwright-report/
 .env*
 !.env.example

@@ -3,10 +3,11 @@ import type { ReactNode } from 'react';
 import ExhibitionHost from '@/components/runtime/ExhibitionHost';
 import PageTransition from '@/components/ui/PageTransition';
 import './globals.css';
+import { exhibitionCopy } from '@/content/exhibition';
 
 export const metadata: Metadata = {
-  title: '无界 · 沉浸式云观展',
-  description: '在光与留白之间，重新感知艺术的边界。',
+  title: exhibitionCopy.title,
+  description: exhibitionCopy.introduction,
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
