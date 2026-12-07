@@ -29,7 +29,7 @@ export interface Exhibit {
   title: string;
   position: Position3;
   type: 'image' | 'video' | 'iframe';
-  display: 'popup' | 'scene';
+  display: 'popup' | 'scene' | 'walkthrough';
   content: { url: string; description: string };
 }
 

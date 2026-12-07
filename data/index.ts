@@ -1,5 +1,6 @@
 import layoutJson from './layout.json';
 import exhibitsJson from './exhibits.json';
+import earthHeavenJson from './earth-heaven.json';
 import type { Exhibit, ExhibitsData, Layout, Position2, Position3, Wall } from '../types';
 
 function fail(where: string, message: string): never {
@@ -75,8 +76,9 @@ function readExhibits(value: unknown): ExhibitsData {
     const type = row.type;
     if (type !== 'image' && type !== 'video' && type !== 'iframe') return fail(`${where}.type`, 'expected image, video, or iframe');
     const display = row.display;
-    if (display !== 'popup' && display !== 'scene') return fail(`${where}.display`, 'expected popup or scene');
+    if (display !== 'popup' && display !== 'scene' && display !== 'walkthrough') return fail(`${where}.display`, 'expected popup, scene, or walkthrough');
     if (display === 'scene' && type !== 'iframe') return fail(where, 'scene installation requires type iframe');
+    if (display === 'walkthrough' && type !== 'image') return fail(where, 'walkthrough requires a wall image');
     const content = object(row.content, `${where}.content`);
     return { id, title: string(row.title, `${where}.title`), position: tuple(row.position, 3, `${where}.position`), type, display,
       content: { url: string(content.url, `${where}.content.url`), description: string(content.description, `${where}.content.description`) } };
@@ -90,3 +92,49 @@ export const { exhibits } = readExhibits(exhibitsJson);
 export function getExhibit(id: string): Exhibit | undefined {
   return exhibits.find(exhibit => exhibit.id === id);
 }
+
+function readEarthHeaven(value: unknown) {
+  const where = 'data/earth-heaven.json';
+  const row = object(value, where);
+  const exhibit = getExhibit(string(row.exhibitId, `${where}.exhibitId`));
+  if (exhibit?.display !== 'walkthrough') return fail(`${where}.exhibitId`, 'expected a walkthrough exhibit');
+
+  const wall = object(row.wall, `${where}.wall`);
+  const segments = records(wall.segments, `${where}.wall.segments`).map((id, index) => {
+    const segment = layout.walls.find((candidate) => candidate.id === id);
+    return segment ?? fail(`${where}.wall.segments[${index}]`, 'unknown wall segment');
+  });
+  const bottom = positive(wall.bottom, `${where}.wall.bottom`);
+  const height = positive(wall.height, `${where}.wall.height`);
+  const inset = positive(wall.inset, `${where}.wall.inset`);
+  const start = segments[0]?.start;
+  const end = segments.at(-1)?.end;
+  if (!start || !end) return fail(`${where}.wall`, 'expected a continuous wall run');
+  const dx = end[0] - start[0];
+  const dz = end[1] - start[1];
+  const length = Math.hypot(dx, dz);
+  if (length <= inset * 2 || segments.some(({ start: a, end: b, height: wallHeight }, i) =>
+    bottom + height > wallHeight || (i > 0 && a.some((n, axis) => n !== segments[i - 1].end[axis])) ||
+    Math.abs((b[0] - start[0]) * dz - (b[1] - start[1]) * dx) > 0.001)) {
+    return fail(`${where}.wall`, 'mural must fit on a straight continuous wall run');
+  }
+
+  const stars = records(row.stars, `${where}.stars`).map((star, index) => tuple(star, 2, `${where}.stars[${index}]`));
+  const revealAreas = records(row.revealAreas, `${where}.revealAreas`).map((area, index) => {
+    const [left, right] = tuple(area, 2, `${where}.revealAreas[${index}]`);
+    if (left < 0 || right > 1 || left >= right) return fail(`${where}.revealAreas[${index}]`, 'expected a normalized left-to-right interval');
+    return [left, right] as Position2;
+  });
+  if (!stars.length || stars.length !== revealAreas.length) return fail(where, 'expected one reveal area per star');
+
+  return {
+    exhibit, stars, revealAreas,
+    wall: { start, end, length, width: length - inset * 2, bottom, height, rotation: -Math.atan2(dz, dx) },
+    triggerRadius: positive(row.triggerRadius, `${where}.triggerRadius`),
+    revealSeconds: positive(row.revealSeconds, `${where}.revealSeconds`),
+    holdSeconds: positive(row.holdSeconds, `${where}.holdSeconds`),
+    fadeSeconds: positive(row.fadeSeconds, `${where}.fadeSeconds`),
+  };
+}
+
+export const earthHeaven = readEarthHeaven(earthHeavenJson);

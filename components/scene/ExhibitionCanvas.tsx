@@ -6,6 +6,7 @@ import { Bloom, EffectComposer } from '@react-three/postprocessing';
 import { layout } from '@/data';
 import DebugFloorplan from './DebugFloorplan';
 import Exhibits from './Exhibits';
+import EarthHeaven from './EarthHeaven';
 import ExhibitWallGlow from './ExhibitWallGlow';
 import ExitMarkers from './ExitMarkers';
 import Installation from './Installation';
@@ -44,6 +45,7 @@ function Exhibition({ active }: { active: boolean }) {
       <DebugFloorplan player={player} overview={overview} />
       <ExitMarkers player={player} overview={overview} environment={environment} />
       <Suspense fallback={null}><Exhibits active={active} lights={exhibitLights} /></Suspense>
+      <Suspense fallback={null}><EarthHeaven active={active} player={player} environment={environment} /></Suspense>
       <EffectComposer multisampling={0}>
         <Bloom intensity={0.57} luminanceThreshold={0.43} luminanceSmoothing={0.24} mipmapBlur />
       </EffectComposer>

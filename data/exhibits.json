@@ -49,9 +49,9 @@
       "id": "video-test-01",
       "title": "视频测试展品",
       "position": [
-        0,
+        -2.734,
         1.5,
-        -2
+        -1.726
       ],
       "type": "video",
       "content": {
@@ -64,9 +64,9 @@
       "id": "game-test-01",
       "title": "赋物工作室",
       "position": [
-        13,
+        1.109,
         1.5,
-        -2
+        -2.999
       ],
       "type": "iframe",
       "content": {
@@ -74,6 +74,21 @@
         "description": "选择材料、形状与符号，制作一张属于你的守护印。"
       },
       "display": "scene"
+    },
+    {
+      "id": "earth-heaven-01",
+      "title": "地户·天门",
+      "position": [
+        5.25,
+        1.5,
+        -0.55
+      ],
+      "type": "image",
+      "content": {
+        "url": "/images/exhibits/earth-heaven-scroll.svg",
+        "description": "循星而行，照亮长卷。"
+      },
+      "display": "walkthrough"
     }
   ]
 }

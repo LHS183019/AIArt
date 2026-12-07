@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { MathUtils, Vector3, type Camera } from 'three';
-import { exhibits } from '@/data';
+import { earthHeaven, exhibits } from '@/data';
+import { useEarthHeaven } from '@/stores/useEarthHeaven';
 import { useExhibitionStore } from '@/stores/useExhibitionStore';
 import { nearestWallDistance } from './walls';
 
@@ -43,6 +44,7 @@ export default function useExhibitLights(player: Camera, overview: RefObject<num
     const motion = reducedMotion.current ? 0 : 1;
     const mapVisibility = MathUtils.smoothstep(overview.current, 0.16, 0.8);
     const { activeExhibitId, closingExhibitId, activeInstallationId } = useExhibitionStore.getState();
+    const walkthroughId = useEarthHeaven.getState().active ? earthHeaven.exhibit.id : null;
     for (const light of lights) {
       const [x, y, z] = light.exhibit.position;
       const t = time.current;
@@ -54,7 +56,8 @@ export default function useExhibitLights(player: Camera, overview: RefObject<num
       );
       light.brightness = 1 + motion * (0.27 * Math.sin(t * 1.15 + phase) + 0.10 * Math.sin(t * 2.07 + phase * 2));
 
-      const targetFade = activeExhibitId === light.exhibit.id || closingExhibitId === light.exhibit.id ? 0 : 1;
+      const isPresenting = light.exhibit.id === activeExhibitId || light.exhibit.id === closingExhibitId || light.exhibit.id === walkthroughId;
+      const targetFade = isPresenting ? 0 : 1;
       light.popupFade = motion && Math.abs(light.popupFade - targetFade) > 0.005
         ? MathUtils.damp(light.popupFade, targetFade, 5.5, step)
         : targetFade;

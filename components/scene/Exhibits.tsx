@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import { Html } from '@react-three/drei';
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import { AdditiveBlending, Mesh, Ray, Sphere, Vector3, type Group, type Intersection, type PlaneGeometry, type Raycaster, type ShaderMaterial } from 'three';
+import { useEarthHeaven } from '@/stores/useEarthHeaven';
 import { useExhibitionStore } from '@/stores/useExhibitionStore';
 import type { ExhibitLight } from './useExhibitLights';
 import { nearestWallDistance } from './walls';
@@ -51,8 +52,8 @@ function ExhibitOrb({ light, active, debug }: { light: ExhibitLight; active: boo
     const lightMesh = halo.current;
     if (!hitTarget || !lightMesh || !group.current) return;
     group.current.position.copy(light.position);
-    hitTarget.visible = light.visibility > MIN_VISIBILITY;
-    lightMesh.visible = hitTarget.visible;
+    lightMesh.visible = light.visibility > MIN_VISIBILITY;
+    hitTarget.visible = lightMesh.visible && !(exhibit.display === 'walkthrough' && useEarthHeaven.getState().active);
     if (!lightMesh.visible) return;
     lightMesh.quaternion.copy(camera.quaternion);
     lightMesh.material.uniforms.presence.value = light.visibility;
@@ -65,11 +66,13 @@ function ExhibitOrb({ light, active, debug }: { light: ExhibitLight; active: boo
     if (!active || !orb.current?.visible || event.button !== 0 || !document.hasFocus() || document.hidden ||
       document.pointerLockElement !== canvas || !state.isPointerLocked || state.isPopupOpen || state.closingExhibitId ||
       state.isDebugMode || state.exitPrompt || state.activeInstallationId) return;
+    if (exhibit.display === 'walkthrough' && useEarthHeaven.getState().active) return;
     if (event.distance >= nearestWallDistance(event.ray.origin, event.ray.direction)) return;
 
     // Intersections arrive nearest first. Ignore hidden or blocked orbs entirely.
     event.stopPropagation();
-    if (exhibit.display === 'scene') state.enterInstallation(exhibit.id);
+    if (exhibit.display === 'walkthrough') useEarthHeaven.getState().start();
+    else if (exhibit.display === 'scene') state.enterInstallation(exhibit.id);
     else state.openExhibit(exhibit.id);
   };
 
@@ -112,7 +115,7 @@ export default function Exhibits({ active, lights }: { active: boolean; lights: 
       camera.getWorldDirection(ray.direction);
       let nearest = nearestWallDistance(ray.origin, ray.direction);
       for (const light of lights) {
-        if (light.visibility <= MIN_VISIBILITY) continue;
+        if (light.visibility <= MIN_VISIBILITY || (light.exhibit.display === 'walkthrough' && useEarthHeaven.getState().active)) continue;
         target.current.center.copy(light.position);
         if (!ray.intersectSphere(target.current, hit.current)) continue;
         const distance = ray.origin.distanceTo(hit.current);
