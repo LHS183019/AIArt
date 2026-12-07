@@ -1,0 +1,980 @@
+{
+  "openFrames": [
+    {
+      "angle": 178.00000015707386,
+      "phase": "lifting",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "lifting",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "lifting",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "lifting",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "lifting",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "lifting",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "lifting",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "lifting",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "lifting",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "lifting",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "lifting",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "lifting",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "lifting",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "lifting",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "lifting",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "lifting",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "lifting",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "lifting",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "lifting",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "lifting",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "lifting",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "lifting",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "lifting",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "lifting",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "lifting",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "lifting",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "lifting",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "lifting",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "lifting",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 175.93056814596957,
+      "phase": "opening",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 159.7669827267354,
+      "phase": "opening",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 144.36625115585935,
+      "phase": "opening",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 128.0598901609707,
+      "phase": "opening",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 114.55124828412386,
+      "phase": "opening",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 101.27527871079128,
+      "phase": "opening",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 89.82324792671452,
+      "phase": "opening",
+      "inside": "visible",
+      "outside": "hidden"
+    },
+    {
+      "angle": 79.38602544441284,
+      "phase": "opening",
+      "inside": "visible",
+      "outside": "hidden"
+    },
+    {
+      "angle": 69.38595487384589,
+      "phase": "opening",
+      "inside": "visible",
+      "outside": "hidden"
+    },
+    {
+      "angle": 60.46139719534381,
+      "phase": "opening",
+      "inside": "visible",
+      "outside": "hidden"
+    },
+    {
+      "angle": 52.985052117425994,
+      "phase": "opening",
+      "inside": "visible",
+      "outside": "hidden"
+    },
+    {
+      "angle": 45.94815733382498,
+      "phase": "opening",
+      "inside": "visible",
+      "outside": "hidden"
+    },
+    {
+      "angle": 39.76297109122515,
+      "phase": "opening",
+      "inside": "visible",
+      "outside": "hidden"
+    },
+    {
+      "angle": 34.3441231647476,
+      "phase": "opening",
+      "inside": "visible",
+      "outside": "hidden"
+    },
+    {
+      "angle": 29.869823729536638,
+      "phase": "opening",
+      "inside": "visible",
+      "outside": "hidden"
+    },
+    {
+      "angle": 25.706299976265196,
+      "phase": "opening",
+      "inside": "visible",
+      "outside": "hidden"
+    },
+    {
+      "angle": 22.080443664886193,
+      "phase": "opening",
+      "inside": "visible",
+      "outside": "hidden"
+    },
+    {
+      "angle": 19.100366168389737,
+      "phase": "opening",
+      "inside": "visible",
+      "outside": "hidden"
+    },
+    {
+      "angle": 16.337861108862516,
+      "phase": "opening",
+      "inside": "visible",
+      "outside": "hidden"
+    },
+    {
+      "angle": 13.94031746749954,
+      "phase": "opening",
+      "inside": "visible",
+      "outside": "hidden"
+    },
+    {
+      "angle": 11.975998267097529,
+      "phase": "opening",
+      "inside": "visible",
+      "outside": "hidden"
+    },
+    {
+      "angle": 10.260507641615273,
+      "phase": "opening",
+      "inside": "visible",
+      "outside": "hidden"
+    },
+    {
+      "angle": 8.591119055180043,
+      "phase": "opening",
+      "inside": "visible",
+      "outside": "hidden"
+    },
+    {
+      "angle": 7.310074290220255,
+      "phase": "opening",
+      "inside": "visible",
+      "outside": "hidden"
+    },
+    {
+      "angle": 6.131632102646951,
+      "phase": "opening",
+      "inside": "visible",
+      "outside": "hidden"
+    },
+    {
+      "angle": 5.173577450712396,
+      "phase": "opening",
+      "inside": "visible",
+      "outside": "hidden"
+    },
+    {
+      "angle": 4.2961724028767625,
+      "phase": "opening",
+      "inside": "visible",
+      "outside": "hidden"
+    },
+    {
+      "angle": 3.5865381854628664,
+      "phase": "opening",
+      "inside": "visible",
+      "outside": "hidden"
+    },
+    {
+      "angle": 2.9406108508071163,
+      "phase": "opening",
+      "inside": "visible",
+      "outside": "hidden"
+    },
+    {
+      "angle": 2.3921165894438325,
+      "phase": "opening",
+      "inside": "visible",
+      "outside": "hidden"
+    },
+    {
+      "angle": 1.9285725475037732,
+      "phase": "opening",
+      "inside": "visible",
+      "outside": "hidden"
+    },
+    {
+      "angle": 1.56005369252124,
+      "phase": "opening",
+      "inside": "visible",
+      "outside": "hidden"
+    },
+    {
+      "angle": 1.2137467187649722,
+      "phase": "opening",
+      "inside": "visible",
+      "outside": "hidden"
+    },
+    {
+      "angle": 0.9587062724147833,
+      "phase": "opening",
+      "inside": "visible",
+      "outside": "hidden"
+    },
+    {
+      "angle": 0.734803963940496,
+      "phase": "opening",
+      "inside": "visible",
+      "outside": "hidden"
+    },
+    {
+      "angle": 0.5528271562466577,
+      "phase": "opening",
+      "inside": "visible",
+      "outside": "hidden"
+    },
+    {
+      "angle": 0.4144984036649142,
+      "phase": "opening",
+      "inside": "visible",
+      "outside": "hidden"
+    },
+    {
+      "angle": 0.2974694224213143,
+      "phase": "opening",
+      "inside": "visible",
+      "outside": "hidden"
+    },
+    {
+      "angle": 0.20664923846061714,
+      "phase": "opening",
+      "inside": "visible",
+      "outside": "hidden"
+    },
+    {
+      "angle": 0.1413201775496299,
+      "phase": "opening",
+      "inside": "visible",
+      "outside": "hidden"
+    },
+    {
+      "angle": 0.09229778367783714,
+      "phase": "opening",
+      "inside": "visible",
+      "outside": "hidden"
+    },
+    {
+      "angle": 0.05492944699054039,
+      "phase": "opening",
+      "inside": "visible",
+      "outside": "hidden"
+    },
+    {
+      "angle": 0.03092252920087963,
+      "phase": "opening",
+      "inside": "visible",
+      "outside": "hidden"
+    },
+    {
+      "angle": 0.013275431875617812,
+      "phase": "opening",
+      "inside": "visible",
+      "outside": "hidden"
+    },
+    {
+      "angle": 0.005190396004002116,
+      "phase": "opening",
+      "inside": "visible",
+      "outside": "hidden"
+    },
+    {
+      "angle": 0.0013534523625621873,
+      "phase": "opening",
+      "inside": "visible",
+      "outside": "hidden"
+    },
+    {
+      "angle": 0.0000933222197552357,
+      "phase": "opening",
+      "inside": "visible",
+      "outside": "hidden"
+    },
+    {
+      "angle": 0,
+      "phase": "open",
+      "inside": "visible",
+      "outside": "hidden"
+    },
+    {
+      "angle": 0,
+      "phase": "open",
+      "inside": "visible",
+      "outside": "hidden"
+    },
+    {
+      "angle": 0,
+      "phase": "open",
+      "inside": "visible",
+      "outside": "hidden"
+    },
+    {
+      "angle": 0,
+      "phase": "open",
+      "inside": "visible",
+      "outside": "hidden"
+    },
+    {
+      "angle": 0,
+      "phase": "open",
+      "inside": "visible",
+      "outside": "hidden"
+    },
+    {
+      "angle": 0,
+      "phase": "open",
+      "inside": "visible",
+      "outside": "hidden"
+    },
+    {
+      "angle": 0,
+      "phase": "open",
+      "inside": "visible",
+      "outside": "hidden"
+    }
+  ],
+  "closeFrames": [
+    {
+      "angle": 0,
+      "phase": "open",
+      "inside": "visible",
+      "outside": "hidden"
+    },
+    {
+      "angle": 0,
+      "phase": "open",
+      "inside": "visible",
+      "outside": "hidden"
+    },
+    {
+      "angle": 0,
+      "phase": "closing",
+      "inside": "visible",
+      "outside": "hidden"
+    },
+    {
+      "angle": 13.459858111495686,
+      "phase": "closing",
+      "inside": "visible",
+      "outside": "hidden"
+    },
+    {
+      "angle": 32.13055491626774,
+      "phase": "closing",
+      "inside": "visible",
+      "outside": "hidden"
+    },
+    {
+      "angle": 49.59019004418467,
+      "phase": "closing",
+      "inside": "visible",
+      "outside": "hidden"
+    },
+    {
+      "angle": 66.67401727956967,
+      "phase": "closing",
+      "inside": "visible",
+      "outside": "hidden"
+    },
+    {
+      "angle": 82.14781012288108,
+      "phase": "closing",
+      "inside": "visible",
+      "outside": "hidden"
+    },
+    {
+      "angle": 95.20407420294629,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 107.49448321789559,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 118.22758003890173,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 127.51679211112939,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 135.0634047758967,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 142.32215926780282,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 147.49502367896815,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 152.52122920309844,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 156.77860634553588,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 160.3782577348639,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 163.25216552337045,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 165.97802799740649,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 167.89851204679485,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 169.8448664006373,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 171.2942537867266,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 172.58807200490799,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 173.6075514243929,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 174.46253949682665,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 175.21686413708824,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 175.8358988485795,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 176.34022029313562,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 176.74747365381464,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 177.05574111799885,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 177.3160633363328,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 177.50782714976725,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 177.66444640097538,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 177.78098110677718,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 177.86079463581876,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 177.92292263299248,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 177.9588655048293,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 177.98206696169254,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 177.99367055814096,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 177.99883576155048,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 177.99996580055466,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    },
+    {
+      "angle": 178.00000015707386,
+      "phase": "closing",
+      "inside": "hidden",
+      "outside": "visible"
+    }
+  ],
+  "violations": [],
+  "completed": true
+}

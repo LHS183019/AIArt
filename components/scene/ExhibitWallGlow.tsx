@@ -3,6 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import { AdditiveBlending, DoubleSide, MathUtils, Vector3, type Camera, type Mesh, type PlaneGeometry, type ShaderMaterial } from 'three';
 import { distanceAlongWall, walls } from './walls';
 import { MAX_FLOAT_OFFSET, type ExhibitLight } from './useExhibitLights';
+import { WALL_RIPPLE_ORDER } from './WallRipples';
 
 const LIGHT_RADIUS = 3;
 const PATCH_RADIUS = LIGHT_RADIUS + MAX_FLOAT_OFFSET;
@@ -84,10 +85,11 @@ function WallPatch({ patch, player, overview, environment }: {
 
   return (
     <mesh ref={mesh} name={`glow-${light.exhibit.id}-${wall.id}`} visible={false}
-      position={patch.position} rotation-y={patch.rotation} renderOrder={2}>
+      position={patch.position} rotation-y={patch.rotation} renderOrder={WALL_RIPPLE_ORDER + 1}>
       <planeGeometry args={[patch.width, patch.height]} />
       <shaderMaterial vertexShader={vertexShader} fragmentShader={fragmentShader} uniforms={uniforms}
-        side={DoubleSide} blending={AdditiveBlending} transparent depthWrite={false} toneMapped={false} />
+        side={DoubleSide} blending={AdditiveBlending} transparent depthWrite={false} toneMapped={false}
+        polygonOffset polygonOffsetFactor={-1} polygonOffsetUnits={-1} />
     </mesh>
   );
 }

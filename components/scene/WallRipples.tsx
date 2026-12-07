@@ -4,6 +4,14 @@ import { DoubleSide, MathUtils, type Camera, type Mesh, type ShaderMaterial } fr
 import { distanceAlongWall, walls } from './walls';
 
 const REVEAL_DISTANCE = 5.6;
+// The transparent render queue keeps this depth mask after the other scene visuals.
+const WALL_MASK_ORDER = 6;
+export const WALL_RIPPLE_ORDER = WALL_MASK_ORDER + 1;
+
+const wallMaskPositions = new Float32Array(walls.flatMap(({ start: [ax, az], end: [bx, bz], height }) => [
+  ax, 0, az, bx, 0, bz, bx, height, bz,
+  ax, 0, az, bx, height, bz, ax, height, az,
+]));
 
 const vertexShader = /* glsl */ `
   varying vec2 wallUv;
@@ -81,16 +89,32 @@ function Ripple({ wall, player, overview, environment }: {
   });
 
   return (
-    <mesh ref={mesh} visible={false}
+    <mesh ref={mesh} visible={false} renderOrder={WALL_RIPPLE_ORDER}
       position={[(wall.start[0] + wall.end[0]) / 2, wall.height / 2, (wall.start[1] + wall.end[1]) / 2]}
       rotation={[0, -Math.atan2(wall.tangentZ, wall.tangentX), 0]}>
       <planeGeometry args={[wall.length, wall.height]} />
       <shaderMaterial ref={material} uniforms={uniforms} vertexShader={vertexShader} fragmentShader={fragmentShader}
-        side={DoubleSide} transparent depthWrite={false} toneMapped={false} />
+        side={DoubleSide} transparent depthWrite={false} toneMapped={false}
+        polygonOffset polygonOffsetFactor={-1} polygonOffsetUnits={-1} />
     </mesh>
   );
 }
 
 export default function WallRipples({ player, overview, environment }: { player: Camera; overview: RefObject<number>; environment: RefObject<number> }) {
-  return <group name="wall-ripples">{walls.map((wall) => <Ripple key={wall.id} wall={wall} player={player} overview={overview} environment={environment} />)}</group>;
+  const depthMask = useRef<Mesh>(null);
+  useFrame(() => {
+    if (depthMask.current) depthMask.current.visible = overview.current < 0.36 && environment.current > 0;
+  });
+
+  return (
+    <group name="wall-ripples">
+      <mesh ref={depthMask} name="wall-depth-mask" visible={false} renderOrder={WALL_MASK_ORDER}>
+        <bufferGeometry>
+          <bufferAttribute attach="attributes-position" args={[wallMaskPositions, 3]} />
+        </bufferGeometry>
+        <meshBasicMaterial colorWrite={false} side={DoubleSide} transparent />
+      </mesh>
+      {walls.map((wall) => <Ripple key={wall.id} wall={wall} player={player} overview={overview} environment={environment} />)}
+    </group>
+  );
 }

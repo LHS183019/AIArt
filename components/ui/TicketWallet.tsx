@@ -54,6 +54,8 @@ function WalletPanel() {
   const [phase, setPhase] = useState('lifting');
   const [page, setPage] = useState(0);
   const dialog = useRef<HTMLDialogElement>(null);
+  const insideCover = useRef<HTMLDivElement>(null);
+  const outsideCover = useRef<HTMLDivElement>(null);
   const selectedButton = useRef<string | null>(null);
   const returnFocus = useRef(false);
   const selectionRef = useRef(selected);
@@ -144,11 +146,18 @@ function WalletPanel() {
         <motion.div className="wallet-object" initial={{ y: '110vh', rotateX: 18, rotateZ: -7, scale: 0.9 }} animate={lift}>
           <motion.div className="wallet-book" initial={{ x: '-24%' }} animate={balance}>
             <div className="wallet-leaf wallet-leaf--right"><div className="wallet-lining"/>{pockets('right')}</div>
-            <motion.div className="wallet-leaf wallet-leaf--left" initial={{ rotateY: 178 }} animate={fold}>
-              <div className="wallet-leaf-inside"><div className="wallet-lining"/>{pockets('left')}</div>
-              <div className="wallet-cover"><span className="wallet-cover-mark">票夹</span><span className="wallet-cover-title">“神秘”与认知边界</span><span className="wallet-cover-stitch"/></div>
+            <motion.div className="wallet-leaf wallet-leaf--left" initial={{ rotateY: 178 }} animate={fold}
+              onUpdate={(latest) => {
+                // Switch both complete faces at the same physical hinge angle.
+                // CSS-only backface culling can leave the outer border behind.
+                const outsideFacing = Number(latest.rotateY) > 90;
+                if (insideCover.current) insideCover.current.style.visibility = outsideFacing ? 'hidden' : 'visible';
+                if (outsideCover.current) outsideCover.current.style.visibility = outsideFacing ? 'visible' : 'hidden';
+              }}>
+              <div ref={insideCover} className="wallet-leaf-inside" style={{ visibility: 'hidden' }}><div className="wallet-lining"/>{pockets('left')}</div>
+              <div ref={outsideCover} className="wallet-cover"><span className="wallet-cover-stitch"/></div>
             </motion.div>
-            <div className="wallet-spine"><span aria-label={`${tickets.length} 张票卡`}>{String(tickets.length).padStart(2, '0')}</span><span className="wallet-spine-label">我的票夹</span></div>
+            <div className="wallet-spine" aria-hidden="true"/>
             {tickets.length > 6 && <div className="wallet-page-tabs" inert={selected !== null || phase !== 'open'}>
               <button disabled={page === 0} onClick={() => setPage(page - 1)} aria-label="前一页票卡">前页</button>
               <span>{page + 1}/{Math.ceil(tickets.length / 6)}</span>

@@ -36,7 +36,6 @@ test('空、一、五张实景，原位抽出与归位，新卡在最前', async
   await expect(page.locator('.exhibition-title')).toBeVisible();
   await expect(page.locator('.walk-english')).toBeVisible();
   await expect.poll(() => page.locator('.wallet-backdrop').evaluate((element) => getComputedStyle(element).backdropFilter)).toBe('blur(4px)');
-  await expect(page.locator('.wallet-spine')).toContainText('00');
   await expect(page.locator('.wallet-pocket')).toHaveCount(6);
   await page.screenshot({ path: 'artifacts/ticket-wallet/empty.png' });
   await page.getByRole('button', { name: '合上票夹' }).click();

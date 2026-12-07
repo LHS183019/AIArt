@@ -9,7 +9,7 @@ import Exhibits from './Exhibits';
 import ExhibitWallGlow from './ExhibitWallGlow';
 import ExitMarkers from './ExitMarkers';
 import Installation from './Installation';
-import Roaming from './Roaming';
+import Roaming, { computePointer } from './Roaming';
 import Stardust from './Stardust';
 import WallRipples from './WallRipples';
 import useExhibitLights from './useExhibitLights';
@@ -30,13 +30,14 @@ function Exhibition({ active }: { active: boolean }) {
   const overview = useOverviewCamera(active, player);
   const environment = useRef(1);
   const installationOrb = useRef(1);
+  const installationDragging = useRef(false);
   const exhibitLights = useExhibitLights(player, overview, environment, installationOrb);
 
   return (
     <>
       <color attach="background" args={['#000']} />
-      <Roaming active={active} camera={player} overview={overview} />
-      <Installation active={active} player={player} environment={environment} installationOrb={installationOrb} />
+      <Roaming active={active} camera={player} overview={overview} installationDragging={installationDragging} />
+      <Installation active={active} player={player} environment={environment} installationOrb={installationOrb} partDragging={installationDragging} />
       <Stardust environment={environment} />
       <WallRipples player={player} overview={overview} environment={environment} />
       <ExhibitWallGlow player={player} overview={overview} lights={exhibitLights} environment={environment} />
@@ -60,12 +61,6 @@ export default function ExhibitionCanvas({ active }: { active: boolean }) {
 }
 
 function canvasEvents(store: Parameters<typeof events>[0]) {
-  const base = events(store);
-  return { ...base, enabled: false, compute(...[event, state, previous]: Parameters<NonNullable<typeof base.compute>>) {
-    if (document.pointerLockElement === state.gl.domElement) {
-      state.pointer.set(0, 0);
-      state.raycaster.setFromCamera(state.pointer, state.camera);
-    } else base.compute?.(event, state, previous);
-  } };
+  return { ...events(store), enabled: false, compute: computePointer };
 }
 

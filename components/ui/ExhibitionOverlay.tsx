@@ -27,6 +27,8 @@ export default function ExhibitionOverlay() {
   useEffect(() => { if (locked) setStarted(true); }, [locked]);
   const presenting = popupOpen || Boolean(installation);
   const roamingView = locked || walletFromWalk;
+  const showAim = (roamingView && !presenting && !debug && !exitPending) || (locked && installation === 'operating');
+  const showHand = !installation && aimingAtExhibit;
 
   return (
     <main className={`exhibition-overlay${roamingView ? ' is-walking' : ''}${debug ? ' is-overview' : ''}${presenting ? ' is-presenting' : ''}`}>
@@ -43,9 +45,9 @@ export default function ExhibitionOverlay() {
           onClick={() => enterInstallation(workshop.id)}>操作《{workshop.title}》</button>}
         <p className="walk-status" role="status">{walkReady ? '' : '展馆加载中…'}</p>
       </section>
-      {roamingView && !debug && !presenting && !exitPending && (
-        <span className={`crosshair${aimingAtExhibit ? ' crosshair--hand' : ''}`} aria-hidden="true">
-          {aimingAtExhibit && <svg viewBox="0 0 24 24" width="21" height="21" focusable="false">
+      {showAim && (
+        <span className={`crosshair${showHand ? ' crosshair--hand' : ''}`} aria-hidden="true">
+          {showHand && <svg viewBox="0 0 24 24" width="21" height="21" focusable="false">
             <path d="M8.8 23c-.3-1.5-.9-2.2-1.9-3.3-1.2-1.3-2-2.9-2.7-4.5l-1.5-3.6c-.3-.7.2-1.3.9-1.3.9 0 1.6.6 2 1.3l1.5 2.2c.3.4.8.2.8-.3L7.6 4a1.2 1.2 0 0 1 2.4-.1l.4 7.3a.3.3 0 0 0 .6 0l-.1-9a1.3 1.3 0 0 1 2.6 0l.3 9a.3.3 0 0 0 .6 0l.2-7.3a1.2 1.2 0 0 1 2.4.1l.1 7.9a.3.3 0 0 0 .6 0l.5-5.1a1.1 1.1 0 0 1 2.2.1l-.1 7.1c0 2.6-.4 4.5-1.3 6.5-.4.8-.5 1.6-.3 2.5Z" />
           </svg>}
         </span>

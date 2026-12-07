@@ -84,7 +84,7 @@ export default function useOverviewCamera(active: boolean, player: RootState['ca
 
     const progress = MathUtils.clamp(amount.current, 0, 1);
     if (progress === 0) {
-      if (state.camera !== player) set({ camera: player });
+      if (state.camera === cameras.observer) set({ camera: player });
       return;
     }
 
