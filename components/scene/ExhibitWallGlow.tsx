@@ -57,8 +57,8 @@ function wallPatches(lights: ExhibitLight[]) {
   });
 }
 
-function WallPatch({ patch, player, overview }: {
-  patch: ReturnType<typeof wallPatches>[number]; player: Camera; overview: RefObject<number>;
+function WallPatch({ patch, player, overview, environment }: {
+  patch: ReturnType<typeof wallPatches>[number]; player: Camera; overview: RefObject<number>; environment: RefObject<number>;
 }) {
   const mesh = useRef<Mesh<PlaneGeometry, ShaderMaterial>>(null);
   const { light, wall } = patch;
@@ -76,7 +76,7 @@ function WallPatch({ patch, player, overview }: {
     const lightSide = (light.position.z - az) * wall.tangentX - (light.position.x - ax) * wall.tangentZ;
     const overviewFade = 1 - MathUtils.smoothstep(overview.current, 0.02, 0.36);
     const strength = playerSide * lightSide >= 0
-      ? light.proximity * light.brightness * light.popupFade * overviewFade
+      ? light.proximity * light.brightness * light.popupFade * light.installationFade * overviewFade * environment.current
       : 0;
     surface.visible = strength > 0.001;
     surface.material.uniforms.strength.value = strength;
@@ -92,11 +92,11 @@ function WallPatch({ patch, player, overview }: {
   );
 }
 
-export default function ExhibitWallGlow({ player, overview, lights }: {
-  player: Camera; overview: RefObject<number>; lights: ExhibitLight[];
+export default function ExhibitWallGlow({ player, overview, lights, environment }: {
+  player: Camera; overview: RefObject<number>; lights: ExhibitLight[]; environment: RefObject<number>;
 }) {
   const patches = useMemo(() => wallPatches(lights), [lights]);
   return <group name="exhibit-wall-glow">{patches.map((patch) =>
-    <WallPatch key={`${patch.light.exhibit.id}:${patch.wall.id}`} patch={patch} player={player} overview={overview} />,
+    <WallPatch key={`${patch.light.exhibit.id}:${patch.wall.id}`} patch={patch} player={player} overview={overview} environment={environment} />,
   )}</group>;
 }

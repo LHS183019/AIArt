@@ -74,8 +74,11 @@ function readExhibits(value: unknown): ExhibitsData {
     unique(id, ids, where);
     const type = row.type;
     if (type !== 'image' && type !== 'video' && type !== 'iframe') return fail(`${where}.type`, 'expected image, video, or iframe');
+    const display = row.display;
+    if (display !== 'popup' && display !== 'scene') return fail(`${where}.display`, 'expected popup or scene');
+    if (display === 'scene' && type !== 'iframe') return fail(where, 'scene installation requires type iframe');
     const content = object(row.content, `${where}.content`);
-    return { id, title: string(row.title, `${where}.title`), position: tuple(row.position, 3, `${where}.position`), type,
+    return { id, title: string(row.title, `${where}.title`), position: tuple(row.position, 3, `${where}.position`), type, display,
       content: { url: string(content.url, `${where}.content.url`), description: string(content.description, `${where}.content.description`) } };
   });
   return { exhibits };

@@ -3,13 +3,38 @@
 import { useEffect, useRef } from 'react';
 import { Html } from '@react-three/drei';
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
-import { Mesh, Ray, Sphere, Vector3, type Group, type Intersection, type MeshBasicMaterial, type Raycaster, type SphereGeometry } from 'three';
+import { AdditiveBlending, Mesh, Ray, Sphere, Vector3, type Group, type Intersection, type PlaneGeometry, type Raycaster, type ShaderMaterial } from 'three';
 import { useExhibitionStore } from '@/stores/useExhibitionStore';
 import type { ExhibitLight } from './useExhibitLights';
 import { nearestWallDistance } from './walls';
 
 const RADIUS = 0.13;
 const MIN_VISIBILITY = 0.008;
+const HALO_SIZE = 1.32;
+const lightUniforms = { presence: { value: 0 }, orbIntensity: { value: 1 } };
+
+const lightVertex = /* glsl */ `
+  varying vec2 lightOffset;
+  void main() {
+    lightOffset = position.xy;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+
+const lightFragment = /* glsl */ `
+  uniform float presence;
+  uniform float orbIntensity;
+  varying vec2 lightOffset;
+  void main() {
+    float radiusSquared = dot(lightOffset, lightOffset);
+    float core = 0.91 * exp(-radiusSquared * 980.0);
+    float shoulder = 0.24 * exp(-radiusSquared * 170.0);
+    float halo = 0.108 * exp(-radiusSquared * 47.0);
+    float tail = 0.018 * exp(-radiusSquared * 18.0);
+    float edge = 1.0 - smoothstep(0.16, 0.43, radiusSquared);
+    gl_FragColor = vec4(vec3(orbIntensity * 1.45), presence * 0.75 * (core + shoulder + halo + tail) * edge);
+  }
+`;
 
 function raycastVisibleOrb(this: Mesh, raycaster: Raycaster, intersections: Intersection[]) {
   if (this.visible) Mesh.prototype.raycast.call(this, raycaster, intersections);
@@ -17,16 +42,21 @@ function raycastVisibleOrb(this: Mesh, raycaster: Raycaster, intersections: Inte
 
 function ExhibitOrb({ light, active, debug }: { light: ExhibitLight; active: boolean; debug: boolean }) {
   const group = useRef<Group>(null);
-  const orb = useRef<Mesh<SphereGeometry, MeshBasicMaterial>>(null);
+  const orb = useRef<Mesh>(null);
+  const halo = useRef<Mesh<PlaneGeometry, ShaderMaterial>>(null);
   const { exhibit } = light;
 
-  useFrame(() => {
-    const mesh = orb.current;
-    if (!mesh || !group.current) return;
+  useFrame(({ camera }) => {
+    const hitTarget = orb.current;
+    const lightMesh = halo.current;
+    if (!hitTarget || !lightMesh || !group.current) return;
     group.current.position.copy(light.position);
-    mesh.visible = light.visibility > MIN_VISIBILITY;
-    mesh.material.opacity = light.visibility;
-    mesh.material.color.setScalar(1.4 * light.brightness);
+    hitTarget.visible = light.visibility > MIN_VISIBILITY;
+    lightMesh.visible = hitTarget.visible;
+    if (!lightMesh.visible) return;
+    lightMesh.quaternion.copy(camera.quaternion);
+    lightMesh.material.uniforms.presence.value = light.visibility;
+    lightMesh.material.uniforms.orbIntensity.value = light.brightness;
   });
 
   const select = (event: ThreeEvent<MouseEvent>) => {
@@ -34,19 +64,25 @@ function ExhibitOrb({ light, active, debug }: { light: ExhibitLight; active: boo
     const canvas = event.nativeEvent.target;
     if (!active || !orb.current?.visible || event.button !== 0 || !document.hasFocus() || document.hidden ||
       document.pointerLockElement !== canvas || !state.isPointerLocked || state.isPopupOpen || state.closingExhibitId ||
-      state.isDebugMode || state.exitPrompt) return;
+      state.isDebugMode || state.exitPrompt || state.activeInstallationId) return;
     if (event.distance >= nearestWallDistance(event.ray.origin, event.ray.direction)) return;
 
     // Intersections arrive nearest first. Ignore hidden or blocked orbs entirely.
     event.stopPropagation();
-    state.openExhibit(exhibit.id);
+    if (exhibit.display === 'scene') state.enterInstallation(exhibit.id);
+    else state.openExhibit(exhibit.id);
   };
 
   return (
     <group ref={group} name={`exhibit-${exhibit.id}`} position={exhibit.position}>
       <mesh ref={orb} visible={false} raycast={raycastVisibleOrb} onClick={select}>
         <sphereGeometry args={[RADIUS, 24, 16]} />
-        <meshBasicMaterial toneMapped={false} transparent opacity={0} depthWrite={false} />
+        <meshBasicMaterial colorWrite={false} depthWrite={false} />
+      </mesh>
+      <mesh ref={halo} visible={false}>
+        <planeGeometry args={[HALO_SIZE, HALO_SIZE]} />
+        <shaderMaterial vertexShader={lightVertex} fragmentShader={lightFragment} uniforms={lightUniforms}
+          blending={AdditiveBlending} transparent depthWrite={false} toneMapped={false} />
       </mesh>
       {debug && <Html position={[0, 0.42, 0]} center style={{ color: 'white', whiteSpace: 'nowrap', pointerEvents: 'none', textShadow: '0 1px 4px black', fontSize: '12px' }}>
         <span data-exhibit-label={exhibit.id}>{exhibit.title}</span>
@@ -70,7 +106,7 @@ export default function Exhibits({ active, lights }: { active: boolean; lights: 
     const state = useExhibitionStore.getState();
     let aimedId: string | null = null;
     if (active && events.enabled && state.isPointerLocked && !state.isPopupOpen && !state.closingExhibitId && !state.exitPrompt &&
-      !state.isDebugMode && document.pointerLockElement === gl.domElement && document.hasFocus() && !document.hidden) {
+      !state.isDebugMode && !state.activeInstallationId && document.pointerLockElement === gl.domElement && document.hasFocus() && !document.hidden) {
       const ray = aim.current;
       camera.getWorldPosition(ray.origin);
       camera.getWorldDirection(ray.direction);

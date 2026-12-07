@@ -1,6 +1,6 @@
 'use client';
 
-import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, LayoutGroup, motion, useAnimationControls, useReducedMotion } from 'framer-motion';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { useExhibitionStore } from '@/stores/useExhibitionStore';
@@ -11,12 +11,14 @@ function WalletOutline({ filled = false }: { filled?: boolean }) {
   return <svg viewBox="0 0 64 52" fill="none" aria-hidden="true">{filled && <path d="M9 17 12 7l40 3-1 7M15 16l2-5 37 4"/>}<path d="M8 18h46a3 3 0 0 1 3 3v24H9a5 5 0 0 1-5-5V22a4 4 0 0 1 4-4Z"/><path d="M57 29H43a5 5 0 0 0 0 10h14M47 34h1M8 23v16"/></svg>;
 }
 
-export function WalletButton({ inPopup = false }: { inPopup?: boolean }) {
+function WalletButton() {
+  const path = usePathname();
   const count = useTicketWalletStore((state) => state.tickets.length);
   const newest = useTicketWalletStore((state) => state.newestId);
   const locked = useExhibitionStore((state) => state.isPointerLocked);
   const openWallet = useExhibitionStore((state) => state.openWallet);
-  return <button id={inPopup ? undefined : 'wallet-entry'} className={`wallet-entry${inPopup ? ' wallet-entry--inline' : ''}${newest ? ' has-new-ticket' : ''}`}
+  if (path !== '/exhibition') return null;
+  return <button id="wallet-entry" className={`wallet-entry${newest ? ' has-new-ticket' : ''}`}
     onClick={openWallet} aria-label={`我的票夹，${count} 张票卡`} aria-haspopup="dialog" title="我的票夹（漫游时按 B）">
     <WalletOutline filled={count > 0}/><span>我的票夹</span>{locked && <kbd className="wallet-shortcut" aria-hidden="true">B</kbd>}<span className="wallet-entry-count">{String(count).padStart(2, '0')}</span>
   </button>;
@@ -47,50 +49,115 @@ function WalletPanel() {
   const tickets = useTicketWalletStore((state) => state.tickets);
   const storageError = useTicketWalletStore((state) => state.storageError);
   const newestId = useTicketWalletStore((state) => state.newestId);
-  const closeWallet = useExhibitionStore((state) => state.closeWallet);
-  const reduced = useReducedMotion();
+  const reduced = Boolean(useReducedMotion());
   const [selected, setSelected] = useState<WalletTicket | null>(null);
+  const [phase, setPhase] = useState('lifting');
+  const [page, setPage] = useState(0);
   const dialog = useRef<HTMLDialogElement>(null);
   const selectedButton = useRef<string | null>(null);
   const returnFocus = useRef(false);
   const selectionRef = useRef(selected);
+  const closing = useRef(false);
+  const mounted = useRef(false);
+  const lift = useAnimationControls();
+  const fold = useAnimationControls();
+  const balance = useAnimationControls();
+  const blur = useAnimationControls();
   selectionRef.current = selected;
-  const duration = reduced ? 0 : 0.48;
+  const duration = reduced ? 0 : 0.55;
+  const ease = [0.22, 1, 0.36, 1] as const;
   useEffect(() => {
+    let alive = true;
+    mounted.current = true;
     const element = dialog.current;
     element?.showModal();
+    element?.querySelector<HTMLButtonElement>('.wallet-clasp')?.focus();
     if (document.pointerLockElement) document.exitPointerLock();
-    return () => { element?.close(); };
-  }, []);
+    async function takeOut() {
+      void blur.start({ backdropFilter: 'blur(4px)', backgroundColor: 'rgba(0, 0, 0, 0.08)', transition: { duration: reduced ? 0 : 0.32 } });
+      await lift.start({ y: 0, rotateX: 4, rotateZ: -1.5, scale: 1, transition: { duration: reduced ? 0 : 0.62, ease } });
+      if (!alive || closing.current) return;
+      setPhase('opening');
+      await Promise.all([
+        fold.start({ rotateY: 0, transition: { duration: reduced ? 0 : 0.78, ease } }),
+        balance.start({ x: '0%', transition: { duration: reduced ? 0 : 0.78, ease } }),
+      ]);
+      if (alive && !closing.current) setPhase('open');
+    }
+    void takeOut();
+    return () => { alive = false; mounted.current = false; element?.close(); };
+  // Animation controllers are stable; this sequence belongs to this one opening.
+  }, [lift, fold, balance, blur, reduced]);
   function putBack() { returnFocus.current = true; setSelected(null); }
-  return <motion.dialog ref={dialog} className="ticket-wallet" aria-labelledby="wallet-title" layoutRoot
-    initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : 0.22 }}
-    onCancel={(event) => { event.preventDefault(); if (selectionRef.current) putBack(); else closeWallet(); }}>
+  async function claspShut() {
+    if (closing.current) return;
+    closing.current = true;
+    const state = useExhibitionStore.getState();
+    const resume = state.resumeAfterWallet;
+    state.beginWalletClose();
+    // Keep the native request in this trusted gesture; movement waits for the fold.
+    if (resume) state.requestWalk();
+    setPhase('closing');
+    if (selectionRef.current) {
+      setSelected(null);
+      if (!reduced) await new Promise((resolve) => window.setTimeout(resolve, 560));
+    }
+    if (!mounted.current) return;
+    await Promise.all([
+      fold.start({ rotateY: 178, transition: { duration: reduced ? 0 : 0.65, ease } }),
+      balance.start({ x: '-24%', transition: { duration: reduced ? 0 : 0.65, ease } }),
+    ]);
+    if (!mounted.current) return;
+    await Promise.all([
+      lift.start({ y: '110vh', rotateX: 18, rotateZ: -7, scale: 0.9, transition: { duration: reduced ? 0 : 0.48, ease: [0.55, 0, 1, 0.45] } }),
+      blur.start({ backdropFilter: 'blur(0px)', backgroundColor: 'rgba(0, 0, 0, 0)', transition: { duration: reduced ? 0 : 0.4 } }),
+    ]);
+    if (mounted.current) useExhibitionStore.getState().closeWallet();
+  }
+  function pockets(side: 'left' | 'right') {
+    const start = page * 6 + (side === 'left' ? 3 : 0);
+    const cards = tickets.slice(start, start + 3);
+    return <div className="wallet-pockets" inert={selected !== null || phase !== 'open'}>
+      {[2, 1, 0].map((index) => {
+        const ticket = cards[index];
+        return <div className="wallet-pocket" key={ticket?.id ?? `empty-${side}-${index}`} style={{ top: (2 - index) * 66, zIndex: 3 - index }}>
+          {ticket && selected?.id !== ticket.id && <motion.button className="ticket-card" layoutId={`ticket-${ticket.id}`} data-ticket-id={ticket.id}
+            transition={{ layout: { duration, ease } }} aria-label={`查看票卡：${ticket.title}`}
+            onClick={() => { selectedButton.current = ticket.id; setSelected(ticket); }}>
+            <CardFace ticket={ticket} newest={ticket.id === newestId}/>
+          </motion.button>}
+          <svg className="wallet-pocket-lip" viewBox="0 0 340 200" preserveAspectRatio="none" fill="none" aria-hidden="true">
+            <path d="M1 36h114c23 0 30 14 55 14s32-14 55-14h114v162H1Z"/><path d="M9 47h106c23 0 30 14 55 14s32-14 55-14h106v128H9Z" strokeDasharray="2 4"/>
+          </svg>
+        </div>;
+      })}
+    </div>;
+  }
+  return <motion.dialog ref={dialog} className="ticket-wallet" aria-label="我的票夹" aria-describedby="wallet-instructions" data-phase={phase} layoutRoot
+    initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : 0.12 }}
+    onCancel={(event) => { event.preventDefault(); void claspShut(); }}
+    onKeyDown={(event) => { if (event.code === 'KeyB' && !event.repeat) { event.preventDefault(); void claspShut(); } }}>
+    <motion.div className="wallet-backdrop" aria-hidden="true" initial={{ backdropFilter: 'blur(0px)', backgroundColor: 'rgba(0, 0, 0, 0)' }} animate={blur}/>
+    <p id="wallet-instructions" className="wallet-sr-only">卡名印在卡边，点击抽出查看，再点卡片插回。点击搭扣或按 Esc 合上票夹。</p>
     <LayoutGroup id="ticket-wallet">
-      <div className="wallet-sheet" inert={selected !== null}>
-        <header className="wallet-header"><div><p className="wallet-eyebrow">“神秘”与认知边界</p><h2 id="wallet-title">我的票夹<span>{String(tickets.length).padStart(2, '0')}</span></h2></div>
-          <button className="gallery-text-button wallet-close" onClick={closeWallet} autoFocus>收起票夹</button></header>
-        <div className="wallet-content" inert={selected !== null}>
-          <div className="wallet-caption"><WalletOutline filled={tickets.length > 0}/><p>{tickets.length ? '收藏的印记' : '票夹还是空的。'}<span>{tickets.length ? '点选一张票卡' : '在展品中制作的票卡，会收进这里。'}</span></p></div>
-          <motion.div className="wallet-card-scroll" layoutScroll>
-            {tickets.length === 0 ? <motion.div className="wallet-empty" initial={{ y: 14 }} animate={{ y: 0 }} transition={{ duration }}>
-              <svg viewBox="0 0 420 290" fill="none" aria-hidden="true"><path d="M48 83h320a17 17 0 0 1 17 17v164H50a26 26 0 0 1-26-26V108a25 25 0 0 1 24-25Z"/><path d="M385 162h-95a29 29 0 0 0 0 58h95M309 191h2M43 106v128M62 248h187"/></svg>
-              <span>等待第一张票卡</span>
-            </motion.div> : <div className="wallet-stack" style={{ height: 266 + (tickets.length - 1) * 70 }}>
-              {tickets.map((ticket, index) => <motion.div className="wallet-card-slot" key={ticket.id} layout
-                style={{ top: (tickets.length - 1 - index) * 70, zIndex: tickets.length - index }}
-                initial={reduced ? false : { opacity: 0, y: -(tickets.length - 1 - index) * 62 }} animate={{ opacity: 1, y: 0 }}
-                transition={{ duration, delay: reduced ? 0 : (tickets.length - 1 - index) * 0.055 }}>
-                {selected?.id !== ticket.id && <motion.button className="ticket-card" layoutId={`ticket-${ticket.id}`}
-                  transition={{ layout: { duration, ease: [0.22, 1, 0.36, 1] } }}
-                  data-ticket-id={ticket.id} aria-label={`查看票卡：${ticket.title}`} onClick={() => { selectedButton.current = ticket.id; setSelected(ticket); }}>
-                  <CardFace ticket={ticket} newest={ticket.id === newestId}/>
-                </motion.button>}
-              </motion.div>)}
+      <div className="wallet-object-space">
+        <motion.div className="wallet-object" initial={{ y: '110vh', rotateX: 18, rotateZ: -7, scale: 0.9 }} animate={lift}>
+          <motion.div className="wallet-book" initial={{ x: '-24%' }} animate={balance}>
+            <div className="wallet-leaf wallet-leaf--right"><div className="wallet-lining"/>{pockets('right')}</div>
+            <motion.div className="wallet-leaf wallet-leaf--left" initial={{ rotateY: 178 }} animate={fold}>
+              <div className="wallet-leaf-inside"><div className="wallet-lining"/>{pockets('left')}</div>
+              <div className="wallet-cover"><span className="wallet-cover-mark">票夹</span><span className="wallet-cover-title">“神秘”与认知边界</span><span className="wallet-cover-stitch"/></div>
+            </motion.div>
+            <div className="wallet-spine"><span aria-label={`${tickets.length} 张票卡`}>{String(tickets.length).padStart(2, '0')}</span><span className="wallet-spine-label">我的票夹</span></div>
+            {tickets.length > 6 && <div className="wallet-page-tabs" inert={selected !== null || phase !== 'open'}>
+              <button disabled={page === 0} onClick={() => setPage(page - 1)} aria-label="前一页票卡">前页</button>
+              <span>{page + 1}/{Math.ceil(tickets.length / 6)}</span>
+              <button disabled={(page + 1) * 6 >= tickets.length} onClick={() => setPage(page + 1)} aria-label="后一页票卡">后页</button>
             </div>}
+            <button className="wallet-clasp" onClick={() => void claspShut()} disabled={phase === 'closing'} aria-label="合上票夹" title="合上票夹（Esc）"><span/></button>
+            {storageError && <p className="wallet-storage-error" role="alert">未能保存，请保留此页面</p>}
           </motion.div>
-        </div>
-        <footer className="wallet-footer"><span>仅保存在当前浏览器</span>{storageError && <p role="alert">浏览器未能保存票卡，请先保留当前页面。</p>}</footer>
+        </motion.div>
       </div>
       <AnimatePresence onExitComplete={() => {
         if (returnFocus.current) {
@@ -101,11 +168,11 @@ function WalletPanel() {
           });
         }
       }}>
-        {selected && <motion.div className="ticket-inspection" key="inspection" initial={{ backgroundColor: '#0000' }} animate={{ backgroundColor: '#000d' }} exit={{ backgroundColor: '#0000' }} transition={{ duration }}>
-          <motion.div className="ticket-card ticket-card--expanded" layoutId={`ticket-${selected.id}`} transition={{ layout: { duration, ease: [0.22, 1, 0.36, 1] } }}>
+        {selected && <motion.div className="ticket-inspection" key="inspection" initial={false} animate={{ opacity: 1 }} exit={{ opacity: 0.999, transition: { duration } }}>
+          <motion.button className="ticket-card ticket-card--expanded" layoutId={`ticket-${selected.id}`} transition={{ layout: { duration, ease } }}
+            ref={(element) => { element?.focus({ preventScroll: true }); }} aria-label={`放回票卡：${selected.title}`} onClick={putBack}>
             <CardFace ticket={selected} newest={selected.id === newestId} expanded/>
-            <button autoFocus className="ticket-return" onClick={putBack}>放回票夹</button>
-          </motion.div>
+          </motion.button>
         </motion.div>}
       </AnimatePresence>
     </LayoutGroup>
@@ -116,6 +183,7 @@ export default function TicketWallet() {
   const path = usePathname();
   const open = useExhibitionStore((state) => state.isWalletOpen);
   const popup = useExhibitionStore((state) => state.isPopupOpen || state.closingExhibitId !== null);
+  const installation = useExhibitionStore((state) => state.activeInstallationId !== null);
   const newestId = useTicketWalletStore((state) => state.newestId);
   const tickets = useTicketWalletStore((state) => state.tickets);
   const reduced = useReducedMotion();
@@ -137,7 +205,7 @@ export default function TicketWallet() {
     };
     const onKey = (event: KeyboardEvent) => {
       if (event.code === 'KeyB' && !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey &&
-        location.pathname === '/exhibition' && document.pointerLockElement) {
+        location.pathname === '/exhibition' && document.pointerLockElement && !useExhibitionStore.getState().isWalletClosing) {
         event.preventDefault(); useExhibitionStore.getState().openWallet();
       }
     };
@@ -148,19 +216,21 @@ export default function TicketWallet() {
     if (previousPath.current !== path) { useExhibitionStore.getState().closeWallet(); previousPath.current = path; }
   }, [path]);
   useEffect(() => {
-    if (!newestId || open) return;
+    if (!newestId || open || installation) return;
     const timer = window.setTimeout(() => setDismissedToast(newestId), 6500);
     return () => window.clearTimeout(timer);
-  }, [newestId, open]);
+  }, [newestId, open, installation]);
+  if (path !== '/exhibition') return null;
   return <>
-    {!popup && !open && <WalletButton/>}
+    {!popup && !open && !installation && <WalletButton/>}
     <AnimatePresence onExitComplete={() => {
       if (!useExhibitionStore.getState().isWalletOpen) {
         useTicketWalletStore.getState().acknowledge();
-        document.getElementById(path === '/exhibition' ? 'enter-walk' : 'wallet-entry')?.focus({ preventScroll: true });
+        const state = useExhibitionStore.getState();
+        if (!state.isPointerLocked && !state.isResumingWalk) document.getElementById('enter-walk')?.focus({ preventScroll: true });
       }
     }}>{open && <WalletPanel key="wallet"/>}</AnimatePresence>
-    <AnimatePresence>{latest && dismissedToast !== latest.id && !open && !popup && <motion.button className="wallet-receipt" key={latest.id} aria-live="polite"
+    <AnimatePresence>{latest && dismissedToast !== latest.id && !open && !popup && !installation && <motion.button className="wallet-receipt" key={latest.id} aria-live="polite"
       initial={{ opacity: 0, y: reduced ? 0 : 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} onClick={() => useExhibitionStore.getState().openWallet()}>
       已放入票夹：{latest.title}<span>查看</span>
     </motion.button>}</AnimatePresence>

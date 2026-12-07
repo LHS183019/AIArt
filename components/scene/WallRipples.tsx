@@ -49,8 +49,8 @@ const fragmentShader = /* glsl */ `
   }
 `;
 
-function Ripple({ wall, player, overview }: {
-  wall: (typeof walls)[number]; player: Camera; overview: RefObject<number>;
+function Ripple({ wall, player, overview, environment }: {
+  wall: (typeof walls)[number]; player: Camera; overview: RefObject<number>; environment: RefObject<number>;
 }) {
   const mesh = useRef<Mesh>(null);
   const material = useRef<ShaderMaterial>(null);
@@ -72,7 +72,7 @@ function Ripple({ wall, player, overview }: {
       x - (wall.start[0] + contact * wall.tangentX),
       z - (wall.start[1] + contact * wall.tangentZ),
     );
-    const fade = 1 - MathUtils.smoothstep(overview.current, 0.02, 0.36);
+    const fade = (1 - MathUtils.smoothstep(overview.current, 0.02, 0.36)) * environment.current;
     ripple.visible = distance < REVEAL_DISTANCE && fade > 0;
     current.time.value += Math.min(delta, 0.05);
     if (!ripple.visible) return;
@@ -91,6 +91,6 @@ function Ripple({ wall, player, overview }: {
   );
 }
 
-export default function WallRipples({ player, overview }: { player: Camera; overview: RefObject<number> }) {
-  return <group name="wall-ripples">{walls.map((wall) => <Ripple key={wall.id} wall={wall} player={player} overview={overview} />)}</group>;
+export default function WallRipples({ player, overview, environment }: { player: Camera; overview: RefObject<number>; environment: RefObject<number> }) {
+  return <group name="wall-ripples">{walls.map((wall) => <Ripple key={wall.id} wall={wall} player={player} overview={overview} environment={environment} />)}</group>;
 }

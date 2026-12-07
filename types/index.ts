@@ -29,6 +29,7 @@ export interface Exhibit {
   title: string;
   position: Position3;
   type: 'image' | 'video' | 'iframe';
+  display: 'popup' | 'scene';
   content: { url: string; description: string };
 }
 

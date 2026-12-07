@@ -12,7 +12,8 @@
       "content": {
         "url": "/images/exhibits/blue-test-01.jpeg",
         "description": "蓝色单元测试展品。"
-      }
+      },
+      "display": "popup"
     },
     {
       "id": "orange-test-01",
@@ -26,7 +27,8 @@
       "content": {
         "url": "/images/exhibits/orange-test-01.png",
         "description": "橙色单元测试展品。"
-      }
+      },
+      "display": "popup"
     },
     {
       "id": "purple-test-01",
@@ -40,7 +42,8 @@
       "content": {
         "url": "/images/exhibits/purple-test-01.jpeg",
         "description": "紫色单元测试展品。"
-      }
+      },
+      "display": "popup"
     },
     {
       "id": "video-test-01",
@@ -54,11 +57,12 @@
       "content": {
         "url": "/videos/video_test.mp4",
         "description": "测试视频。"
-      }
+      },
+      "display": "popup"
     },
     {
       "id": "game-test-01",
-      "title": "互动测试展品",
+      "title": "赋物工作室",
       "position": [
         13,
         1.5,
@@ -67,8 +71,9 @@
       "type": "iframe",
       "content": {
         "url": "/mini-games/game-01/index.html",
-        "description": "互动内容测试。"
-      }
+        "description": "选择材料、形状与符号，制作一张属于你的守护印。"
+      },
+      "display": "scene"
     }
   ]
 }

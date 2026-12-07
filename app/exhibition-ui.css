@@ -29,6 +29,10 @@
 .crosshair { position: fixed; left: 50%; top: 50%; width: 4px; height: 4px; border-radius: 50%; background: var(--gallery-paper); transform: translate(-50%, -50%); box-shadow: 0 0 3px #000; }
 .crosshair--hand { width: 21px; height: 21px; background: transparent; box-shadow: none; }
 .crosshair--hand svg { display: block; fill: #414141; filter: drop-shadow(0 0 1.3px #fffd); }
+.installation-exit { position: fixed; top: 12%; left: 66%; transform: translate(-50%, -50%); width: 44px; height: 44px; padding: 0; border: 0; background: transparent; color: var(--gallery-paper); font: 300 27px/1 Arial, sans-serif; }
+.installation-exit:hover { color: #fff; }
+.workshop-touch-entry { display: none; }
+@media (pointer: coarse) { .workshop-touch-entry { display: inline-flex; min-height: 44px; margin-inline-start: 16px; } }
 .exhibit-dialog { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: clamp(16px, 5vw, 72px); overflow: auto; border: 0; background: #000b; color: var(--gallery-paper); }
 .exhibit-dialog[open] { display: grid; place-items: center; }
 .exhibit-dialog::backdrop { background: transparent; }

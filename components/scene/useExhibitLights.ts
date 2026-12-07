@@ -14,7 +14,7 @@ function phaseForId(id: string) {
   return (seed % 8191) / 8191 * Math.PI * 2;
 }
 
-export default function useExhibitLights(player: Camera, overview: RefObject<number>) {
+export default function useExhibitLights(player: Camera, overview: RefObject<number>, environment: RefObject<number>, installationOrb: RefObject<number>) {
   const [lights] = useState(() => exhibits.map((exhibit) => ({
     exhibit,
     phase: phaseForId(exhibit.id),
@@ -23,6 +23,7 @@ export default function useExhibitLights(player: Camera, overview: RefObject<num
     proximity: 0,
     brightness: 1,
     popupFade: 1,
+    installationFade: 1,
   })));
   const direction = useRef(new Vector3());
   const time = useRef(0);
@@ -41,7 +42,7 @@ export default function useExhibitLights(player: Camera, overview: RefObject<num
     time.current += step;
     const motion = reducedMotion.current ? 0 : 1;
     const mapVisibility = MathUtils.smoothstep(overview.current, 0.16, 0.8);
-    const { activeExhibitId, closingExhibitId } = useExhibitionStore.getState();
+    const { activeExhibitId, closingExhibitId, activeInstallationId } = useExhibitionStore.getState();
     for (const light of lights) {
       const [x, y, z] = light.exhibit.position;
       const t = time.current;
@@ -57,13 +58,14 @@ export default function useExhibitLights(player: Camera, overview: RefObject<num
       light.popupFade = motion && Math.abs(light.popupFade - targetFade) > 0.005
         ? MathUtils.damp(light.popupFade, targetFade, 5.5, step)
         : targetFade;
+      light.installationFade = activeInstallationId === light.exhibit.id ? installationOrb.current : 1;
 
       const toLight = direction.current.subVectors(light.position, player.position);
       const distance = toLight.length();
       light.proximity = 1 - MathUtils.smoothstep(distance, 0.85, REVEAL_DISTANCE);
       const visible = light.proximity > 0 && (distance === 0 ||
         distance < nearestWallDistance(player.position, toLight.divideScalar(distance)));
-      light.visibility = Math.max(visible ? light.proximity : 0, mapVisibility) * light.popupFade;
+      light.visibility = Math.max(visible ? light.proximity : 0, mapVisibility) * light.popupFade * light.installationFade * environment.current;
     }
   }, -1);
 

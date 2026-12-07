@@ -332,6 +332,8 @@ test('模拟浏览器锁定事件：按钮隐藏而不卸载，解锁后可继�
     document.dispatchEvent(new Event('pointerlockchange'));
   });
   await expect(button).toHaveText(/继续漫游/);
+  await expect(page.locator('.exhibition-title')).toBeVisible();
+  await expect(page.locator('.walk-english')).toBeVisible();
   await expect(button).toHaveAttribute('data-button-identity', 'retained');
   await button.click();
   await expect(button).toBeEnabled();

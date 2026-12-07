@@ -25,8 +25,8 @@ const fragmentShader = /* glsl */ `
   }
 `;
 
-function ExitWall({ wall, player, overview }: {
-  wall: (typeof exitWalls)[number]; player: Camera; overview: RefObject<number>;
+function ExitWall({ wall, player, overview, environment }: {
+  wall: (typeof exitWalls)[number]; player: Camera; overview: RefObject<number>; environment: RefObject<number>;
 }) {
   const mesh = useRef<Mesh<PlaneGeometry, ShaderMaterial>>(null);
 
@@ -37,7 +37,7 @@ function ExitWall({ wall, player, overview }: {
     const along = distanceAlongWall(x, z, wall);
     const distance = Math.hypot(x - wall.start[0] - along * wall.tangentX, z - wall.start[1]);
     const glow = (1 - MathUtils.smoothstep(distance, 0.65, REVEAL_DISTANCE)) *
-      (1 - MathUtils.smoothstep(overview.current, 0.02, 0.36));
+      (1 - MathUtils.smoothstep(overview.current, 0.02, 0.36)) * environment.current;
     gate.visible = glow > 0;
     gate.material.uniforms.glow.value = glow;
   });
@@ -52,8 +52,8 @@ function ExitWall({ wall, player, overview }: {
   );
 }
 
-export default function ExitMarkers({ player, overview }: { player: Camera; overview: RefObject<number> }) {
+export default function ExitMarkers({ player, overview, environment }: { player: Camera; overview: RefObject<number>; environment: RefObject<number> }) {
   return <group name="exit-markers">{exitWalls.map((wall) =>
-    <ExitWall key={wall.id} wall={wall} player={player} overview={overview} />,
+    <ExitWall key={wall.id} wall={wall} player={player} overview={overview} environment={environment} />,
   )}</group>;
 }

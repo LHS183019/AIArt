@@ -6,14 +6,25 @@ export interface ExitPrompt {
   leave: () => void;
 }
 
+export type InstallationPhase = 'entering' | 'operating' | 'leaving';
+
 export interface ExhibitionState {
   activeExhibitId: string | null;
+  activeInstallationId: string | null;
+  installationPhase: InstallationPhase | null;
+  resumeAfterInstallation: boolean;
+  setInstallationPhase: (phase: InstallationPhase) => void;
+  enterInstallation: (id: string) => void;
+  exitInstallation: () => void;
   closingExhibitId: string | null;
   aimedExhibitId: string | null;
   isPopupOpen: boolean;
   isWalletOpen: boolean;
+  isWalletClosing: boolean;
+  resumeAfterWallet: boolean;
   hasOpenedWallet: boolean;
   openWallet: () => void;
+  beginWalletClose: () => void;
   closeWallet: () => void;
   isDebugMode: boolean;
   isPointerLocked: boolean;
@@ -36,14 +47,35 @@ export interface ExhibitionState {
 
 export const useExhibitionStore = create<ExhibitionState>((set, get) => ({
   activeExhibitId: null,
+  activeInstallationId: null,
+  installationPhase: null,
+  resumeAfterInstallation: false,
+  setInstallationPhase: (installationPhase) => {
+    if (get().activeInstallationId) set({ installationPhase });
+  },
+  enterInstallation: (id) => {
+    const state = get();
+    if (!state.isWalletOpen && !state.exitPrompt && !state.isPopupOpen && !state.closingExhibitId && !state.activeInstallationId) {
+      set({ activeInstallationId: id, installationPhase: 'entering', resumeAfterInstallation: state.isPointerLocked,
+        aimedExhibitId: null, isDebugMode: false });
+    }
+  },
+  exitInstallation: () => set({ activeInstallationId: null, installationPhase: null, resumeAfterInstallation: false }),
   closingExhibitId: null,
   aimedExhibitId: null,
   isPopupOpen: false,
   isWalletOpen: false,
+  isWalletClosing: false,
+  resumeAfterWallet: false,
   hasOpenedWallet: false,
-  openWallet: () => set({ isWalletOpen: true, hasOpenedWallet: true, activeExhibitId: null, closingExhibitId: null,
-    isPopupOpen: false, isDebugMode: false, resumeAfterExhibit: false, isResumingWalk: false, exitPrompt: null }),
-  closeWallet: () => set({ isWalletOpen: false }),
+  openWallet: () => {
+    if (get().activeInstallationId || get().isWalletOpen) return;
+    set({ isWalletOpen: true, isWalletClosing: false, resumeAfterWallet: get().isPointerLocked,
+      hasOpenedWallet: true, activeExhibitId: null, closingExhibitId: null,
+      isPopupOpen: false, isDebugMode: false, resumeAfterExhibit: false, isResumingWalk: false, exitPrompt: null });
+  },
+  beginWalletClose: () => set({ isWalletClosing: true, isResumingWalk: get().resumeAfterWallet }),
+  closeWallet: () => set({ isWalletOpen: false, isWalletClosing: false, resumeAfterWallet: false }),
   isDebugMode: false,
   isPointerLocked: false,
   resumeAfterExhibit: false,
@@ -51,7 +83,7 @@ export const useExhibitionStore = create<ExhibitionState>((set, get) => ({
   setResumingWalk: (isResumingWalk) => set({ isResumingWalk }),
   exitPrompt: null,
   openExhibit: (id) => {
-    if (!get().isWalletOpen && !get().exitPrompt && !get().closingExhibitId) {
+    if (!get().isWalletOpen && !get().exitPrompt && !get().closingExhibitId && !get().activeInstallationId) {
       set({ activeExhibitId: id, isPopupOpen: true, resumeAfterExhibit: get().isPointerLocked });
     }
   },
@@ -63,7 +95,7 @@ export const useExhibitionStore = create<ExhibitionState>((set, get) => ({
   }),
   finishExhibitClose: () => set({ closingExhibitId: null }),
   openExitPrompt: (prompt) => {
-    if (!get().isWalletOpen && !get().exitPrompt && !get().isPopupOpen) set({ exitPrompt: prompt });
+    if (!get().isWalletOpen && !get().exitPrompt && !get().isPopupOpen && !get().activeInstallationId) set({ exitPrompt: prompt });
   },
   closeExitPrompt: () => set({ exitPrompt: null }),
   setDebugMode: (isDebugMode) => set({ isDebugMode }),

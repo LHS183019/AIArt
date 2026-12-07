@@ -22,6 +22,7 @@ export default function ExhibitionHost() {
     else {
       const store = useExhibitionStore.getState();
       store.closeExhibit();
+      store.exitInstallation();
       store.setResumingWalk(false);
       store.closeExitPrompt();
       store.setDebugMode(false);

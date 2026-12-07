@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useState } from 'react';
+import { Suspense, useRef, useState } from 'react';
 import { Canvas, events, useThree } from '@react-three/fiber';
 import { Bloom, EffectComposer } from '@react-three/postprocessing';
 import { layout } from '@/data';
@@ -8,6 +8,7 @@ import DebugFloorplan from './DebugFloorplan';
 import Exhibits from './Exhibits';
 import ExhibitWallGlow from './ExhibitWallGlow';
 import ExitMarkers from './ExitMarkers';
+import Installation from './Installation';
 import Roaming from './Roaming';
 import Stardust from './Stardust';
 import WallRipples from './WallRipples';
@@ -27,17 +28,20 @@ function Exhibition({ active }: { active: boolean }) {
   const get = useThree((state) => state.get);
   const [player] = useState(() => get().camera);
   const overview = useOverviewCamera(active, player);
-  const exhibitLights = useExhibitLights(player, overview);
+  const environment = useRef(1);
+  const installationOrb = useRef(1);
+  const exhibitLights = useExhibitLights(player, overview, environment, installationOrb);
 
   return (
     <>
       <color attach="background" args={['#000']} />
       <Roaming active={active} camera={player} overview={overview} />
-      <Stardust />
-      <WallRipples player={player} overview={overview} />
-      <ExhibitWallGlow player={player} overview={overview} lights={exhibitLights} />
+      <Installation active={active} player={player} environment={environment} installationOrb={installationOrb} />
+      <Stardust environment={environment} />
+      <WallRipples player={player} overview={overview} environment={environment} />
+      <ExhibitWallGlow player={player} overview={overview} lights={exhibitLights} environment={environment} />
       <DebugFloorplan player={player} overview={overview} />
-      <ExitMarkers player={player} overview={overview} />
+      <ExitMarkers player={player} overview={overview} environment={environment} />
       <Suspense fallback={null}><Exhibits active={active} lights={exhibitLights} /></Suspense>
       <EffectComposer multisampling={0}>
         <Bloom intensity={0.57} luminanceThreshold={0.43} luminanceSmoothing={0.24} mipmapBlur />
@@ -49,7 +53,7 @@ function Exhibition({ active }: { active: boolean }) {
 export default function ExhibitionCanvas({ active }: { active: boolean }) {
   return (
     <Canvas camera={cameraOptions} frameloop={active ? 'always' : 'never'} dpr={[1, 1.5]}
-      gl={{ antialias: true }} events={canvasEvents}>
+      gl={{ antialias: true }} events={canvasEvents} style={{ touchAction: 'none' }}>
       <Exhibition active={active} />
     </Canvas>
   );

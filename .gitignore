@@ -5,6 +5,7 @@ out/
 next-env.d.ts
 test-results/
 .qa-entrance/
+/artifacts/ticket-wallet/raw/
 playwright-report/
 .env*
 !.env.example

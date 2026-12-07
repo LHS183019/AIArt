@@ -58,7 +58,12 @@ export default function useOverviewCamera(active: boolean, player: RootState['ca
   }, [active, get, player, set]);
 
   useFrame((state, delta) => {
-    const { isDebugMode, isPointerLocked, isPopupOpen } = useExhibitionStore.getState();
+    const { isDebugMode, isPointerLocked, isPopupOpen, activeInstallationId } = useExhibitionStore.getState();
+    if (activeInstallationId) {
+      amount.current = 0;
+      velocity.current = 0;
+      return;
+    }
     const target = Number(active && isDebugMode && isPointerLocked && !isPopupOpen);
     if (reducedMotion.current || !isPointerLocked || isPopupOpen) {
       amount.current = target;

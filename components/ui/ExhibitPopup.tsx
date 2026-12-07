@@ -4,7 +4,6 @@ import { AnimatePresence, motion, useIsPresent, useReducedMotion } from 'framer-
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { useExhibitionStore } from '@/stores/useExhibitionStore';
 import { getExhibit } from '@/data';
-import { WalletButton } from './TicketWallet';
 
 function PopupPanel({ children, reduced, title, delay }: { children: ReactNode; reduced: boolean; title: string; delay: number }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -60,7 +59,7 @@ function PopupPanel({ children, reduced, title, delay }: { children: ReactNode; 
       onCancel={(event) => { event.preventDefault(); closeFromGesture(); }}
       onClick={(event) => { if (event.target === event.currentTarget) closeFromGesture(); }}>
       <div className="popup-panel">
-        <header className="popup-header"><h2 id="popup-title">{title}</h2><WalletButton inPopup/><button autoFocus onClick={closeFromGesture} className="close-button" aria-label="关闭弹窗">关闭</button></header>
+        <header className="popup-header"><h2 id="popup-title">{title}</h2><button autoFocus onClick={closeFromGesture} className="close-button" aria-label="关闭弹窗">关闭</button></header>
         <div ref={body} className="popup-body">{children}</div>
       </div>
     </motion.dialog>

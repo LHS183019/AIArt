@@ -20,7 +20,10 @@ export default function Roaming({ active, camera, overview }: {
   const forward = useRef(new Vector3());
   const exitScreenPoint = useRef(new Vector3());
   const canvas = useThree((state) => state.gl.domElement);
+  const getScene = useThree((state) => state.get);
   const setEvents = useThree((state) => state.setEvents);
+  const installationActive = useExhibitionStore((state) => state.activeInstallationId !== null);
+  const installationLeaving = useExhibitionStore((state) => state.installationPhase === 'leaving');
   const inputEnabled = useRef<boolean | null>(null);
   const releasePointer = useCallback(() => {
     if (document.pointerLockElement === canvas) document.exitPointerLock();
@@ -35,9 +38,10 @@ export default function Roaming({ active, camera, overview }: {
     releasePointer();
   }, [clearInput, releasePointer]);
   const requestPointer = useCallback(() => {
-    const { isDebugMode, isPopupOpen, isWalletOpen } = useExhibitionStore.getState();
+    const { isDebugMode, isPopupOpen, isWalletOpen, isWalletClosing, activeInstallationId, installationPhase } = useExhibitionStore.getState();
     if (!active || !controls.current || document.pointerLockElement || !document.hasFocus() || document.hidden ||
-      isDebugMode || isPopupOpen || isWalletOpen || typeof canvas.requestPointerLock !== 'function') {
+      isDebugMode || isPopupOpen || (isWalletOpen && !isWalletClosing) ||
+      (activeInstallationId && installationPhase !== 'leaving') || typeof canvas.requestPointerLock !== 'function') {
       useExhibitionStore.getState().setResumingWalk(false);
       return;
     }
@@ -51,15 +55,17 @@ export default function Roaming({ active, camera, overview }: {
     }
   }, [active, canvas, clearInput]);
   const syncInteraction = useCallback(() => {
-    const { isDebugMode, isPointerLocked, isPopupOpen, isWalletOpen, closingExhibitId, exitPrompt } = useExhibitionStore.getState();
-    const walking = active && isPointerLocked && !isDebugMode && !isPopupOpen && !isWalletOpen && !closingExhibitId && !exitPrompt &&
+    const { isDebugMode, isPointerLocked, isPopupOpen, isWalletOpen, closingExhibitId, exitPrompt,
+      activeInstallationId, installationPhase } = useExhibitionStore.getState();
+    const walking = active && isPointerLocked && !isDebugMode && !isPopupOpen && !isWalletOpen && !closingExhibitId && !exitPrompt && !activeInstallationId &&
       overview.current <= 0 && document.pointerLockElement === canvas;
     if (inputEnabled.current !== walking) {
       inputEnabled.current = walking;
       if (controls.current) controls.current.pointerSpeed = walking ? 1 : 0;
-      setEvents({ enabled: walking });
     }
-  }, [active, canvas, overview, setEvents]);
+    const enabled = walking || (active && !isWalletOpen && !isPopupOpen && installationPhase === 'operating' && !document.pointerLockElement);
+    if (getScene().events.enabled !== enabled) setEvents({ enabled });
+  }, [active, canvas, getScene, overview, setEvents]);
 
   useEffect(() => {
     if (!active) {
@@ -70,13 +76,26 @@ export default function Roaming({ active, camera, overview }: {
     }
     const moveKeys = keys.current;
     const { getState, subscribe } = useExhibitionStore;
-    const hasWalkFocus = () => document.hasFocus() && !document.hidden && !getState().isPopupOpen && !getState().isWalletOpen;
+    const hasWalkFocus = () => {
+      const state = getState();
+      return document.hasFocus() && !document.hidden && !state.isPopupOpen && (!state.isWalletOpen || state.isWalletClosing) &&
+        (!state.activeInstallationId || state.installationPhase === 'leaving');
+    };
     const syncPointer = () => {
       const locked = document.pointerLockElement === canvas;
       if (!locked || !hasWalkFocus()) pause();
       getState().setPointerLocked(locked);
     };
     const onKeyDown = (event: KeyboardEvent) => {
+      // A modal wallet owns Escape and normal DOM keyboard navigation.
+      if (getState().isWalletOpen) return;
+      if (getState().activeInstallationId) {
+        if (event.code === 'Escape') {
+          event.preventDefault();
+          getState().setInstallationPhase('leaving');
+        }
+        return;
+      }
       if (document.pointerLockElement !== canvas || !hasWalkFocus() || getState().closingExhibitId || getState().exitPrompt) return;
       if (event.code === 'Escape') {
         event.preventDefault();
@@ -104,7 +123,8 @@ export default function Roaming({ active, camera, overview }: {
       if (!getState().exitPrompt) requestPointer();
     });
     const unsubscribe = subscribe((state, previous) => {
-      if ((state.isPopupOpen && !previous.isPopupOpen) || (state.isWalletOpen && !previous.isWalletOpen) || (state.exitPrompt && !previous.exitPrompt)) pause();
+      if ((state.isPopupOpen && !previous.isPopupOpen) || (state.isWalletOpen && !previous.isWalletOpen) ||
+        (state.exitPrompt && !previous.exitPrompt) || (state.activeInstallationId && !previous.activeInstallationId)) pause();
       syncInteraction();
     });
 
@@ -169,5 +189,5 @@ export default function Roaming({ active, camera, overview }: {
   // Drei captures a fixed selector's nodes once. The store bridges the live route's
   // button click to pointer lock synchronously, including after it is replaced.
   return <PointerLockControls ref={controls} camera={camera} domElement={canvas}
-    enabled={active} selector=":not(*)" minPolarAngle={0.15} maxPolarAngle={Math.PI - 0.15} />;
+    enabled={active && (!installationActive || installationLeaving)} selector=":not(*)" minPolarAngle={0.15} maxPolarAngle={Math.PI - 0.15} />;
 }

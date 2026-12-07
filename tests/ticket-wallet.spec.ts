@@ -22,7 +22,7 @@ async function receive(page: Page, input: unknown) {
 async function openWallet(page: Page) {
   await page.locator('#wallet-entry').click();
   await expect(page.getByRole('dialog', { name: '我的票夹' })).toBeVisible();
-  await page.waitForTimeout(850);
+  await expect(page.locator('.ticket-wallet')).toHaveAttribute('data-phase', 'open');
 }
 
 test('空、一、五张实景，原位抽出与归位，新卡在最前', async ({ page }) => {
@@ -33,23 +33,27 @@ test('空、一、五张实景，原位抽出与归位，新卡在最前', async
   await page.goto('/exhibition');
   await expect(page.locator('#enter-walk')).toBeEnabled({ timeout: 30000 });
   await openWallet(page);
-  await expect(page.getByText('等待第一张票卡')).toBeVisible();
+  await expect(page.locator('.exhibition-title')).toBeVisible();
+  await expect(page.locator('.walk-english')).toBeVisible();
+  await expect.poll(() => page.locator('.wallet-backdrop').evaluate((element) => getComputedStyle(element).backdropFilter)).toBe('blur(4px)');
+  await expect(page.locator('.wallet-spine')).toContainText('00');
+  await expect(page.locator('.wallet-pocket')).toHaveCount(6);
   await page.screenshot({ path: 'artifacts/ticket-wallet/empty.png' });
-  await page.getByRole('button', { name: '收起票夹' }).click();
+  await page.getByRole('button', { name: '合上票夹' }).click();
   await expect(page.locator('.ticket-wallet')).toHaveCount(0);
   expect(await receive(page, ticket(0))).toMatchObject({ accepted: true, persisted: true });
   await openWallet(page);
-  await expect(page.locator('.wallet-stack .ticket-card')).toHaveCount(1);
+  await expect(page.locator('.wallet-pockets .ticket-card')).toHaveCount(1);
   await page.screenshot({ path: 'artifacts/ticket-wallet/one.png' });
-  await page.getByRole('button', { name: '收起票夹' }).click();
+  await page.getByRole('button', { name: '合上票夹' }).click();
   await expect(page.locator('.ticket-wallet')).toHaveCount(0);
   for (let index = 1; index < 5; index++) expect(await receive(page, ticket(index))).toMatchObject({ accepted: true, persisted: true });
   expect(await receive(page, ticket(4))).toMatchObject({ accepted: false, reason: 'duplicate' });
   await openWallet(page);
-  const cards = page.locator('.wallet-stack .ticket-card');
-  await expect(cards).toHaveCount(5);
-  await expect(cards.first()).toHaveAttribute('aria-label', '查看票卡：边界');
-  await expect(cards.first().getByText('新入藏')).toBeVisible();
+  const cards = page.locator('.wallet-leaf--right .ticket-card');
+  await expect(page.locator('.wallet-pockets .ticket-card')).toHaveCount(5);
+  await expect(cards.last()).toHaveAttribute('aria-label', '查看票卡：边界');
+  await expect(cards.last().getByText('新入藏')).toBeVisible();
   for (const title of titles) await expect(page.locator('.ticket-card-title').getByText(title, { exact: true })).toBeVisible();
   await page.screenshot({ path: 'artifacts/ticket-wallet/five.png' });
   const source = page.getByRole('button', { name: '查看票卡：观物', exact: true });
@@ -59,21 +63,19 @@ test('空、一、五张实景，原位抽出与归位，新卡在最前', async
     for (let i = 0; i < 45; i++) { await new Promise(requestAnimationFrame); const card = document.querySelector('.ticket-card--expanded'); if (card) widths.push(card.getBoundingClientRect().width); }
     return widths;
   });
-  await source.click({ position: { x: 80, y: 30 } });
+  await source.click({ position: { x: 65, y: 25 } });
   await expect(page.locator('.ticket-card--expanded')).toBeVisible();
   const widths = await samples;
   expect(new Set(widths.map((width) => Math.round(width))).size).toBeGreaterThan(5);
   await page.waitForTimeout(550);
   await page.screenshot({ path: 'artifacts/ticket-wallet/expanded.png' });
-  await page.getByRole('button', { name: '放回票夹' }).click();
+  await page.getByRole('button', { name: '放回票卡：观物' }).click();
   await expect(page.locator('.ticket-card--expanded')).toHaveCount(0);
   await expect(source).toBeFocused();
   const returned = await source.boundingBox();
   expect(Math.abs(returned!.y - original!.y)).toBeLessThan(2);
   expect(Math.abs(returned!.x - original!.x)).toBeLessThan(2);
   await source.press('Enter');
-  await page.keyboard.press('Escape');
-  await expect(page.locator('.ticket-card--expanded')).toHaveCount(0);
   await page.keyboard.press('Escape');
   await expect(page.locator('.ticket-wallet')).toHaveCount(0);
   await expect(page.locator('#enter-walk')).toBeFocused();
@@ -99,48 +101,91 @@ test('刷新、首页往返保留；同源 iframe 回执、拒收无效数据；
   await expect(page.locator('#wallet-entry')).toHaveAttribute('aria-label', '我的票夹，1 张票卡');
   await page.getByRole('link', { name: '返回首页', exact: true }).click();
   await expect(page).toHaveURL(/\/$/);
-  await openWallet(page);
-  await expect(page.getByRole('button', { name: '查看票卡：观星' })).toBeVisible();
-  await page.getByRole('button', { name: '收起票夹' }).click();
+  await expect(page.locator('.wallet-entry, .ticket-wallet, .wallet-receipt')).toHaveCount(0);
   await page.goBack();
   await expect(page).toHaveURL(/\/exhibition$/);
+  await openWallet(page);
+  await expect(page.getByRole('button', { name: '查看票卡：观星' })).toBeVisible();
+  await page.getByRole('button', { name: '合上票夹' }).click();
+  await expect(page.locator('.ticket-wallet')).toHaveCount(0);
   for (let index = 1; index < 5; index++) await receive(page, ticket(index));
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 390, height: 844 });
   await openWallet(page);
   await page.screenshot({ path: 'artifacts/ticket-wallet/five-mobile.png' });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await page.getByRole('button', { name: '查看票卡：边界' }).click();
+  await page.getByRole('button', { name: '查看票卡：边界' }).click({ position: { x: 45, y: 20 } });
   await expect(page.locator('.ticket-card--expanded')).toBeVisible();
-  await page.getByRole('button', { name: '放回票夹' }).click();
-  await page.getByRole('button', { name: '收起票夹' }).click();
+  await page.getByRole('button', { name: '放回票卡：边界' }).click();
+  await page.getByRole('button', { name: '合上票夹' }).click();
 });
 
-test('真实鼠标锁定时 B 打开票夹会释放，关闭后继续漫游可重新锁定', async ({ page }) => {
+test('漫游中 B 打开释放鼠标，搭扣、B 和 Esc 收起后直接恢复真实锁定', async ({ page }) => {
+  test.setTimeout(60000);
   await page.goto('/exhibition');
   await expect(page.locator('#enter-walk')).toBeEnabled({ timeout: 30000 });
   await page.locator('#enter-walk').click();
   await expect.poll(() => page.evaluate(() => document.pointerLockElement?.tagName ?? null)).toBe('CANVAS');
-  await page.keyboard.press('KeyW');
-  await page.keyboard.press('KeyB');
-  await expect(page.locator('.ticket-wallet')).toBeVisible();
-  await expect.poll(() => page.evaluate(() => document.pointerLockElement === null)).toBe(true);
-  await page.getByRole('button', { name: '收起票夹' }).click();
-  await expect(page.locator('#enter-walk')).toHaveText('继续漫游');
-  await page.locator('#enter-walk').click();
-  await expect.poll(() => page.evaluate(() => document.pointerLockElement?.tagName ?? null)).toBe('CANVAS');
+  for (const method of ['clasp', 'B', 'Escape']) {
+    await page.keyboard.press('KeyB');
+    await expect(page.locator('.ticket-wallet')).toHaveAttribute('data-phase', 'open');
+    await expect.poll(() => page.evaluate(() => document.pointerLockElement === null)).toBe(true);
+    await expect(page.locator('.exhibition-title')).toBeHidden();
+    if (method === 'Escape') await page.waitForTimeout(6000); // Beyond the opening key's transient activation.
+    if (method === 'clasp') await page.getByRole('button', { name: '合上票夹' }).click();
+    else await page.keyboard.press(method);
+    await expect(page.locator('.ticket-wallet')).toHaveCount(0);
+    await expect.poll(() => page.evaluate(() => document.pointerLockElement?.tagName ?? null)).toBe('CANVAS');
+    await expect(page.locator('#enter-walk')).toBeHidden();
+    await expect(page.locator('.exhibition-title')).toBeHidden();
+  }
   await page.keyboard.press('Escape');
+  await expect(page.locator('.exhibition-title')).toBeVisible();
+  await expect(page.locator('.walk-english')).toBeVisible();
+  await expect(page.locator('#enter-walk')).toHaveText('继续漫游');
+  await page.screenshot({ path: 'artifacts/exhibition-ui/esc-restored.png' });
 });
 
-test('展品弹窗中的入口可直接打开票夹，停止媒体并回到继续漫游', async ({ page }) => {
+test('候机界面打开票夹时保留原界面，模糊淡入淡出，合上仍保持暂停', async ({ page }) => {
+  await page.goto('/exhibition');
+  await expect(page.locator('#enter-walk')).toBeEnabled({ timeout: 30000 });
+  await page.locator('#wallet-entry').click();
+  await expect(page.locator('.ticket-wallet')).toHaveAttribute('data-phase', 'open');
+  await expect(page.locator('.exhibition-title')).toBeVisible();
+  await expect(page.locator('.walk-english')).toBeVisible();
+  await expect(page.locator('.walk-panel')).toBeVisible();
+  await expect.poll(() => page.locator('.wallet-backdrop').evaluate((element) => getComputedStyle(element).backdropFilter)).toBe('blur(4px)');
+  await page.screenshot({ path: 'artifacts/ticket-wallet/waiting-blurred.png' });
+  const samples = page.evaluate(async () => {
+    const values: number[] = [];
+    for (let index = 0; index < 100; index++) {
+      const backdrop = document.querySelector('.wallet-backdrop');
+      if (!backdrop) break;
+      values.push(parseFloat(getComputedStyle(backdrop).backdropFilter.replace('blur(', '')));
+      await new Promise(requestAnimationFrame);
+    }
+    return values;
+  });
+  await page.getByRole('button', { name: '合上票夹' }).click();
+  await expect(page.locator('.ticket-wallet')).toHaveCount(0);
+  const values = await samples;
+  expect(values.some((value) => value > 0 && value < 4)).toBe(true);
+  expect(await page.evaluate(() => document.pointerLockElement)).toBeNull();
+  await expect(page.locator('.exhibition-title')).toBeVisible();
+  await expect(page.locator('#enter-walk')).toBeFocused();
+});
+
+test('展品弹窗不显示票夹入口，关闭后恢复展厅入口', async ({ page }) => {
   test.skip(process.env.EXPECT_PREVIEW === '0', '开发预览入口仅在开发环境存在');
   await page.goto('/exhibition');
+  await expect(page.locator('#enter-walk')).toBeEnabled({ timeout: 30000 });
   await page.getByRole('button', { name: '预览弹窗' }).click();
   await expect(page.locator('.exhibit-dialog')).toBeVisible();
-  await page.locator('.wallet-entry--inline').click();
-  await expect(page.locator('.ticket-wallet')).toBeVisible();
+  await expect.poll(() => page.locator('.exhibit-dialog').evaluate((element) => getComputedStyle(element).opacity)).toBe('1');
+  await expect(page.locator('.wallet-entry')).toHaveCount(0);
+  await expect(page.locator('.ticket-wallet')).toHaveCount(0);
+  await page.getByRole('button', { name: '关闭弹窗' }).click();
   await expect(page.locator('.exhibit-dialog')).toHaveCount(0);
-  await expect(page.getByRole('button', { name: '收起票夹' })).toBeFocused();
-  await page.getByRole('button', { name: '收起票夹' }).click();
-  await expect(page.locator('#enter-walk')).toHaveText('继续漫游');
+  await expect(page.locator('#wallet-entry')).toBeVisible();
+  await expect(page.locator('#enter-walk')).toBeFocused();
 });
