@@ -1,0 +1,14 @@
+@font-face { font-family: 'Exhibition Brush'; src: url('/fonts/ma-shan-zheng.woff2') format('woff2'); font-display: swap; font-weight: 400; }
+@font-face { font-family: 'Exhibition Seal'; src: url('/fonts/zcool-xiaowei.woff2') format('woff2'); font-display: swap; font-weight: 400; }
+@font-face { font-family: 'Exhibition Running'; src: url('/fonts/zhi-mang-xing.woff2') format('woff2'); font-display: swap; font-weight: 400; }
+:root {
+  --gallery-paper: #e9e6df;
+  --gallery-muted: #a5a39e;
+  --gallery-rule: #34332f;
+  --gallery-serif: 'Songti SC', 'STSong', 'SimSun', serif;
+  --gallery-brush: 'Exhibition Brush', 'KaiTi', cursive;
+}
+.gallery-action { display: inline-flex; justify-content: center; align-items: center; min-height: 56px; padding: 16px 36px; border: 1px solid var(--gallery-paper); background: var(--gallery-paper); color: #111; font: inherit; font-size: 14px; letter-spacing: .1em; transition: background .2s, color .2s; }
+.gallery-action:hover:enabled { background: transparent; color: var(--gallery-paper); }
+.gallery-text-button { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 0; background: transparent; border: 0; color: var(--gallery-muted); font-size: 12px; }
+.gallery-text-button:hover { color: var(--gallery-paper); }

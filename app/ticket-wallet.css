@@ -1,0 +1,83 @@
+/* An outlined sleeve, ivory tickets, and no surfaces competing with the scene. */
+.wallet-entry { position:fixed;z-index:35;right:clamp(24px,4vw,72px);top:26px;display:flex;align-items:center;gap:12px;min-height:48px;padding:5px 0;color:var(--gallery-paper);font-family:var(--gallery-serif);font-size:15px;background:transparent;border:0;cursor:pointer; }
+.wallet-entry svg { width:45px;height:38px;stroke:currentColor;stroke-width:1.4;transition:transform .25s; }
+.wallet-entry:hover svg { transform:translateY(-3px) rotate(-4deg); }
+.wallet-entry-count { font:12px Georgia,serif;opacity:.6; }
+.wallet-shortcut { border:1px solid #66635d;padding:1px 4px;font:10px/1.4 system-ui,sans-serif; }
+.wallet-entry.has-new-ticket svg { animation:wallet-arrival .7s ease both; }
+.wallet-entry--inline { position:static;margin-left:auto;margin-right:24px; }
+.wallet-entry--inline svg { width:32px; }
+.wallet-entry:focus-visible,.ticket-card:focus-visible,.ticket-return:focus-visible { outline:1px solid var(--gallery-paper);outline-offset:7px; }
+@keyframes wallet-arrival { 30% { transform:translateY(-7px) rotate(-7deg) } 65% { transform:translateY(2px) rotate(2deg) } }
+html:has(.ticket-wallet[open]) { overflow:hidden; }
+.ticket-wallet { position:fixed;inset:0;width:100%;max-width:none;height:100%;max-height:none;margin:0;padding:0;border:0;background:#080808f5;color:var(--gallery-paper);overflow:auto; }
+.ticket-wallet::backdrop { background:#000b; }
+.wallet-sheet { position:relative;min-height:100%;max-width:1280px;margin:auto;padding:48px 64px 26px;display:flex;flex-direction:column; }
+.wallet-header { display:flex;align-items:flex-start;justify-content:space-between;border-bottom:1px solid var(--gallery-rule);padding-bottom:30px;gap:20px; }
+.wallet-eyebrow { font:14px var(--gallery-serif);color:var(--gallery-muted);margin:0 0 12px; }
+.wallet-header h2 { font:400 clamp(38px,5vw,64px)/1.2 var(--gallery-serif);margin:0;letter-spacing:.06em; }
+.wallet-header h2 span { font:italic 22px Georgia,serif;vertical-align:top;margin-left:22px;letter-spacing:0; }
+.wallet-close { min-height:44px; }
+.wallet-content { display:grid;grid-template-columns:1fr 1.2fr;gap:9%;align-items:center;flex:1;padding:40px 0; }
+.wallet-caption { align-self:center; }
+.wallet-caption>svg { width:80px;stroke:var(--gallery-paper);stroke-width:.7;margin-bottom:32px; }
+.wallet-caption p { font:24px/1.8 var(--gallery-serif);margin:0; }
+.wallet-caption p span { display:block;font:13px/2 system-ui,sans-serif;color:var(--gallery-muted);margin-top:10px; }
+.wallet-card-scroll { overflow:auto;max-height:65vh;min-height:300px;padding:20px 25px 24px 14px;scrollbar-width:thin;scrollbar-color:#555 transparent; }
+.wallet-stack { position:relative;width:min(100%,390px);margin:auto; }
+.wallet-card-slot { position:absolute;width:100%;height:266px; }
+.ticket-card { position:relative;display:block;width:100%;height:266px;background:#0b0b0b;border:1px solid #c5c2b9;border-radius:12px;color:var(--gallery-paper);padding:20px 23px;text-align:left;cursor:pointer;box-shadow:0 -7px 16px #0009;overflow:hidden; }
+.ticket-card::after { content:'';position:absolute;inset:7px;border:1px solid #494843;border-radius:7px;pointer-events:none; }
+.ticket-card-top { display:flex;align-items:center;gap:12px;position:absolute;top:20px;left:23px;right:23px;z-index:1;padding-right:44px;min-height:27px; }
+.ticket-card-title { font:22px/1.3 var(--gallery-serif); }
+.ticket-new { font:10px/1.4 system-ui,sans-serif;white-space:nowrap;border-bottom:1px solid;padding-bottom:2px; }
+.ticket-rune { display:block;width:154px;height:154px;stroke:currentColor;stroke-width:1.1;margin:-2px auto 0; }
+.ticket-rune--image { object-fit:contain; }
+.ticket-card:not(.ticket-card--expanded) .ticket-rune { position:absolute;right:19px;top:12px;width:36px;height:36px; }
+.ticket-card:not(.ticket-card--expanded)::before { content:'';position:absolute;left:24px;right:24px;top:66px;border-top:1px dashed #64625a; }
+.ticket-card:not(.ticket-card--expanded) .ticket-rune { width:156px;height:156px;top:79px;right:calc(50% - 78px); }
+.ticket-corner { position:absolute;right:-43px;top:-4px;width:36px;height:36px; }
+.ticket-card:not(.ticket-card--expanded) .ticket-corner .ticket-rune { position:static;width:36px;height:36px;margin:0; }
+.ticket-card--expanded .ticket-corner { display:none; }
+.ticket-card-bottom { display:flex;justify-content:space-between;gap:12px;font:10px/1.4 system-ui,sans-serif;letter-spacing:.04em;position:absolute;bottom:19px;left:24px;right:24px;color:var(--gallery-muted); }
+.wallet-empty { position:relative;max-width:390px;margin:auto;text-align:center; }
+.wallet-empty svg { display:block;width:100%;height:auto;stroke:#d0cdc5;stroke-width:1.1; }
+.wallet-empty span { display:block;margin-top:28px;font:13px var(--gallery-serif);color:var(--gallery-muted);letter-spacing:.12em; }
+.wallet-footer { display:flex;justify-content:space-between;gap:16px;border-top:1px solid var(--gallery-rule);padding-top:18px;font:11px/1.6 system-ui,sans-serif;color:var(--gallery-muted); }
+.wallet-footer p { margin:0;color:var(--gallery-paper); }
+.ticket-inspection { position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:36px;overflow:auto; }
+.ticket-card--expanded { cursor:default;width:min(440px,100%);height:auto;min-height:520px;padding:32px 32px 75px;box-shadow:none; }
+.ticket-card--expanded .ticket-card-top { position:relative;top:auto;left:auto;right:auto;padding:0; }
+.ticket-card--expanded .ticket-card-title { font-size:30px; }
+.ticket-card--expanded .ticket-rune { width:240px;max-width:100%;height:240px;margin:30px auto 16px; }
+.ticket-card--expanded .ticket-card-bottom { bottom:24px;left:32px;right:32px; }
+.ticket-description { font:14px/1.9 var(--gallery-serif);text-align:center;color:#c8c5bd;margin:12px 0 24px; }
+.ticket-return { display:block;margin:16px auto 0;background:transparent;color:var(--gallery-paper);border:0;border-bottom:1px solid #8c8981;min-height:44px;padding:8px 12px;font:15px var(--gallery-serif);cursor:pointer; }
+.wallet-receipt { position:fixed;z-index:34;bottom:34px;right:40px;max-width:calc(100vw - 48px);padding:18px 22px;background:#101010;color:var(--gallery-paper);border:1px solid #73716b;font:14px var(--gallery-serif);cursor:pointer; }
+.wallet-receipt span { margin-left:24px;border-bottom:1px solid; }
+body:has(.entrance)>.wallet-entry { top:auto;bottom:30px; }
+@media (max-width:700px) {
+ .wallet-entry { top:17px;right:24px;font-size:13px;gap:8px; }
+ .wallet-entry svg { width:35px; }
+ .wallet-sheet { padding:28px 24px 20px; }
+ .wallet-header { padding-bottom:22px; }
+ .wallet-header h2 { font-size:36px; }
+ .wallet-header h2 span { font-size:17px;margin-left:12px; }
+ .wallet-eyebrow { font-size:11px; }
+ .wallet-content { display:flex;flex-direction:column;gap:18px;align-items:stretch;padding:22px 0; }
+ .wallet-caption { align-self:stretch;display:flex;align-items:center;gap:16px; }
+ .wallet-caption>svg { width:42px;margin:0;flex-shrink:0; }
+ .wallet-caption p { font-size:17px; }
+ .wallet-caption p span { margin-top:2px;font-size:11px; }
+ .wallet-card-scroll { padding:14px 8px 20px;max-height:58vh;min-height:280px; }
+ .ticket-card { padding:20px; }
+ .ticket-card-title { font-size:20px; }
+ .ticket-inspection { padding:24px; }
+ .ticket-card--expanded { min-height:480px;padding:25px 25px 70px; }
+ .ticket-card--expanded .ticket-card-title { font-size:26px; }
+ .ticket-card--expanded .ticket-rune { height:200px;width:200px;margin:24px auto 12px; }
+ .wallet-entry--inline { margin-right:10px; }
+ .wallet-entry--inline span:not(.wallet-entry-count) { display:none; }
+ .wallet-receipt { right:24px;bottom:24px; }
+}
+@media (prefers-reduced-motion:reduce) { .wallet-entry svg { transition:none;animation:none!important; } }

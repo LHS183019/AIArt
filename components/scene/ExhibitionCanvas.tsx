@@ -6,10 +6,12 @@ import { Bloom, EffectComposer } from '@react-three/postprocessing';
 import { layout } from '@/data';
 import DebugFloorplan from './DebugFloorplan';
 import Exhibits from './Exhibits';
+import ExhibitWallGlow from './ExhibitWallGlow';
 import ExitMarkers from './ExitMarkers';
 import Roaming from './Roaming';
 import Stardust from './Stardust';
 import WallRipples from './WallRipples';
+import useExhibitLights from './useExhibitLights';
 import useOverviewCamera from './useOverviewCamera';
 import { getEntranceHeading } from './walls';
 
@@ -25,6 +27,7 @@ function Exhibition({ active }: { active: boolean }) {
   const get = useThree((state) => state.get);
   const [player] = useState(() => get().camera);
   const overview = useOverviewCamera(active, player);
+  const exhibitLights = useExhibitLights(player, overview);
 
   return (
     <>
@@ -32,9 +35,10 @@ function Exhibition({ active }: { active: boolean }) {
       <Roaming active={active} camera={player} overview={overview} />
       <Stardust />
       <WallRipples player={player} overview={overview} />
+      <ExhibitWallGlow player={player} overview={overview} lights={exhibitLights} />
       <DebugFloorplan player={player} overview={overview} />
       <ExitMarkers player={player} overview={overview} />
-      <Suspense fallback={null}><Exhibits active={active} /></Suspense>
+      <Suspense fallback={null}><Exhibits active={active} lights={exhibitLights} /></Suspense>
       <EffectComposer multisampling={0}>
         <Bloom intensity={0.57} luminanceThreshold={0.43} luminanceSmoothing={0.24} mipmapBlur />
       </EffectComposer>

@@ -8,33 +8,43 @@ import { exhibitionCopy } from '@/content/exhibition';
 export default function ExhibitionOverlay() {
   const [started, setStarted] = useState(false);
   const locked = useExhibitionStore((state) => state.isPointerLocked);
-  const popupOpen = useExhibitionStore((state) => state.isPopupOpen);
+  const popupOpen = useExhibitionStore((state) => state.isPopupOpen || state.closingExhibitId !== null || state.isWalletOpen);
+  const walletVisited = useExhibitionStore((state) => state.hasOpenedWallet);
+  const resuming = useExhibitionStore((state) => state.isResumingWalk);
   const exitPending = useExhibitionStore((state) => state.exitPrompt !== null);
+  const debug = useExhibitionStore((state) => state.isDebugMode);
+  const aimingAtExhibit = useExhibitionStore((state) => state.aimedExhibitId !== null);
   const openExhibit = useExhibitionStore((state) => state.openExhibit);
   const requestWalk = useExhibitionStore((state) => state.requestWalk);
   const walkReady = useExhibitionStore((state) => state.walkRequestHandler !== null);
   useEffect(() => { if (locked) setStarted(true); }, [locked]);
 
   return (
-    <main className="exhibition-overlay">
-      <header className="site-header">
+    <main className={`exhibition-overlay${locked ? ' is-walking' : ''}${debug ? ' is-overview' : ''}${popupOpen ? ' is-presenting' : ''}`}>
+      <header className="exhibition-header" hidden={locked || popupOpen || exitPending || resuming}>
         <Link href="/" className="back-link">返回首页</Link>
-        <span className="eyebrow">{exhibitionCopy.name}</span>
       </header>
-      <section className="walk-panel" aria-labelledby="exhibition-title" hidden={locked || exitPending}>
-        <h1 id="exhibition-title">{exhibitionCopy.name}</h1>
+      <section className="walk-panel" aria-labelledby="exhibition-title" hidden={locked || exitPending || popupOpen || resuming}>
+        <h1 id="exhibition-title" className="exhibition-title" aria-label={exhibitionCopy.name}><span className="exhibition-title-main"><span className="exhibition-title-quote">“</span>神秘<span className="exhibition-title-quote">”</span></span><span className="exhibition-title-rest">与认知边界</span></h1>
         <p className="walk-english" lang="en">{exhibitionCopy.englishName}</p>
-        <p className="walk-units">格物致灵<br />感而遂通 / 至诚如神<br />失控</p>
-        <p>从任意一束光开始，自由探索人与世界相互塑造的过程。</p>
-        <button id="enter-walk" className="primary-link" disabled={popupOpen || exitPending || locked || !walkReady} onClick={requestWalk}>
-          {started ? '继续漫游' : '开始漫游'}
+        <button id="enter-walk" className="gallery-action" disabled={popupOpen || exitPending || locked || !walkReady} onClick={requestWalk}>
+          {started || walletVisited ? '继续漫游' : '开始漫游'}
         </button>
-        <p className="stage-note" role="status">{walkReady ? '点击后使用 WASD 移动、鼠标环视，Esc 暂停漫游。' : '展馆正在加载，请稍候。'}</p>
+        <p className="walk-status" role="status">{walkReady ? '' : '展馆加载中…'}</p>
       </section>
-      {locked && !popupOpen && <span className="crosshair" aria-hidden="true">+</span>}
-      <footer className="exhibition-footer">
-        <p><kbd>W A S D</kbd> 移动 <span>·</span> 鼠标 环视 <span>·</span> <kbd>Tab</kbd> 俯视 <span>·</span> <kbd>Esc</kbd> 暂停</p>
-        {process.env.NODE_ENV === 'development' && <button className="text-button" onClick={() => openExhibit('__dev_preview__')}>预览弹窗</button>}
+      {locked && !debug && !popupOpen && !exitPending && (
+        <span className={`crosshair${aimingAtExhibit ? ' crosshair--hand' : ''}`} aria-hidden="true">
+          {aimingAtExhibit && <svg viewBox="0 0 24 24" width="21" height="21" focusable="false">
+            <path d="M8.8 23c-.3-1.5-.9-2.2-1.9-3.3-1.2-1.3-2-2.9-2.7-4.5l-1.5-3.6c-.3-.7.2-1.3.9-1.3.9 0 1.6.6 2 1.3l1.5 2.2c.3.4.8.2.8-.3L7.6 4a1.2 1.2 0 0 1 2.4-.1l.4 7.3a.3.3 0 0 0 .6 0l-.1-9a1.3 1.3 0 0 1 2.6 0l.3 9a.3.3 0 0 0 .6 0l.2-7.3a1.2 1.2 0 0 1 2.4.1l.1 7.9a.3.3 0 0 0 .6 0l.5-5.1a1.1 1.1 0 0 1 2.2.1l-.1 7.1c0 2.6-.4 4.5-1.3 6.5-.4.8-.5 1.6-.3 2.5Z" />
+          </svg>}
+        </span>
+      )}
+      <footer className="exhibition-footer" hidden={popupOpen || exitPending || resuming}>
+        {locked ? <p className="walk-hint">{debug ? '松开 Tab 返回漫游' : <><kbd>Esc</kbd> 暂停</>}</p> : <details className="walk-help">
+          <summary>操作说明</summary>
+          <dl><div><dt>W A S D</dt><dd>移动</dd></div><div><dt>鼠标</dt><dd>环视 · 点击光球查看展品</dd></div><div><dt>Esc</dt><dd>暂停漫游</dd></div><div><dt>Tab</dt><dd>按住俯视 · 松开返回</dd></div></dl>
+        </details>}
+        {process.env.NODE_ENV === 'development' && !locked && <button className="gallery-text-button" onClick={() => openExhibit('__dev_preview__')}>预览弹窗</button>}
       </footer>
     </main>
   );

@@ -9,7 +9,7 @@ import ExhibitContent from '@/components/ui/ExhibitContent';
 import ExitConfirmation from '@/components/ui/ExitConfirmation';
 const ExhibitionCanvas = dynamic(() => import('@/components/scene/ExhibitionCanvas'), {
   ssr: false,
-  loading: () => <div className="scene-loading" role="status">正在展开展馆…</div>,
+  loading: () => null,
 });
 
 export default function ExhibitionHost() {
@@ -22,6 +22,7 @@ export default function ExhibitionHost() {
     else {
       const store = useExhibitionStore.getState();
       store.closeExhibit();
+      store.setResumingWalk(false);
       store.closeExitPrompt();
       store.setDebugMode(false);
       if (document.pointerLockElement) document.exitPointerLock();

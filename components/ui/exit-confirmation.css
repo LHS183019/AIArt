@@ -23,36 +23,39 @@
   height: 440vmax;
   translate: -50% -50%;
   border-radius: 50%;
-  background: radial-gradient(circle, #fff 68%, #ffffff00 100%);
+  background: radial-gradient(circle, var(--gallery-paper) 68%, #e9e6df00 100%);
   pointer-events: none;
 }
 
 .exit-question {
   position: relative;
-  width: min(100%, 440px);
-  text-align: center;
+  width: min(100%, 480px);
+  text-align: left;
 }
 
 .exit-question h2 {
-  margin: 0 0 32px;
-  font-size: clamp(24px, 5vw, 34px);
+  margin: 0 0 44px;
+  font-family: var(--gallery-serif);
+  font-size: clamp(32px, 5vw, 46px);
   font-weight: 400;
 }
 
 .exit-actions {
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
   flex-wrap: wrap;
   gap: 12px;
 }
 
 .exit-actions button {
   min-height: 48px;
-  padding: 10px 19px;
+  min-width: 144px;
+  padding: 14px 24px;
   border: 1px solid #262626;
-  background: #fff;
+  background: transparent;
   color: #161616;
 }
 
 .exit-actions button:first-child { background: #161616; color: #fff; }
+.exit-actions button:hover { background: #d6d2c9; color: #161616; }
 .exit-actions button:focus-visible { outline: 2px solid #161616; outline-offset: 4px; }

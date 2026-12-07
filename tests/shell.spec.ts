@@ -95,6 +95,8 @@ test('实际安装的 React 路由转场调用浏览器 API', async ({ page }) =
   await expect(page).toHaveURL(/\/exhibition$/, { timeout: 20000 });
   await expect(page.locator('#enter-walk')).toBeVisible();
   await expect.poll(async () => Number(await page.locator('html').getAttribute('data-transition-calls'))).toBeGreaterThan(0);
+  await expect(page.locator('#enter-walk')).toBeEnabled({ timeout: 20000 });
+  await page.evaluate(async () => { await document.fonts.ready; });
   await page.screenshot({ path: 'artifacts/entrance-current/exhibition-desktop.png' });
 });
 
@@ -112,6 +114,9 @@ test('直接进入展馆，按钮选择器及开发预览弹窗', async ({ page 
   await preview.click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await expect(page.getByRole('button', { name: '关闭弹窗' })).toBeFocused();
+  await expect(page.getByRole('dialog')).toHaveAccessibleName('弹窗预览');
+  await expect.poll(() => page.getByRole('dialog').evaluate((node) => getComputedStyle(node).opacity)).toBe('1');
+  await page.screenshot({ path: 'artifacts/exhibition-ui/popup-desktop.png' });
   await page.keyboard.press('Tab');
   await expect(page.locator('#enter-walk')).not.toBeFocused();
   await page.keyboard.press('Escape');
@@ -176,7 +181,8 @@ test('正式中英展名、三个单元与测试宣传片在两页一致', async
   await expect(page.locator('.film-caption')).toContainText('测试片');
   await page.getByRole('link', { name: '进入展馆' }).click();
   await expect(page).toHaveTitle(exhibitionCopy.title);
-  for (const unit of exhibitionCopy.units) await expect(page.locator('.walk-units')).toContainText(unit.title);
+  await expect(page.locator('#exhibition-title')).toHaveText(exhibitionCopy.name);
+  await expect(page.locator('.walk-english')).toHaveText(exhibitionCopy.englishName);
 });
 
 test('浏览顺序为主视觉、视频、单元、团队，移除冗余引言并保留成员资料', async ({ page }) => {
@@ -318,6 +324,9 @@ test('模拟浏览器锁定事件：按钮隐藏而不卸载，解锁后可继�
   });
   await expect(button).toBeHidden();
   await expect(button).toHaveCount(1);
+  await expect(page.locator('.exhibition-header')).toBeHidden();
+  await expect(page.locator('.crosshair')).toBeVisible();
+  await expect(page.locator('.walk-help')).toHaveCount(0);
   await page.evaluate(() => {
     document.documentElement.dataset.mockLocked = 'false';
     document.dispatchEvent(new Event('pointerlockchange'));
@@ -332,4 +341,26 @@ test('模拟浏览器锁定事件：按钮隐藏而不卸载，解锁后可继�
   await expect(page).toHaveURL(/\/exhibition$/);
   await button.click();
   await expect(button).toBeEnabled();
+});
+
+test('直接进馆加载共享字体，操作说明可展开，手机布局完整', async ({ page }) => {
+  await page.goto('/exhibition');
+  await expect(page.locator('#enter-walk')).toBeEnabled({ timeout: 20000 });
+  await page.evaluate(async () => { await document.fonts.ready; });
+  expect(await page.locator('.exhibition-title-main').evaluate((node) => getComputedStyle(node).fontFamily)).toContain('Exhibition Brush');
+  expect(await page.evaluate(() => [...document.fonts].some((font) => font.family === 'Exhibition Brush' && font.status === 'loaded'))).toBe(true);
+  await expect(page.locator('.walk-units')).toHaveCount(0);
+  await expect(page.locator('main.exhibition-overlay')).not.toContainText('从任意一束光开始');
+  await page.screenshot({ path: 'artifacts/exhibition-ui/paused-desktop.png' });
+  await page.getByText('操作说明', { exact: true }).click();
+  await expect(page.locator('.walk-help dl')).toBeVisible();
+  await expect(page.locator('.walk-help dl')).toContainText('点击光球查看展品');
+  await page.screenshot({ path: 'artifacts/exhibition-ui/help-desktop.png' });
+  await page.getByText('操作说明', { exact: true }).click();
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  const titleBounds = await page.locator('.exhibition-title').boundingBox();
+  expect(titleBounds!.x + titleBounds!.width).toBeLessThanOrEqual(390);
+  await expect(page.locator('#enter-walk')).toBeInViewport();
+  await page.screenshot({ path: 'artifacts/exhibition-ui/paused-mobile.png' });
 });

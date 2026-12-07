@@ -35,20 +35,24 @@ export default function Roaming({ active, camera, overview }: {
     releasePointer();
   }, [clearInput, releasePointer]);
   const requestPointer = useCallback(() => {
-    const { isDebugMode, isPopupOpen } = useExhibitionStore.getState();
+    const { isDebugMode, isPopupOpen, isWalletOpen } = useExhibitionStore.getState();
     if (!active || !controls.current || document.pointerLockElement || !document.hasFocus() || document.hidden ||
-      isDebugMode || isPopupOpen || typeof canvas.requestPointerLock !== 'function') return;
+      isDebugMode || isPopupOpen || isWalletOpen || typeof canvas.requestPointerLock !== 'function') {
+      useExhibitionStore.getState().setResumingWalk(false);
+      return;
+    }
 
     // Request within the user's click. Drei handles orientation and native lock events.
     try {
-      canvas.requestPointerLock()?.catch(clearInput);
+      canvas.requestPointerLock()?.catch(() => { clearInput(); useExhibitionStore.getState().setResumingWalk(false); });
     } catch {
       clearInput();
+      useExhibitionStore.getState().setResumingWalk(false);
     }
   }, [active, canvas, clearInput]);
   const syncInteraction = useCallback(() => {
-    const { isDebugMode, isPointerLocked, isPopupOpen, exitPrompt } = useExhibitionStore.getState();
-    const walking = active && isPointerLocked && !isDebugMode && !isPopupOpen && !exitPrompt &&
+    const { isDebugMode, isPointerLocked, isPopupOpen, isWalletOpen, closingExhibitId, exitPrompt } = useExhibitionStore.getState();
+    const walking = active && isPointerLocked && !isDebugMode && !isPopupOpen && !isWalletOpen && !closingExhibitId && !exitPrompt &&
       overview.current <= 0 && document.pointerLockElement === canvas;
     if (inputEnabled.current !== walking) {
       inputEnabled.current = walking;
@@ -66,14 +70,14 @@ export default function Roaming({ active, camera, overview }: {
     }
     const moveKeys = keys.current;
     const { getState, subscribe } = useExhibitionStore;
-    const hasWalkFocus = () => document.hasFocus() && !document.hidden && !getState().isPopupOpen;
+    const hasWalkFocus = () => document.hasFocus() && !document.hidden && !getState().isPopupOpen && !getState().isWalletOpen;
     const syncPointer = () => {
       const locked = document.pointerLockElement === canvas;
       if (!locked || !hasWalkFocus()) pause();
       getState().setPointerLocked(locked);
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (document.pointerLockElement !== canvas || !hasWalkFocus() || getState().exitPrompt) return;
+      if (document.pointerLockElement !== canvas || !hasWalkFocus() || getState().closingExhibitId || getState().exitPrompt) return;
       if (event.code === 'Escape') {
         event.preventDefault();
         pause();
@@ -100,7 +104,7 @@ export default function Roaming({ active, camera, overview }: {
       if (!getState().exitPrompt) requestPointer();
     });
     const unsubscribe = subscribe((state, previous) => {
-      if ((state.isPopupOpen && !previous.isPopupOpen) || (state.exitPrompt && !previous.exitPrompt)) pause();
+      if ((state.isPopupOpen && !previous.isPopupOpen) || (state.isWalletOpen && !previous.isWalletOpen) || (state.exitPrompt && !previous.exitPrompt)) pause();
       syncInteraction();
     });
 
@@ -120,6 +124,7 @@ export default function Roaming({ active, camera, overview }: {
       document.removeEventListener('visibilitychange', onVisibility);
       document.removeEventListener('pointerlockchange', syncPointer);
       pause();
+      getState().setResumingWalk(false);
       inputEnabled.current = null;
       setEvents({ enabled: false });
     };

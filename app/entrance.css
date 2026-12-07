@@ -1,10 +1,7 @@
-@font-face { font-family: 'Exhibition Brush'; src: url('/fonts/ma-shan-zheng.woff2') format('woff2'); font-display: swap; font-weight: 400; }
-@font-face { font-family: 'Exhibition Seal'; src: url('/fonts/zcool-xiaowei.woff2') format('woff2'); font-display: swap; font-weight: 400; }
-@font-face { font-family: 'Exhibition Running'; src: url('/fonts/zhi-mang-xing.woff2') format('woff2'); font-display: swap; font-weight: 400; }
 .entrance {
-  --paper: #e9e6df;
-  --secondary: #a5a39e;
-  --serif: 'Songti SC', 'STSong', 'SimSun', serif;
+  --paper: var(--gallery-paper);
+  --secondary: var(--gallery-muted);
+  --serif: var(--gallery-serif);
   padding: 0 clamp(24px, 5vw, 88px);
   background: #000;
   color: var(--paper);

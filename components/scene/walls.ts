@@ -1,5 +1,6 @@
 import { layout } from '@/data';
 import type { ExhibitionExit, Wall } from '@/types';
+import type { Vector3 } from 'three';
 
 function measureWall(wall: Wall) {
   const dx = wall.end[0] - wall.start[0];
@@ -22,6 +23,23 @@ const collisionWalls: (WallSegment & { exit?: ExhibitionExit })[] = [...walls, .
 export function distanceAlongWall(x: number, z: number, wall: WallSegment) {
   const along = (x - wall.start[0]) * wall.tangentX + (z - wall.start[1]) * wall.tangentZ;
   return Math.max(0, Math.min(wall.length, along));
+}
+
+export function nearestWallDistance(origin: Vector3, direction: Vector3): number {
+  let nearest = Infinity;
+  for (const wall of collisionWalls) {
+    const [ax, az] = wall.start;
+    const determinant = direction.x * wall.tangentZ - direction.z * wall.tangentX;
+    if (Math.abs(determinant) < 1e-9) continue;
+    const dx = ax - origin.x;
+    const dz = az - origin.z;
+    const distance = (dx * wall.tangentZ - dz * wall.tangentX) / determinant;
+    if (distance < 0 || distance >= nearest) continue;
+    const along = (dx * direction.z - dz * direction.x) / determinant;
+    const y = origin.y + distance * direction.y;
+    if (along >= 0 && along <= wall.length && y >= 0 && y <= wall.height) nearest = distance;
+  }
+  return nearest;
 }
 
 const PLAYER_RADIUS = 0.24;

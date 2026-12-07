@@ -1,0 +1,146 @@
+import { expect, test, type Page } from '@playwright/test';
+import type { TicketInput, TicketReceipt } from '../types/ticket';
+
+const titles = ['观星', '观物', '感通', '造符', '边界'];
+const ticket = (index: number): TicketInput => ({
+  id: `wallet-qa-creation-${index}`, title: titles[index], issuedAt: '2026-12-07T10:00:00+08:00',
+  description: '票夹效果测试用卡。每一次创造，留下独一无二的印记。',
+});
+
+async function receive(page: Page, input: unknown) {
+  return page.evaluate((payload) => new Promise<TicketReceipt>((resolve, reject) => {
+    const timer = window.setTimeout(() => { window.removeEventListener('message', listener); reject(new Error('No receipt')); }, 4000);
+    function listener(event: MessageEvent) {
+      if (event.data?.type !== 'exhibition:ticket-result') return;
+      clearTimeout(timer); window.removeEventListener('message', listener); resolve(event.data);
+    }
+    window.addEventListener('message', listener);
+    window.postMessage({ type: 'exhibition:ticket', ticket: payload }, location.origin);
+  }), input);
+}
+
+async function openWallet(page: Page) {
+  await page.locator('#wallet-entry').click();
+  await expect(page.getByRole('dialog', { name: '我的票夹' })).toBeVisible();
+  await page.waitForTimeout(850);
+}
+
+test('空、一、五张实景，原位抽出与归位，新卡在最前', async ({ page }) => {
+  test.setTimeout(60000);
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.setViewportSize({ width: 1440, height: 960 });
+  await page.goto('/exhibition');
+  await expect(page.locator('#enter-walk')).toBeEnabled({ timeout: 30000 });
+  await openWallet(page);
+  await expect(page.getByText('等待第一张票卡')).toBeVisible();
+  await page.screenshot({ path: 'artifacts/ticket-wallet/empty.png' });
+  await page.getByRole('button', { name: '收起票夹' }).click();
+  await expect(page.locator('.ticket-wallet')).toHaveCount(0);
+  expect(await receive(page, ticket(0))).toMatchObject({ accepted: true, persisted: true });
+  await openWallet(page);
+  await expect(page.locator('.wallet-stack .ticket-card')).toHaveCount(1);
+  await page.screenshot({ path: 'artifacts/ticket-wallet/one.png' });
+  await page.getByRole('button', { name: '收起票夹' }).click();
+  await expect(page.locator('.ticket-wallet')).toHaveCount(0);
+  for (let index = 1; index < 5; index++) expect(await receive(page, ticket(index))).toMatchObject({ accepted: true, persisted: true });
+  expect(await receive(page, ticket(4))).toMatchObject({ accepted: false, reason: 'duplicate' });
+  await openWallet(page);
+  const cards = page.locator('.wallet-stack .ticket-card');
+  await expect(cards).toHaveCount(5);
+  await expect(cards.first()).toHaveAttribute('aria-label', '查看票卡：边界');
+  await expect(cards.first().getByText('新入藏')).toBeVisible();
+  for (const title of titles) await expect(page.locator('.ticket-card-title').getByText(title, { exact: true })).toBeVisible();
+  await page.screenshot({ path: 'artifacts/ticket-wallet/five.png' });
+  const source = page.getByRole('button', { name: '查看票卡：观物', exact: true });
+  const original = await source.boundingBox();
+  const samples = page.evaluate(async () => {
+    const widths: number[] = [];
+    for (let i = 0; i < 45; i++) { await new Promise(requestAnimationFrame); const card = document.querySelector('.ticket-card--expanded'); if (card) widths.push(card.getBoundingClientRect().width); }
+    return widths;
+  });
+  await source.click({ position: { x: 80, y: 30 } });
+  await expect(page.locator('.ticket-card--expanded')).toBeVisible();
+  const widths = await samples;
+  expect(new Set(widths.map((width) => Math.round(width))).size).toBeGreaterThan(5);
+  await page.waitForTimeout(550);
+  await page.screenshot({ path: 'artifacts/ticket-wallet/expanded.png' });
+  await page.getByRole('button', { name: '放回票夹' }).click();
+  await expect(page.locator('.ticket-card--expanded')).toHaveCount(0);
+  await expect(source).toBeFocused();
+  const returned = await source.boundingBox();
+  expect(Math.abs(returned!.y - original!.y)).toBeLessThan(2);
+  expect(Math.abs(returned!.x - original!.x)).toBeLessThan(2);
+  await source.press('Enter');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.ticket-card--expanded')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.ticket-wallet')).toHaveCount(0);
+  await expect(page.locator('#enter-walk')).toBeFocused();
+  await expect(page.locator('#enter-walk')).toHaveText('继续漫游');
+  expect(errors).toEqual([]);
+});
+
+test('刷新、首页往返保留；同源 iframe 回执、拒收无效数据；移动与减少动态', async ({ page }) => {
+  await page.goto('/exhibition');
+  await expect(page.locator('#enter-walk')).toBeEnabled({ timeout: 30000 });
+  expect(await receive(page, { id: 'bad', title: 'bad', issuedAt: 'never' })).toMatchObject({ accepted: false, reason: 'invalid' });
+  const result = await page.evaluate((input) => new Promise<TicketReceipt>((resolve) => {
+    const frame = document.createElement('iframe');
+    frame.srcdoc = '<!doctype html><title>Ticket integration test</title><script>window.addEventListener("message",e=>{if(e.data.type==="fixture:send")parent.postMessage({type:"exhibition:ticket",ticket:e.data.ticket},parent.location.origin)})</script>';
+    frame.onload = () => {
+      frame.contentWindow!.addEventListener('message', (event: MessageEvent) => { if (event.data.type === 'exhibition:ticket-result') { resolve(event.data); frame.remove(); } });
+      frame.contentWindow!.postMessage({ type: 'fixture:send', ticket: input }, location.origin);
+    };
+    document.body.append(frame);
+  }), ticket(0));
+  expect(result).toMatchObject({ accepted: true, persisted: true });
+  await page.reload();
+  await expect(page.locator('#wallet-entry')).toHaveAttribute('aria-label', '我的票夹，1 张票卡');
+  await page.getByRole('link', { name: '返回首页', exact: true }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await openWallet(page);
+  await expect(page.getByRole('button', { name: '查看票卡：观星' })).toBeVisible();
+  await page.getByRole('button', { name: '收起票夹' }).click();
+  await page.goBack();
+  await expect(page).toHaveURL(/\/exhibition$/);
+  for (let index = 1; index < 5; index++) await receive(page, ticket(index));
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openWallet(page);
+  await page.screenshot({ path: 'artifacts/ticket-wallet/five-mobile.png' });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.getByRole('button', { name: '查看票卡：边界' }).click();
+  await expect(page.locator('.ticket-card--expanded')).toBeVisible();
+  await page.getByRole('button', { name: '放回票夹' }).click();
+  await page.getByRole('button', { name: '收起票夹' }).click();
+});
+
+test('真实鼠标锁定时 B 打开票夹会释放，关闭后继续漫游可重新锁定', async ({ page }) => {
+  await page.goto('/exhibition');
+  await expect(page.locator('#enter-walk')).toBeEnabled({ timeout: 30000 });
+  await page.locator('#enter-walk').click();
+  await expect.poll(() => page.evaluate(() => document.pointerLockElement?.tagName ?? null)).toBe('CANVAS');
+  await page.keyboard.press('KeyW');
+  await page.keyboard.press('KeyB');
+  await expect(page.locator('.ticket-wallet')).toBeVisible();
+  await expect.poll(() => page.evaluate(() => document.pointerLockElement === null)).toBe(true);
+  await page.getByRole('button', { name: '收起票夹' }).click();
+  await expect(page.locator('#enter-walk')).toHaveText('继续漫游');
+  await page.locator('#enter-walk').click();
+  await expect.poll(() => page.evaluate(() => document.pointerLockElement?.tagName ?? null)).toBe('CANVAS');
+  await page.keyboard.press('Escape');
+});
+
+test('展品弹窗中的入口可直接打开票夹，停止媒体并回到继续漫游', async ({ page }) => {
+  test.skip(process.env.EXPECT_PREVIEW === '0', '开发预览入口仅在开发环境存在');
+  await page.goto('/exhibition');
+  await page.getByRole('button', { name: '预览弹窗' }).click();
+  await expect(page.locator('.exhibit-dialog')).toBeVisible();
+  await page.locator('.wallet-entry--inline').click();
+  await expect(page.locator('.ticket-wallet')).toBeVisible();
+  await expect(page.locator('.exhibit-dialog')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: '收起票夹' })).toBeFocused();
+  await page.getByRole('button', { name: '收起票夹' }).click();
+  await expect(page.locator('#enter-walk')).toHaveText('继续漫游');
+});

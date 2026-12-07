@@ -2,7 +2,11 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import ExhibitionHost from '@/components/runtime/ExhibitionHost';
 import PageTransition from '@/components/ui/PageTransition';
+import TicketWallet from '@/components/ui/TicketWallet';
 import './globals.css';
+import './visual-system.css';
+import './exhibition-ui.css';
+import './ticket-wallet.css';
 import { exhibitionCopy } from '@/content/exhibition';
 
 export const metadata: Metadata = {
@@ -15,6 +19,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="zh-CN">
       <body>
         <ExhibitionHost />
+        <TicketWallet />
         <PageTransition>{children}</PageTransition>
       </body>
     </html>

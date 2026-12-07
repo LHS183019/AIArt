@@ -38,7 +38,7 @@ function ExitDialog({ prompt }: { prompt: ExitPrompt }) {
   };
 
   return (
-    <dialog ref={dialog} className="exit-confirmation" aria-label="要离开展厅吗？"
+    <dialog ref={dialog} className="exit-confirmation" aria-label="离开展厅？"
       onCancel={(event) => { event.preventDefault(); stay(); }}>
       <motion.div className="exit-light" aria-hidden="true" style={{ left: `${left}%`, top: `${top}%` }}
         initial={{ scale: reducedMotion ? 1 : 0.008, opacity: reducedMotion ? 1 : 0.66 }}
@@ -58,10 +58,10 @@ function ExitDialog({ prompt }: { prompt: ExitPrompt }) {
       {phase === 'confirm' && (
         <motion.div className="exit-question" initial={{ opacity: 0 }} animate={{ opacity: 1 }}
           transition={{ duration: reducedMotion ? 0 : 0.18 }}>
-          <h2>要离开展厅吗？</h2>
+          <h2 id="exit-title">离开展厅？</h2>
           <div className="exit-actions">
-            <button ref={stayButton} type="button" onClick={stay}>否，留在展厅</button>
-            <button type="button" onClick={leave}>是，返回首页</button>
+            <button ref={stayButton} type="button" onClick={stay}>继续漫游</button>
+            <button type="button" onClick={leave}>返回首页</button>
           </div>
         </motion.div>
       )}
