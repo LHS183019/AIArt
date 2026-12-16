@@ -11,54 +11,84 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #030305;
-      color: #e8e3d9;
+      background: #020202;
+      color: #e6e3dc;
       font-family: "Songti SC", "Noto Serif SC", "STSong", Georgia, serif;
       user-select: none;
       -webkit-tap-highlight-color: transparent;
     }
-    canvas {
+    canvas.webgl {
       display: block;
       width: 100%;
       height: 100%;
       touch-action: none;
       cursor: grab;
     }
-    canvas:active {
+    canvas.webgl:active {
       cursor: grabbing;
     }
-    canvas.is-hover-core {
+    canvas.webgl.is-hover-core {
       cursor: pointer;
+    }
+    canvas.webgl.is-weaving {
+      cursor: crosshair;
+    }
+    /* Subtle analog silver-halide darkroom grain & vignette */
+    .film-grain {
+      position: fixed;
+      inset: -10%;
+      z-index: 2;
+      pointer-events: none;
+      opacity: 0.065;
+      background-image:
+        radial-gradient(rgba(255, 255, 255, 0.85) 0.55px, transparent 0.55px),
+        radial-gradient(rgba(255, 255, 255, 0.5) 0.5px, transparent 0.5px);
+      background-size: 3px 3px, 5px 5px;
+      background-position: 0 0, 1.5px 2px;
+      mix-blend-mode: overlay;
+      animation: grain-shift 0.28s steps(3) infinite;
+    }
+    @keyframes grain-shift {
+      0% { transform: translate(0, 0); }
+      33% { transform: translate(-1.5px, 1px); }
+      66% { transform: translate(1px, -1.5px); }
+      100% { transform: translate(0, 0); }
+    }
+    .vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 50%, transparent 48%, rgba(0, 0, 0, 0.72) 100%);
     }
     header {
       position: absolute;
       top: 20px;
       left: 24px;
       pointer-events: none;
-      z-index: 4;
+      z-index: 5;
     }
     header small {
       display: block;
-      font: 10px/1.4 -apple-system, BlinkMacSystemFont, sans-serif;
-      letter-spacing: 0.2em;
-      color: rgba(232, 227, 217, 0.56);
+      font: 10px/1.4 ui-monospace, "SF Mono", Menlo, monospace;
+      letter-spacing: 0.22em;
+      color: rgba(230, 227, 220, 0.48);
       text-transform: uppercase;
     }
     h1 {
       font-size: 21px;
-      letter-spacing: 0.24em;
+      letter-spacing: 0.28em;
       font-weight: 400;
-      margin: 5px 0 4px;
-      color: #f6f2e9;
-      text-shadow: 0 0 20px rgba(255, 216, 148, 0.22);
+      margin: 6px 0 5px;
+      color: #f0ede6;
     }
     .subtitle {
       margin: 0;
       font-size: 12px;
-      letter-spacing: 0.08em;
-      color: rgba(242, 236, 224, 0.58);
+      letter-spacing: 0.09em;
+      color: rgba(230, 227, 220, 0.52);
       max-width: 360px;
-      line-height: 1.55;
+      line-height: 1.6;
     }
     .controls {
       position: absolute;
@@ -66,25 +96,29 @@
       top: 20px;
       display: flex;
       gap: 8px;
-      z-index: 5;
+      z-index: 6;
     }
     .btn {
-      background: rgba(12, 12, 15, 0.72);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      color: #e8e3d9;
-      border: 1px solid rgba(255, 228, 178, 0.28);
+      background: rgba(8, 8, 8, 0.78);
+      color: #dedbd4;
+      border: 1px solid rgba(240, 237, 230, 0.26);
       padding: 8px 13px;
       font: 12px/1 -apple-system, BlinkMacSystemFont, sans-serif;
-      letter-spacing: 0.1em;
+      letter-spacing: 0.12em;
       cursor: pointer;
-      transition: border-color 0.22s ease, background 0.22s ease, color 0.22s ease;
+      transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
     }
     .btn:hover, .btn:focus-visible {
-      border-color: rgba(255, 228, 178, 0.8);
-      background: rgba(28, 25, 22, 0.9);
+      border-color: rgba(240, 237, 230, 0.82);
+      background: rgba(24, 24, 24, 0.94);
       color: #fff;
       outline: none;
+    }
+    .btn.is-active {
+      border-color: rgba(255, 255, 255, 0.92);
+      background: rgba(240, 237, 230, 0.16);
+      color: #fff;
+      box-shadow: 0 0 14px rgba(255, 255, 255, 0.18);
     }
     .btn[hidden] {
       display: none;
@@ -92,14 +126,14 @@
     .center-prompt {
       position: absolute;
       left: 50%;
-      bottom: 64px;
+      bottom: 62px;
       transform: translateX(-50%);
-      z-index: 4;
+      z-index: 5;
       pointer-events: none;
-      font: 12px/1.6 -apple-system, BlinkMacSystemFont, sans-serif;
-      letter-spacing: 0.22em;
-      color: rgba(255, 232, 188, 0.86);
-      text-shadow: 0 0 14px rgba(255, 198, 110, 0.45);
+      font: 11.5px/1.6 ui-monospace, "SF Mono", -apple-system, sans-serif;
+      letter-spacing: 0.24em;
+      color: rgba(240, 237, 230, 0.78);
+      text-shadow: 0 0 14px rgba(255, 255, 255, 0.35);
       opacity: 0.85;
       transition: opacity 0.45s ease, transform 0.45s ease;
       white-space: nowrap;
@@ -112,42 +146,42 @@
       position: absolute;
       bottom: 20px;
       left: 24px;
-      font: 11.5px/1.8 -apple-system, BlinkMacSystemFont, sans-serif;
-      color: rgba(232, 227, 217, 0.52);
+      font: 11px/1.8 -apple-system, BlinkMacSystemFont, sans-serif;
+      color: rgba(230, 227, 220, 0.46);
       pointer-events: none;
-      z-index: 4;
-      letter-spacing: 0.06em;
+      z-index: 5;
+      letter-spacing: 0.08em;
     }
     .result {
       position: absolute;
       inset: 0;
-      background: rgba(0, 0, 0, 0.78);
+      background: rgba(0, 0, 0, 0.84);
       display: grid;
       place-items: center;
-      z-index: 10;
+      z-index: 12;
       padding: 16px;
     }
     .result[hidden] {
       display: none;
     }
     .paper {
-      background: #ece8df;
+      background: #e9e6df;
       color: #111;
       padding: 18px;
       width: min(310px, 84vw);
       text-align: center;
-      box-shadow: 0 28px 72px rgba(0, 0, 0, 0.85);
+      box-shadow: 0 28px 72px rgba(0, 0, 0, 0.92);
     }
     .paper img {
       width: 100%;
       display: block;
-      background: #050507;
+      background: #020202;
     }
     .paper p {
       margin: 12px 0 6px;
       font-size: 13px;
       line-height: 1.6;
-      color: #222;
+      color: #1c1c1c;
     }
     .paper .wallet-status {
       font: 11px/1.4 sans-serif;
@@ -157,16 +191,19 @@
     }
     .paper button {
       background: #111;
-      color: #fff;
+      color: #f0ede6;
       border: 0;
       padding: 10px 20px;
       font-size: 12px;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.16em;
       cursor: pointer;
     }
     .paper button:hover, .paper button:focus-visible {
       background: #2b2b2b;
       outline: none;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .film-grain { animation: none !important; }
     }
     @media (max-width: 600px) {
       header h1 { font-size: 16px; }
@@ -174,36 +211,41 @@
       .tip { font-size: 10px; bottom: 10px; left: 14px; }
       .controls { top: 14px; right: 14px; }
       .btn { padding: 7px 10px; font-size: 11px; }
-      .center-prompt { bottom: 48px; font-size: 11px; }
+      .center-prompt { bottom: 48px; font-size: 10.5px; }
     }
   </style>
 </head>
 <body>
+  <div class="film-grain" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+
   <header>
-    <small>UNIT 01 · ANCIENT COSMOLOGY</small>
+    <small>UNIT 01 · COGNITIVE COCOON</small>
     <h1>周天之茧</h1>
     <p class="subtitle">在为万物画下边界之前，我们看向的是星空，还是虚空本身？</p>
   </header>
 
   <div class="controls">
-    <button id="toggle-view" class="btn" type="button" hidden>退出茧内</button>
-    <button id="imprint" class="btn" type="button">拓印周天</button>
-    <button id="mute" class="btn" type="button" aria-pressed="false">声音：开</button>
+    <button id="toggle-weave" class="btn" type="button" aria-pressed="false" hidden>以指织界</button>
+    <button id="clear-weave" class="btn" type="button" hidden>清空织线</button>
+    <button id="toggle-view" class="btn" type="button" hidden>脱离茧内</button>
+    <button id="imprint" class="btn" type="button">拓印星蚀</button>
+    <button id="mute" class="btn" type="button" aria-pressed="false">声景：开</button>
   </div>
 
-  <div id="center-prompt" class="center-prompt">✦ 点击茧心光点 · 步入周天穹顶</div>
-  <div id="tip" class="tip">拖拽旋转观察球壳 · 滚轮缩放 · 点击中心光点进入茧内 · M 静音</div>
+  <div id="center-prompt" class="center-prompt">✦ 凝视并点击茧内白点 · 坠入周天漩涡</div>
+  <div id="tip" class="tip">拖拽环视菌丝球茧 · 划过拉扯纤维 · 滚轮缩放 · 点击茧心白点进入 · M 静音</div>
 
   <div id="status" aria-live="polite" style="position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden">
-    当前为周天之茧外观视角，拖拽可旋转观察，点击中心光点可进入茧内 360 度星空穹顶。
+    当前为周天之茧外观视角，拖拽环视缠绕的丝状球茧，点击茧内白点可进入高密度黑白点阵漩涡。
   </div>
 
   <div class="result" id="result" hidden>
     <div class="paper">
-      <img id="card-image" alt="周天之茧个人星轨拓印" />
+      <img id="card-image" alt="周天之茧黑白蚀刻星轨拓印" />
       <p id="meaning"></p>
       <div class="wallet-status" id="wallet-status"></div>
-      <button id="again" type="button">再观周天</button>
+      <button id="again" type="button">继续观测</button>
     </div>
   </div>
 
