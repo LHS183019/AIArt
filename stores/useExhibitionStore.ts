@@ -12,6 +12,7 @@ export interface ExhibitionState {
   activeExhibitId: string | null;
   activeInstallationId: string | null;
   installationPhase: InstallationPhase | null;
+  installationCursor: 'grab' | 'grabbing' | null;
   resumeAfterInstallation: boolean;
   setInstallationPhase: (phase: InstallationPhase) => void;
   enterInstallation: (id: string) => void;
@@ -49,9 +50,10 @@ export const useExhibitionStore = create<ExhibitionState>((set, get) => ({
   activeExhibitId: null,
   activeInstallationId: null,
   installationPhase: null,
+  installationCursor: null,
   resumeAfterInstallation: false,
   setInstallationPhase: (installationPhase) => {
-    if (get().activeInstallationId) set({ installationPhase });
+    if (get().activeInstallationId) set({ installationPhase, installationCursor: null });
   },
   enterInstallation: (id) => {
     const state = get();
@@ -60,7 +62,7 @@ export const useExhibitionStore = create<ExhibitionState>((set, get) => ({
         aimedExhibitId: null, isDebugMode: false });
     }
   },
-  exitInstallation: () => set({ activeInstallationId: null, installationPhase: null, resumeAfterInstallation: false }),
+  exitInstallation: () => set({ activeInstallationId: null, installationPhase: null, installationCursor: null, resumeAfterInstallation: false }),
   closingExhibitId: null,
   aimedExhibitId: null,
   isPopupOpen: false,

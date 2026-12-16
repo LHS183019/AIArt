@@ -1,10 +1,10 @@
-import { useRef, type RefObject } from 'react';
+import { useMemo, useRef, type RefObject } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { DoubleSide, MathUtils, type Camera, type Mesh, type PlaneGeometry, type ShaderMaterial } from 'three';
 import { distanceAlongWall, exitWalls } from './walls';
+import { WALL_RIPPLE_ORDER } from './WallRipples';
 
 const REVEAL_DISTANCE = 4.8;
-const uniforms = { glow: { value: 0 } };
 
 const vertexShader = /* glsl */ `
   varying vec2 portalUv;
@@ -28,6 +28,7 @@ const fragmentShader = /* glsl */ `
 function ExitWall({ wall, player, overview, environment }: {
   wall: (typeof exitWalls)[number]; player: Camera; overview: RefObject<number>; environment: RefObject<number>;
 }) {
+  const uniforms = useMemo(() => ({ glow: { value: 0 } }), []);
   const mesh = useRef<Mesh<PlaneGeometry, ShaderMaterial>>(null);
 
   useFrame(() => {
@@ -44,7 +45,7 @@ function ExitWall({ wall, player, overview, environment }: {
 
   const [x, z] = wall.exit.position;
   return (
-    <mesh ref={mesh} name={wall.id} position={[x, wall.height / 2, z]} visible={false}>
+    <mesh ref={mesh} name={wall.id} position={[x, wall.height / 2, z]} visible={false} renderOrder={WALL_RIPPLE_ORDER}>
       <planeGeometry args={[wall.length, wall.height]} />
       <shaderMaterial uniforms={uniforms} vertexShader={vertexShader} fragmentShader={fragmentShader}
         side={DoubleSide} transparent depthWrite={false} toneMapped={false} />

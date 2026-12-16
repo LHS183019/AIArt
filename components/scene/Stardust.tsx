@@ -4,7 +4,7 @@ import { useMemo, useRef, type RefObject } from 'react';
 import type { ShaderMaterial } from 'three';
 import { layout } from '@/data';
 
-const COUNT = 2600;
+const COUNT = 1450;
 
 const vertexShader = /* glsl */ `
   uniform float time;
@@ -50,19 +50,20 @@ export default function Stardust({ environment }: { environment: RefObject<numbe
     const dust = new Float32Array(COUNT * 3);
     for (let i = 0; i < dust.length; i += 3) {
       dust[i] = (random() - 0.5) * layout.floorplanWidthMeters * 1.55;
-      dust[i + 1] = random() * 18 - 5;
+      // Keep the whole drift above the gallery. Below the horizon the floor stays black.
+      dust[i + 1] = 3.25 + random() * 10;
       dust[i + 2] = (random() - 0.5) * layout.floorplanDepthMeters * 3;
     }
     return dust;
   }, []);
   const uniforms = useMemo(() => ({ time: { value: 0 }, pixelRatio: { value: 1 }, environment: { value: 1 } }), []);
 
-  useFrame((_, delta) => {
+  useFrame(({ camera }, delta) => {
     const current = material.current?.uniforms;
     if (!current) return;
     current.time.value += Math.min(delta, 0.05);
     current.pixelRatio.value = gl.getPixelRatio();
-    current.environment.value = environment.current;
+    current.environment.value = camera.type === 'OrthographicCamera' ? 0 : environment.current;
   });
 
   return (

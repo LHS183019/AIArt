@@ -51,6 +51,36 @@ html:has(.ticket-wallet[open]){overflow:hidden}
 .ticket-card--expanded .ticket-card-title{font-size:26px}
 .ticket-card--expanded .ticket-corner{display:none}
 .ticket-card--expanded .ticket-rune{width:230px;height:230px;max-width:100%;margin:25px auto 18px}
+.ticket-card--expanded.ticket-card--detail{display:flex;flex-direction:column;gap:10px;width:min(390px,88vw);height:auto;max-height:90dvh;padding:18px;overflow:auto;cursor:default}
+.ticket-card--expanded.ticket-card--talisman .ticket-rune{width:100%;height:100%;max-width:none;margin:0;object-fit:contain}
+.talisman-sheet-return{width:100%;aspect-ratio:640/580;min-height:0;padding:0;border:0;background:none;color:inherit;cursor:pointer}
+.ticket-card--legacy .talisman-sheet-return{position:relative;height:auto;aspect-ratio:auto;padding:0 4px 34px}
+.talisman-tools{position:relative;color:var(--gallery-paper);font:14px/1.4 var(--gallery-serif)}
+.talisman-name,.talisman-actions,.talisman-tools form{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.talisman-name{justify-content:space-between;flex-wrap:nowrap}
+.talisman-name span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:18px}
+.talisman-tools button,.talisman-tools a{padding:5px 0;border:0;background:none;color:inherit;text-decoration:underline;text-underline-offset:4px;white-space:nowrap;cursor:pointer}
+.talisman-tools input{flex:1;min-width:6em;width:50%;border:1px solid #797871;background:#101010;color:inherit;padding:5px}
+/* Editing replaces the name and action rows in place so the centered sheet stays still. */
+.talisman-tools form button{min-height:44px}
+.ticket-card--talisman .talisman-tools form{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:5px 18px}
+.ticket-card--talisman .talisman-tools input{grid-column:1/-1;width:100%;min-width:0;height:44px;font-size:16px}
+.ticket-card--talisman .talisman-tools button[type=submit]{grid-column:2}
+.talisman-tools p{margin:4px 0}
+.talisman-tools .talisman-rename{flex:none;min-height:44px;padding:5px 16px;border:1px solid #8e8879;border-radius:3px;background:#26241f;color:#f0e8d5;text-decoration:none}
+.talisman-tools .talisman-rename:hover{background:#373329}
+.talisman-actions{justify-content:flex-end;gap:18px;margin-top:5px;color:#b9b6ac;font-size:13px}
+.talisman-actions>*{display:inline-flex;align-items:center;min-height:44px}
+.talisman-actions a,.talisman-actions button{text-decoration:none}
+.talisman-actions a:hover,.talisman-actions button:hover{text-decoration:underline;color:var(--gallery-paper)}
+.talisman-sheet-return:focus-visible,.talisman-tools :focus-visible{outline:2px solid #dcd4bf;outline-offset:2px}
+.wallet-print-sheet{display:none}
+@media print{
+  html:has(.wallet-print-sheet),body:has(> .wallet-print-sheet){display:block!important;position:static!important;overflow:visible!important;height:auto!important;min-height:0!important;margin:0!important;background:white!important}
+  body:has(> .wallet-print-sheet)>:not(.wallet-print-sheet),body:has(> .wallet-print-sheet) dialog,body:has(> .wallet-print-sheet) dialog::backdrop{display:none!important}
+  .wallet-print-sheet{display:block;width:130mm;max-width:100%;margin:0 auto;break-inside:avoid}
+  .wallet-print-sheet img{display:block;width:100%;height:auto;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
 .ticket-description{font:12px/1.7 var(--gallery-serif);text-align:center;color:#c8c5bd;margin:10px 0;max-height:60px;overflow:auto}
 .wallet-receipt{position:fixed;z-index:34;bottom:34px;right:40px;max-width:calc(100vw - 48px);padding:18px 22px;background:#101010;color:var(--gallery-paper);border:1px solid #73716b;font:14px var(--gallery-serif);cursor:pointer}
 .wallet-receipt span{margin-left:24px;border-bottom:1px solid}

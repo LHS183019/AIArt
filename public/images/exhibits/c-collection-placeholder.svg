@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" width="640" height="240">
+  <title>C 区展品图文待补</title>
+  <rect width="640" height="240" fill="#101010"/>
+  <path d="M40 64V40h24m512 0h24v24m0 112v24h-24m-512 0H40v-24" stroke="#625f59" fill="none"/>
+  <text x="320" y="127" text-anchor="middle" fill="#bebbb4" font-family="serif" font-size="20" letter-spacing="3">展品图文待补</text>
+</svg>

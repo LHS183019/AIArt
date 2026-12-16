@@ -21,6 +21,29 @@ a:focus-visible, button:focus-visible { outline: 2px solid #fff; outline-offset:
 ::view-transition-new(page-content) { animation: page-in 360ms ease-out both; }
 @keyframes page-out { to { opacity: 0; } }
 @keyframes page-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+/* Let the two lines of the same title travel into the gallery independently.
+   Only a forward entrance link opts in. Browser history keeps the short fade. */
+@media (prefers-reduced-motion: no-preference) {
+  :root:active-view-transition-type(enter-gallery) :is(.cover-title-main,.exhibition-title-main) { view-transition-name: brush-title; }
+  :root:active-view-transition-type(enter-gallery) :is(.cover-title-secondary,.exhibition-title-rest) { view-transition-name: serif-title; }
+  :root:active-view-transition-type(enter-gallery)::view-transition-group(page-content) { animation-duration: 1.5s; }
+  :root:active-view-transition-type(enter-gallery)::view-transition-old(page-content) { animation: page-out .85s ease both; }
+  :root:active-view-transition-type(enter-gallery)::view-transition-new(page-content) { animation: page-in .85s .65s ease both; }
+  :root:active-view-transition-type(enter-gallery)::view-transition-new(root) { animation: gallery-arrive .75s .6s ease both; }
+  @keyframes gallery-arrive { from { opacity: 0; } to { opacity: 1; } }
+  ::view-transition-group(brush-title), ::view-transition-group(serif-title) {
+    animation-timing-function: cubic-bezier(.3,.05,.18,1);
+    animation-duration: 1.25s;
+    z-index: 2;
+  }
+  ::view-transition-group(serif-title) { animation-duration: 1.4s; }
+  ::view-transition-old(brush-title), ::view-transition-old(serif-title),
+  ::view-transition-new(brush-title), ::view-transition-new(serif-title) {
+    height: 100%; width: 100%; object-fit: fill;
+  }
+  ::view-transition-old(brush-title), ::view-transition-old(serif-title) { animation: page-out .18s 1s both; }
+  ::view-transition-new(brush-title), ::view-transition-new(serif-title) { animation: gallery-arrive .18s 1s both; }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0s !important; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }

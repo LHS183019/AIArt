@@ -1,10 +1,11 @@
 {
   "exhibitId": "earth-heaven-01",
-  "wall": { "segments": ["wall-005", "wall-087"], "inset": 0.24, "bottom": 0.79, "height": 2.2 },
+  "videoUrl": "/videos/earth-heaven-scroll.mp4",
+  "wall": { "segments": ["wall-005", "wall-087"], "inset": 0.24, "bottom": 0.10, "height": 2.805667 },
   "stars": [
     [5.3, -1.45],
-    [6.08, -2.66],
-    [7.65, -2.63],
+    [6.08, -0.91],
+    [7.65, -0.88],
     [8.1, -1.26],
     [9.54, -1.4],
     [10.92, -1.55],

@@ -18,7 +18,8 @@ export default function EntranceMotion({ children }: { children: ReactNode }) {
       disposeMotion();
       element.classList.remove('motion-ready');
       if (preference.matches || !('IntersectionObserver' in window)) return;
-      const targets = [...element.querySelectorAll<HTMLElement>('[data-reveal]')];
+      const targets = [...element.querySelectorAll<HTMLElement>('[data-reveal]:not([data-reveal="panel"])')];
+      const panel = element.querySelector<HTMLElement>('[data-reveal="panel"]');
       const layers = [...element.querySelectorAll<HTMLElement>('[data-drift]')];
       const observer = new IntersectionObserver((entries) => {
         for (const entry of entries) {
@@ -36,11 +37,29 @@ export default function EntranceMotion({ children }: { children: ReactNode }) {
       }
       element.classList.add('motion-ready');
 
+      const ink = element.querySelector<HTMLElement>('#intervene-title');
+      let lastRipple = -Infinity;
+      const ripple = (event: PointerEvent) => {
+        if (!ink || !(event.target instanceof HTMLSpanElement)) return;
+        if (event.type === 'pointermove' && (event.pointerType === 'touch' || event.timeStamp - lastRipple < 260)) return;
+        lastRipple = event.timeStamp;
+        const bounds = ink.getBoundingClientRect();
+        const ring = document.createElement('i');
+        ring.className = 'ink-ripple';
+        ring.setAttribute('aria-hidden', 'true');
+        ring.style.left = `${event.clientX - bounds.left}px`;
+        ring.style.top = `${event.clientY - bounds.top}px`;
+        ring.addEventListener('animationend', () => ring.remove(), { once: true });
+        ink.append(ring);
+      };
+      ink?.addEventListener('pointermove', ripple);
+      ink?.addEventListener('pointerdown', ripple);
       let frame = 0;
       const motions = layers.map((layer) => ({
         layer,
         parent: layer.closest('article') || layer.closest('section') || layer,
         travel: Number(layer.dataset.drift),
+        axis: layer.dataset.axis === 'x' ? '--drift-x' : '--drift-y',
       }));
       const update = () => {
         frame = 0;
@@ -49,13 +68,30 @@ export default function EntranceMotion({ children }: { children: ReactNode }) {
         for (const { parent } of motions) {
           if (!geometry.has(parent)) geometry.set(parent, parent.getBoundingClientRect());
         }
-        const values = motions.map(({ layer, parent, travel }) => {
+        // Measure the two lines together, excluding body copy and the entrance animation's translate.
+        let spread = 0;
+        if (ink && ink.offsetParent) {
+          const top = geometry.get(ink.offsetParent)?.top ?? ink.offsetParent.getBoundingClientRect().top;
+          const center = top + ink.offsetTop + ink.offsetHeight / 2;
+          const distance = Math.min(1, Math.abs(center - innerHeight / 2) / (innerHeight / 2));
+          const eased = distance * distance * (3 - 2 * distance);
+          // Pull in by half a step at the center, open by a full step at either edge.
+          spread = 1.5 * eased - .5;
+        }
+        // A zero-radius clip has no intersecting area. Trigger from the layout box instead.
+        if (panel && !panel.classList.contains('is-revealed')) {
+          const bounds = geometry.get(panel) ?? panel.getBoundingClientRect();
+          if (bounds.top < innerHeight * .75) panel.classList.add('is-revealed');
+        }
+        const values = motions.map(({ layer, parent, travel, axis }) => {
           const bounds = geometry.get(parent)!;
           const progress = Math.max(-1, Math.min(1, (innerHeight / 2 - bounds.top - bounds.height / 2) / innerHeight));
-          return { layer, y: progress * travel * (innerWidth < 600 ? 0.5 : 1) };
+          const scale = innerWidth < 600 ? (axis === '--drift-x' ? .35 : .5) : 1;
+          const amount = layer.parentElement === ink ? spread : progress;
+          return { layer, axis, offset: amount * travel * scale };
         });
-        for (const { layer, y } of values) {
-          layer.style.setProperty('--drift-y', `${y.toFixed(2)}px`);
+        for (const { layer, axis, offset } of values) {
+          layer.style.setProperty(axis, `${offset.toFixed(2)}px`);
         }
       };
       const requestUpdate = () => { if (!frame) frame = requestAnimationFrame(update); };
@@ -67,7 +103,10 @@ export default function EntranceMotion({ children }: { children: ReactNode }) {
         cancelAnimationFrame(frame);
         window.removeEventListener('scroll', requestUpdate);
         window.removeEventListener('resize', requestUpdate);
-        layers.forEach((layer) => layer.style.removeProperty('--drift-y'));
+        ink?.removeEventListener('pointermove', ripple);
+        ink?.removeEventListener('pointerdown', ripple);
+        ink?.querySelectorAll('.ink-ripple').forEach(ring => ring.remove());
+        motions.forEach(({ layer, axis }) => layer.style.removeProperty(axis));
       };
     };
     setup();

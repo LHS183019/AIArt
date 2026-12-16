@@ -3,6 +3,8 @@ import { Line, useTexture } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import { MathUtils, SRGBColorSpace, Vector3, type Camera, type GridHelper, type Group, type MeshBasicMaterial } from 'three';
 import { layout } from '@/data';
+import { useExhibitionStore } from '@/stores/useExhibitionStore';
+import OverviewExhibitLabels from './OverviewExhibitLabels';
 import { walls } from './walls';
 
 const gridSize = 2 * Math.ceil(Math.max(layout.floorplanWidthMeters, layout.floorplanDepthMeters) / 2);
@@ -59,12 +61,13 @@ function PlayerMarker({ player }: { player: Camera }) {
         <ringGeometry args={[0.147, 0.22, 24]} />
         <meshBasicMaterial color="#fcfcff" toneMapped={false} />
       </mesh>
-      <Line points={[[0, 0, -0.19], [0, 0, -0.56]]} color="#062a3d" lineWidth={2.5} />
+      <Line points={[[-0.14, 0, -0.3], [0, 0, -0.54], [0.14, 0, -0.3]]} color="#ffffff" lineWidth={2} />
     </group>
   );
 }
 
 export default function DebugFloorplan({ player, overview }: { player: Camera; overview: RefObject<number> }) {
+  const debug = useExhibitionStore(state => state.isDebugMode);
   const group = useRef<Group>(null);
   const grid = useRef<GridHelper>(null);
   const feet = useRef<ComponentRef<typeof Line>>(null);
@@ -93,6 +96,7 @@ export default function DebugFloorplan({ player, overview }: { player: Camera; o
       <Line ref={tops} name="wall-tops" segments points={wallTops} color="white" lineWidth={1.65}
         transparent opacity={0} depthWrite={false} toneMapped={false} renderOrder={5} />
       <PlayerMarker player={player} />
+      {debug && <OverviewExhibitLabels player={player} overview={overview} />}
     </group>
   );
 }

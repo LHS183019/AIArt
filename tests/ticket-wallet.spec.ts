@@ -25,6 +25,38 @@ async function openWallet(page: Page) {
   await expect(page.locator('.ticket-wallet')).toHaveAttribute('data-phase', 'open');
 }
 
+test('清空快捷键仅在票夹内生效，可取消，确认后不影响其他数据或其他标签页的后续收票', async ({ page, context }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/exhibition');
+  await expect(page.locator('#wallet-entry')).toBeVisible();
+  await page.evaluate(() => localStorage.setItem('unrelated', 'kept'));
+  await receive(page, ticket(0));
+  const second = await context.newPage();
+  await second.goto('/');
+  await expect(second.locator('.entrance')).toHaveClass(/motion-ready/);
+  const keys = 'Control+Shift+Backspace';
+  const prompts: string[] = [];
+  page.on('dialog', async prompt => {
+    prompts.push(prompt.message());
+    if (prompts.length === 1) await prompt.dismiss();
+    else await prompt.accept();
+  });
+  await page.keyboard.press(keys);
+  expect(prompts).toHaveLength(0);
+  await openWallet(page);
+  await page.keyboard.press(keys);
+  expect(prompts).toHaveLength(1);
+  await expect(page.locator('.ticket-card')).toHaveCount(1);
+  await page.keyboard.press(keys);
+  await expect(page.locator('.ticket-card')).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem('unrelated'))).toBe('kept');
+  await receive(second, ticket(1));
+  await expect(page.locator('.ticket-card')).toHaveCount(1);
+  await page.reload();
+  await openWallet(page);
+  await expect(page.locator('.ticket-card-title')).toHaveText('观物');
+});
+
 test('空、一、五张实景，原位抽出与归位，新卡在最前', async ({ page }) => {
   test.setTimeout(60000);
   const errors: string[] = [];

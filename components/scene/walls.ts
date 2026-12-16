@@ -42,7 +42,7 @@ export function nearestWallDistance(origin: Vector3, direction: Vector3): number
   return nearest;
 }
 
-const PLAYER_RADIUS = 0.24;
+export const PLAYER_RADIUS = 0.24;
 const CONTACT_EPSILON = 0.0001;
 
 export function walk(position: { x: number; z: number }, dx: number, dz: number): ExhibitionExit | undefined {

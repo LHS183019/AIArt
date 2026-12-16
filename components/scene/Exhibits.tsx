@@ -1,10 +1,10 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { Html } from '@react-three/drei';
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import { AdditiveBlending, Mesh, Ray, Sphere, Vector3, type Group, type Intersection, type PlaneGeometry, type Raycaster, type ShaderMaterial } from 'three';
 import { useEarthHeaven } from '@/stores/useEarthHeaven';
+import { startProjection, stopProjection, useWallProjection } from '@/stores/useWallProjection';
 import { useExhibitionStore } from '@/stores/useExhibitionStore';
 import type { ExhibitLight } from './useExhibitLights';
 import { nearestWallDistance } from './walls';
@@ -41,7 +41,7 @@ function raycastVisibleOrb(this: Mesh, raycaster: Raycaster, intersections: Inte
   if (this.visible) Mesh.prototype.raycast.call(this, raycaster, intersections);
 }
 
-function ExhibitOrb({ light, active, debug }: { light: ExhibitLight; active: boolean; debug: boolean }) {
+function ExhibitOrb({ light, active }: { light: ExhibitLight; active: boolean }) {
   const group = useRef<Group>(null);
   const orb = useRef<Mesh>(null);
   const halo = useRef<Mesh<PlaneGeometry, ShaderMaterial>>(null);
@@ -53,7 +53,7 @@ function ExhibitOrb({ light, active, debug }: { light: ExhibitLight; active: boo
     if (!hitTarget || !lightMesh || !group.current) return;
     group.current.position.copy(light.position);
     lightMesh.visible = light.visibility > MIN_VISIBILITY;
-    hitTarget.visible = lightMesh.visible && !(exhibit.display === 'walkthrough' && useEarthHeaven.getState().active);
+    hitTarget.visible = lightMesh.visible && !light.projecting && !(exhibit.display === 'walkthrough' && useEarthHeaven.getState().active);
     if (!lightMesh.visible) return;
     lightMesh.quaternion.copy(camera.quaternion);
     lightMesh.material.uniforms.presence.value = light.visibility;
@@ -71,7 +71,11 @@ function ExhibitOrb({ light, active, debug }: { light: ExhibitLight; active: boo
 
     // Intersections arrive nearest first. Ignore hidden or blocked orbs entirely.
     event.stopPropagation();
-    if (exhibit.display === 'walkthrough') useEarthHeaven.getState().start();
+    if (exhibit.display !== 'projection') stopProjection();
+    if (exhibit.display !== 'walkthrough' && useEarthHeaven.getState().active) useEarthHeaven.getState().stop();
+    if (exhibit.display === 'projection') {
+      if (useWallProjection.getState().playback?.exhibit.id !== exhibit.id) startProjection(exhibit);
+    } else if (exhibit.display === 'walkthrough') useEarthHeaven.getState().start();
     else if (exhibit.display === 'scene') state.enterInstallation(exhibit.id);
     else state.openExhibit(exhibit.id);
   };
@@ -87,15 +91,11 @@ function ExhibitOrb({ light, active, debug }: { light: ExhibitLight; active: boo
         <shaderMaterial vertexShader={lightVertex} fragmentShader={lightFragment} uniforms={lightUniforms}
           blending={AdditiveBlending} transparent depthWrite={false} toneMapped={false} />
       </mesh>
-      {debug && <Html position={[0, 0.42, 0]} center style={{ color: 'white', whiteSpace: 'nowrap', pointerEvents: 'none', textShadow: '0 1px 4px black', fontSize: '12px' }}>
-        <span data-exhibit-label={exhibit.id}>{exhibit.title}</span>
-      </Html>}
     </group>
   );
 }
 
 export default function Exhibits({ active, lights }: { active: boolean; lights: ExhibitLight[] }) {
-  const debug = useExhibitionStore((state) => state.isDebugMode);
   const aim = useRef(new Ray());
   const hit = useRef(new Vector3());
   const target = useRef(new Sphere(undefined, RADIUS));
@@ -115,7 +115,7 @@ export default function Exhibits({ active, lights }: { active: boolean; lights: 
       camera.getWorldDirection(ray.direction);
       let nearest = nearestWallDistance(ray.origin, ray.direction);
       for (const light of lights) {
-        if (light.visibility <= MIN_VISIBILITY || (light.exhibit.display === 'walkthrough' && useEarthHeaven.getState().active)) continue;
+        if (light.projecting || light.visibility <= MIN_VISIBILITY || (light.exhibit.display === 'walkthrough' && useEarthHeaven.getState().active)) continue;
         target.current.center.copy(light.position);
         if (!ray.intersectSphere(target.current, hit.current)) continue;
         const distance = ray.origin.distanceTo(hit.current);
@@ -128,6 +128,6 @@ export default function Exhibits({ active, lights }: { active: boolean; lights: 
   });
 
   return <group name="exhibits">{lights.map((light) =>
-    <ExhibitOrb key={light.exhibit.id} light={light} active={active} debug={debug} />,
+    <ExhibitOrb key={light.exhibit.id} light={light} active={active} />,
   )}</group>;
 }

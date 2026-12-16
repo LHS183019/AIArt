@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { useFrame, useThree, type RootState } from '@react-three/fiber';
 import { MathUtils, OrthographicCamera, Quaternion, Vector3 } from 'three';
 import { layout } from '@/data';
@@ -10,7 +10,7 @@ const WORLD_UP = new Vector3(0, 1, 0);
 const CENTER = new Vector3();
 const SPRING_RATE = 3.8;
 
-export default function useOverviewCamera(active: boolean, player: RootState['camera']) {
+export default function useOverviewCamera(active: boolean, player: RootState['camera'], eyeDrop: RefObject<number>) {
   const size = useThree((state) => state.size);
   const get = useThree((state) => state.get);
   const set = useThree((state) => state.set);
@@ -65,7 +65,7 @@ export default function useOverviewCamera(active: boolean, player: RootState['ca
       return;
     }
     const target = Number(active && isDebugMode && isPointerLocked && !isPopupOpen);
-    if (reducedMotion.current || !isPointerLocked || isPopupOpen) {
+    if (!active || reducedMotion.current || !isPointerLocked || isPopupOpen) {
       amount.current = target;
       velocity.current = 0;
     } else if (amount.current !== target || velocity.current !== 0) {
@@ -91,7 +91,7 @@ export default function useOverviewCamera(active: boolean, player: RootState['ca
     const { overhead, observer, localLook, groundAim, aim } = cameras;
     const drift = MathUtils.smoothstep(progress, 0.26, 1);
     observer.position.lerpVectors(player.position, overhead.position, drift);
-    observer.position.y = MathUtils.lerp(player.position.y, overhead.position.y, progress);
+    observer.position.y = MathUtils.lerp(player.position.y - eyeDrop.current, overhead.position.y, progress);
 
     player.getWorldDirection(groundAim);
     groundAim.setY(0).normalize().multiplyScalar(3.2).add(player.position).setY(0);
@@ -117,6 +117,7 @@ export default function useOverviewCamera(active: boolean, player: RootState['ca
       observer.projectionMatrix.elements[index] = MathUtils.lerp(perspective[index] / OVERHEAD_HEIGHT, orthographic[index], projectionMix);
     }
     observer.projectionMatrixInverse.copy(observer.projectionMatrix).invert();
+    observer.updateMatrixWorld();
     if (state.camera !== observer) set({ camera: observer });
   }, -3);
 

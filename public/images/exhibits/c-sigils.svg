@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="516" viewBox="0 0 1080 516">
+  <title>太阳与米迦勒的徽章、迪伊的七统护符</title>
+  <desc>据《仪式魔法全书》下册第七册图 11 和图 21 简绘，省略部分字母和数字。</desc>
+  <rect width="1080" height="516" fill="#090909"/>
+  <path d="M540 52V464" stroke="#403c34"/>
+  <g fill="none" stroke="#e5c998" stroke-linejoin="round" stroke-width="2">
+    <g transform="translate(270 222)">
+      <circle r="178"/>
+      <path d="M-126 -126H126V126H-126ZM-126 -126 0 126 126 -126"/>
+      <circle cx="-75" cy="-101" r="17"/>
+      <circle cx="-84" cy="-86" r="17"/>
+      <circle cx="-66" cy="-86" r="17"/>
+      <path d="M-38 -22 -3 -8Q0 -9 3 -8L38 -22 8 4 0 44 -8 4Z"/>
+      <circle r="9"/><circle r="2" fill="#e5c998"/>
+      <circle cx="94" cy="12" r="23"/><circle cx="94" cy="12" r="2" fill="#e5c998"/>
+      <circle cx="-153" cy="-18" r="10"/><circle cx="-153" cy="-18" r="2" fill="#e5c998"/>
+      <circle cy="-139" r="10"/>
+      <g font-family="Georgia,serif" text-anchor="middle" fill="#e5c998" stroke="none">
+        <text x="84" y="-92" font-size="36">LV</text>
+        <text x="-85" y="57" font-size="38">7</text>
+        <text y="90" font-size="35">A</text>
+        <g font-size="17">
+          <text y="-133">1</text><text x="-31" y="51">1</text><text x="-50" y="-12">2</text>
+          <text y="-46">3</text><text x="50" y="-12">4</text><text x="31" y="51">6</text>
+          <text x="154" y="17">2</text><text y="166">3</text>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(810 222)" stroke="#ded9c9">
+      <circle r="178"/><circle r="134"/><circle r="90"/>
+      <path d="M0 -178V-134M139.17 -110.98 104.77 -83.55M173.54 39.61 130.64 29.82
+        M77.23 160.37 58.14 120.73M-77.23 160.37 -58.14 120.73
+        M-173.54 39.61 -130.64 29.82M-139.17 -110.98 -104.77 -83.55"/>
+      <path d="M-72 26V-29Q-61 -8 -46 -7V26ZM-46 9H55M-46 9C-73 4 -66 28 -57 19Q-54 16 -57 13
+        M-16 3 2 -18 -5 -3 14 -17 2 6M48 0 77 9 48 18"/>
+      <circle cx="48" cy="9" r="9"/>
+      <g font-family="Georgia,serif" text-anchor="middle" font-size="33" fill="#ded9c9" stroke="none">
+        <text transform="rotate(-25.71)" y="-102">B</text>
+        <text transform="rotate(25.71)" y="-102">A</text>
+        <text transform="rotate(77.14)" y="-102">B</text>
+        <text transform="rotate(128.57)" y="-102">A</text>
+        <text transform="rotate(180)" y="-102">L</text>
+        <text transform="rotate(231.43)" y="-102">E</text>
+        <text transform="rotate(282.86)" y="-102">L</text>
+        <text y="31" font-size="17" font-style="italic">Liba</text>
+      </g>
+    </g>
+  </g>
+  <g font-family="SimSun, Songti SC, serif" text-anchor="middle" font-size="28" letter-spacing="3" fill="#e6e1d5">
+    <text x="270" y="465">太阳与米迦勒的徽章</text>
+    <text x="810" y="465">迪伊的七统护符</text>
+  </g>
+</svg>

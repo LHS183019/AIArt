@@ -1,7 +1,7 @@
 import layoutJson from './layout.json';
 import exhibitsJson from './exhibits.json';
 import earthHeavenJson from './earth-heaven.json';
-import type { Exhibit, ExhibitsData, Layout, Position2, Position3, Wall } from '../types';
+import type { Exhibit, ExhibitsData, Layout, Position2, Position3, ProjectionTrack, Wall } from '../types';
 
 function fail(where: string, message: string): never {
   throw new Error(`${where}: ${message}`);
@@ -76,11 +76,43 @@ function readExhibits(value: unknown): ExhibitsData {
     const type = row.type;
     if (type !== 'image' && type !== 'video' && type !== 'iframe') return fail(`${where}.type`, 'expected image, video, or iframe');
     const display = row.display;
-    if (display !== 'popup' && display !== 'scene' && display !== 'walkthrough') return fail(`${where}.display`, 'expected popup, scene, or walkthrough');
+    if (display !== 'popup' && display !== 'scene' && display !== 'walkthrough' && display !== 'projection') return fail(`${where}.display`, 'unknown exhibit display');
     if (display === 'scene' && type !== 'iframe') return fail(where, 'scene installation requires type iframe');
     if (display === 'walkthrough' && type !== 'image') return fail(where, 'walkthrough requires a wall image');
     const content = object(row.content, `${where}.content`);
-    return { id, title: string(row.title, `${where}.title`), position: tuple(row.position, 3, `${where}.position`), type, display,
+    let projectionWalls: string[] | undefined;
+    let soundtrack: ProjectionTrack[] | undefined;
+    const projectionArt = row.projectionArt;
+    if (projectionArt !== undefined && (display !== 'projection' || projectionArt !== 'body-cosmos')) {
+      return fail(`${where}.projectionArt`, 'unknown projection artwork');
+    }
+    if (display === 'projection') {
+      const segments = records(row.projectionWalls, `${where}.projectionWalls`).map(id =>
+        layout.walls.find(w => w.id === id) ?? fail(where, `unknown projection wall: ${id}`));
+      if (type !== 'video' || !segments.length || segments.some((wall, i) =>
+        i > 0 && wall.start.some((v, axis) => v !== segments[i - 1].end[axis]))) {
+        return fail(where, 'projection requires a video and connected, ordered walls');
+      }
+      projectionWalls = segments.map(w => w.id);
+      if (projectionArt && (segments.length !== 3 || segments.some(w => w.height !== segments[0].height))) {
+        return fail(where, 'body-cosmos needs three walls of equal height');
+      }
+      if (row.soundtrack !== undefined) {
+        soundtrack = records(row.soundtrack, `${where}.soundtrack`).map((item, index) => {
+          const key = `${where}.soundtrack[${index}]`;
+          const track = object(item, key);
+          const start = track.startSeconds ?? 0;
+          const at = track.atSeconds;
+          return {
+            url: string(track.url, `${key}.url`),
+            atSeconds: at === undefined || at === 0 ? at : positive(at, `${key}.atSeconds`),
+            startSeconds: start === 0 ? 0 : positive(start, `${key}.startSeconds`),
+            durationSeconds: positive(track.durationSeconds, `${key}.durationSeconds`),
+          };
+        });
+      }
+    }
+    return { id, title: string(row.title, `${where}.title`), position: tuple(row.position, 3, `${where}.position`), type, display, projectionWalls, projectionArt, soundtrack,
       content: { url: string(content.url, `${where}.content.url`), description: string(content.description, `${where}.content.description`) } };
   });
   return { exhibits };
@@ -129,7 +161,8 @@ function readEarthHeaven(value: unknown) {
 
   return {
     exhibit, stars, revealAreas,
-    wall: { start, end, length, width: length - inset * 2, bottom, height, rotation: -Math.atan2(dz, dx) },
+    videoUrl: string(row.videoUrl, `${where}.videoUrl`),
+    wall: { segments: segments.map(segment => segment.id), start, end, length, width: length - inset * 2, bottom, height, rotation: -Math.atan2(dz, dx) },
     triggerRadius: positive(row.triggerRadius, `${where}.triggerRadius`),
     revealSeconds: positive(row.revealSeconds, `${where}.revealSeconds`),
     holdSeconds: positive(row.holdSeconds, `${where}.holdSeconds`),
