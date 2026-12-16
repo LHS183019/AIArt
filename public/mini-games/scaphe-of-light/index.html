@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>星骨仪：流光盏 · Celestial-cranial Instrument: Scaphe of Light</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #050505;
+      color: #eeeae2;
+      font-family: "Songti SC", "Noto Serif SC", "STSong", Georgia, serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .exhibit-shell {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1.48fr) minmax(260px, 0.92fr);
+      background:
+        radial-gradient(ellipse at 30% 45%, rgba(214, 168, 92, 0.08) 0%, transparent 60%),
+        #050505;
+    }
+
+    /* Left: Media Stage */
+    .media-col {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      padding: 18px 18px 14px 20px;
+      border-right: 1px solid rgba(216, 182, 122, 0.14);
+    }
+
+    .stage-frame {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #020202;
+      border: 1px solid rgba(216, 182, 122, 0.16);
+      overflow: hidden;
+    }
+
+    .stage-img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      display: block;
+      cursor: zoom-in;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease;
+      transform-origin: 50% 50%;
+    }
+
+    .stage-img.is-zoomed {
+      cursor: zoom-out;
+      transform: scale(1.95);
+      transition: transform 0.12s ease-out;
+    }
+
+    .stage-video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #000;
+      display: none;
+    }
+
+    .video-fallback {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      gap: 10px;
+      color: rgba(238, 234, 226, 0.65);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+      font-size: 12.5px;
+      line-height: 1.8;
+    }
+    .video-fallback code {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 2px 7px;
+      border-radius: 3px;
+      color: #e6cfa0;
+      font-size: 11.5px;
+    }
+
+    .zoom-hint {
+      position: absolute;
+      right: 12px;
+      bottom: 10px;
+      pointer-events: none;
+      font: 10.5px/1.4 -apple-system, BlinkMacSystemFont, sans-serif;
+      letter-spacing: 0.12em;
+      color: rgba(238, 234, 226, 0.56);
+      background: rgba(5, 5, 5, 0.68);
+      padding: 4px 8px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    /* Bottom Minimal Tabs & Arrows */
+    .tabs-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 12px;
+      flex-shrink: 0;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      appearance: none;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(238, 234, 226, 0.16);
+      color: rgba(238, 234, 226, 0.68);
+      padding: 6px 12px;
+      font: 11.5px/1.2 ui-monospace, "SF Mono", -apple-system, "PingFang SC", sans-serif;
+      letter-spacing: 0.12em;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+    }
+    .tab-btn:hover, .tab-btn:focus-visible {
+      border-color: rgba(230, 198, 138, 0.65);
+      color: #fff;
+      outline: none;
+    }
+    .tab-btn.is-active {
+      border-color: rgba(230, 198, 138, 0.85);
+      background: rgba(216, 174, 102, 0.14);
+      color: #f7eedc;
+    }
+
+    .nav-arrows {
+      display: flex;
+      gap: 6px;
+    }
+    .arrow-btn {
+      appearance: none;
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      background: transparent;
+      border: 1px solid rgba(238, 234, 226, 0.18);
+      color: rgba(238, 234, 226, 0.72);
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .arrow-btn:hover, .arrow-btn:focus-visible {
+      border-color: rgba(230, 198, 138, 0.75);
+      color: #fff;
+      outline: none;
+    }
+
+    /* Right: Curatorial Placard */
+    .info-col {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      padding: 22px 24px 20px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(216, 182, 122, 0.3) transparent;
+    }
+
+    .kicker {
+      font: 10px/1.5 ui-monospace, "SF Mono", -apple-system, sans-serif;
+      letter-spacing: 0.2em;
+      color: rgba(226, 194, 138, 0.72);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(19px, 2.3vw, 24px);
+      font-weight: 400;
+      letter-spacing: 0.16em;
+      color: #f6f2ea;
+    }
+
+    .en-title {
+      margin: 0 0 14px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: rgba(238, 234, 226, 0.6);
+      letter-spacing: 0.04em;
+    }
+
+    .meta-line {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      padding: 10px 0;
+      margin-bottom: 14px;
+      border-top: 1px solid rgba(216, 182, 122, 0.2);
+      border-bottom: 1px solid rgba(216, 182, 122, 0.2);
+      font: 12px/1.6 -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+      color: rgba(238, 234, 226, 0.8);
+      letter-spacing: 0.06em;
+    }
+
+    .caption-text {
+      margin: 0 0 14px;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", sans-serif;
+      font-size: 13px;
+      line-height: 1.92;
+      color: rgba(238, 234, 226, 0.82);
+      text-align: justify;
+    }
+
+    /* Ticket collection action bar */
+    .ticket-bar {
+      margin-top: auto;
+      padding-top: 14px;
+      border-top: 1px solid rgba(216, 182, 122, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .collect-btn {
+      appearance: none;
+      background: rgba(216, 174, 102, 0.12);
+      border: 1px solid rgba(230, 198, 138, 0.62);
+      color: #f6eedc;
+      padding: 8px 16px;
+      font: 12px/1.2 -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+      letter-spacing: 0.14em;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+    .collect-btn:hover, .collect-btn:focus-visible {
+      background: rgba(216, 174, 102, 0.26);
+      border-color: rgba(246, 224, 176, 0.95);
+      color: #fff;
+      outline: none;
+    }
+    .collect-btn.is-collected {
+      border-color: rgba(238, 234, 226, 0.3);
+      background: rgba(255, 255, 255, 0.05);
+      color: rgba(238, 234, 226, 0.72);
+    }
+
+    .ticket-hint {
+      font: 11px/1.5 -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+      color: rgba(226, 194, 138, 0.68);
+      letter-spacing: 0.04em;
+    }
+
+    /* Ticket preview modal (consistent with game-01 & zhou-tian-cocoon) */
+    .result {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.82);
+      display: grid;
+      place-items: center;
+      z-index: 12;
+      padding: 16px;
+    }
+    .result[hidden] {
+      display: none;
+    }
+    .paper {
+      background: #ece8df;
+      color: #111;
+      padding: 18px;
+      width: min(300px, 84vw);
+      text-align: center;
+      box-shadow: 0 28px 72px rgba(0, 0, 0, 0.9);
+    }
+    .paper img {
+      width: 100%;
+      display: block;
+      background: #050505;
+    }
+    .paper p {
+      margin: 12px 0 6px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: #1e1e1e;
+    }
+    .paper .wallet-status {
+      font: 11px/1.4 sans-serif;
+      color: #555;
+      margin: 0 0 12px;
+      min-height: 16px;
+    }
+    .paper button {
+      background: #111;
+      color: #f4f1ea;
+      border: 0;
+      padding: 10px 20px;
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      cursor: pointer;
+    }
+    .paper button:hover, .paper button:focus-visible {
+      background: #2b2b2b;
+      outline: none;
+    }
+
+    @media (max-width: 780px) {
+      .exhibit-shell {
+        grid-template-columns: 1fr;
+        grid-template-rows: minmax(220px, 54%) 1fr;
+      }
+      .media-col {
+        padding: 12px 12px 10px;
+        border-right: 0;
+        border-bottom: 1px solid rgba(216, 182, 122, 0.14);
+      }
+      .info-col {
+        padding: 14px 16px 18px;
+      }
+      .zoom-hint { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="exhibit-shell">
+    <section class="media-col" aria-label="作品图鉴与影像">
+      <div class="stage-frame" id="stage-frame">
+        <img id="stage-img" class="stage-img" src="./assets/view-01.jpg" alt="陈哲《星骨仪：流光盏》实拍图 01" />
+        <video id="stage-video" class="stage-video" controls playsinline preload="metadata" poster="./assets/view-01.jpg">
+          <source src="/videos/scaphe-of-light.mp4" type="video/mp4" />
+        </video>
+        <div id="video-fallback" class="video-fallback">
+          <span>现场影像文件尚未放置到本地素材目录</span>
+          <span>请将导出的视频命名为 <code>scaphe-of-light.mp4</code> 放入 <code>public/videos/</code> 后刷新页面</span>
+        </div>
+        <div id="zoom-hint" class="zoom-hint">点击画面放大查看细节</div>
+      </div>
+
+      <div class="tabs-bar">
+        <div class="tabs" role="tablist" aria-label="切换图片与影像">
+          <button class="tab-btn is-active" type="button" role="tab" aria-selected="true" data-idx="0">01</button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" data-idx="1">02</button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" data-idx="2">03</button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" data-idx="3">影像</button>
+        </div>
+        <div class="nav-arrows">
+          <button id="prev-btn" class="arrow-btn" type="button" aria-label="上一项">‹</button>
+          <button id="next-btn" class="arrow-btn" type="button" aria-label="下一项">›</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="info-col" aria-label="作品展签说明">
+      <div class="kicker">UNIT 01 · THEME B · 天象观察与时间刻度</div>
+      <h1>星骨仪：流光盏</h1>
+      <p class="en-title">Celestial-cranial Instrument: Scaphe of Light</p>
+      <div class="meta-line">
+        <span>艺术家：陈哲</span>
+        <span>创作年份：2022–2023</span>
+        <span>媒介：雕塑光影装置</span>
+      </div>
+      <p class="caption-text">
+        人类最早的观象方法，即是在白日阅读自己的影长与方位，在夜晚观测天上的星斗流转。艺术家将这种“以身为度”的实践，视为有限个体与无限时空相互连通的重要契机，由此创作出《星骨仪》这一跨尺度的雕塑系列。
+      </p>
+      <p class="caption-text">
+        陈哲从人类颅缝的生理构造和古今中外的天文仪器中汲取灵感，将二者转化为理解天人关系的不同路径：前者穿过肉身的体验，挖掘生命肌理；后者诉诸理性的度量，追问宇宙秩序。《星骨仪：流光盏》的原型为元代天文学家郭守敬发明的天文仪器——仰仪。艺术家从中提取了透光孔、刻度环和承影半球面这三个核心结构，将其解构后重新附身于人类头骨的意象之中。
+      </p>
+      <p class="caption-text">
+        作品内层沟壑丛生的骨感与外层极致光滑的镜面形成鲜明对比。随着上方的光线变化，反射与投影在作品内外缓慢流转，呈现出一种介于天体运行与生命呼吸之间的节律。
+      </p>
+
+      <div class="ticket-bar">
+        <button id="collect-btn" class="collect-btn" type="button">收进票夹</button>
+        <span id="ticket-hint" class="ticket-hint">可收藏本件展品纪念票卡</span>
+      </div>
+    </aside>
+  </main>
+
+  <div class="result" id="result" hidden>
+    <div class="paper">
+      <img id="card-image" alt="《星骨仪：流光盏》纪念票卡" />
+      <p id="card-desc"></p>
+      <div class="wallet-status" id="wallet-status"></div>
+      <button id="close-card" type="button">返回展品</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const ITEMS = [
+        { kind: 'image', src: './assets/view-01.jpg', alt: '陈哲《星骨仪：流光盏》实拍图 01' },
+        { kind: 'image', src: './assets/view-02.jpg', alt: '陈哲《星骨仪：流光盏》实拍图 02' },
+        { kind: 'image', src: './assets/view-03.jpg', alt: '陈哲《星骨仪：流光盏》实拍图 03' },
+        { kind: 'video' }
+      ];
+
+      const stageFrame = document.getElementById('stage-frame');
+      const stageImg = document.getElementById('stage-img');
+      const stageVideo = document.getElementById('stage-video');
+      const videoFallback = document.getElementById('video-fallback');
+      const zoomHint = document.getElementById('zoom-hint');
+      const tabBtns = Array.from(document.querySelectorAll('.tab-btn'));
+
+      const collectBtn = document.getElementById('collect-btn');
+      const ticketHint = document.getElementById('ticket-hint');
+      const resultEl = document.getElementById('result');
+      const cardImgEl = document.getElementById('card-image');
+      const cardDescEl = document.getElementById('card-desc');
+      const walletStatusEl = document.getElementById('wallet-status');
+      const closeCardBtn = document.getElementById('close-card');
+
+      let current = 0;
+      let zoomed = false;
+      let videoErrored = false;
+
+      // Preload hero image for reliable canvas ticket rendering
+      const heroImg = new Image();
+      heroImg.src = './assets/view-01.jpg';
+
+      stageVideo.addEventListener('error', () => {
+        videoErrored = true;
+        if (ITEMS[current].kind === 'video') {
+          stageVideo.style.display = 'none';
+          videoFallback.style.display = 'flex';
+        }
+      }, true);
+
+      function resetZoom() {
+        zoomed = false;
+        stageImg.classList.remove('is-zoomed');
+        stageImg.style.transformOrigin = '50% 50%';
+      }
+
+      function pauseVideo() {
+        try { stageVideo.pause(); } catch (_) {}
+      }
+
+      function show(idx) {
+        current = (idx + ITEMS.length) % ITEMS.length;
+        const item = ITEMS[current];
+        resetZoom();
+
+        tabBtns.forEach((b, i) => {
+          const active = i === current;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-selected', String(active));
+        });
+
+        if (item.kind === 'image') {
+          pauseVideo();
+          stageVideo.style.display = 'none';
+          videoFallback.style.display = 'none';
+          stageImg.style.display = 'block';
+          zoomHint.style.display = 'block';
+          stageImg.style.opacity = '0.25';
+          stageImg.src = item.src;
+          stageImg.alt = item.alt;
+          requestAnimationFrame(() => { stageImg.style.opacity = '1'; });
+        } else {
+          stageImg.style.display = 'none';
+          zoomHint.style.display = 'none';
+          if (videoErrored) {
+            stageVideo.style.display = 'none';
+            videoFallback.style.display = 'flex';
+          } else {
+            videoFallback.style.display = 'none';
+            stageVideo.style.display = 'block';
+          }
+        }
+      }
+
+      stageImg.addEventListener('click', (e) => {
+        if (!zoomed) {
+          const r = stageImg.getBoundingClientRect();
+          const ox = ((e.clientX - r.left) / Math.max(r.width, 1)) * 100;
+          const oy = ((e.clientY - r.top) / Math.max(r.height, 1)) * 100;
+          stageImg.style.transformOrigin = `${ox.toFixed(1)}% ${oy.toFixed(1)}%`;
+          zoomed = true;
+          stageImg.classList.add('is-zoomed');
+        } else {
+          resetZoom();
+        }
+      });
+
+      stageFrame.addEventListener('pointermove', (e) => {
+        if (!zoomed) return;
+        const r = stageFrame.getBoundingClientRect();
+        const ox = Math.max(0, Math.min(100, ((e.clientX - r.left) / Math.max(r.width, 1)) * 100));
+        const oy = Math.max(0, Math.min(100, ((e.clientY - r.top) / Math.max(r.height, 1)) * 100));
+        stageImg.style.transformOrigin = `${ox.toFixed(1)}% ${oy.toFixed(1)}%`;
+      }, { passive: true });
+
+      tabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => show(Number(btn.dataset.idx)));
+      });
+      document.getElementById('prev-btn').addEventListener('click', () => show(current - 1));
+      document.getElementById('next-btn').addEventListener('click', () => show(current + 1));
+
+      // ---- Ticket Wallet Integration (exhibition:ticket) ----
+      let creationId = null;
+
+      function renderTicketCard() {
+        const c = document.createElement('canvas');
+        c.width = 360;
+        c.height = 480;
+        const g = c.getContext('2d');
+
+        // Deep obsidian gallery background
+        g.fillStyle = '#060606';
+        g.fillRect(0, 0, 360, 480);
+
+        // Antique brass double hairline frame
+        g.strokeStyle = 'rgba(218, 178, 110, 0.42)';
+        g.lineWidth = 1;
+        g.strokeRect(14, 14, 332, 452);
+
+        // Draw active photo (or hero photo) inside museum crop window
+        const imgSource = (ITEMS[current].kind === 'image' && stageImg.complete && stageImg.naturalWidth > 0)
+          ? stageImg
+          : (heroImg.complete && heroImg.naturalWidth > 0 ? heroImg : null);
+
+        const winX = 28, winY = 30, winW = 304, winH = 264;
+        g.fillStyle = '#020202';
+        g.fillRect(winX, winY, winW, winH);
+
+        if (imgSource) {
+          const iw = imgSource.naturalWidth;
+          const ih = imgSource.naturalHeight;
+          const scale = Math.max(winW / iw, winH / ih);
+          const sw = winW / scale;
+          const sh = winH / scale;
+          const sx = (iw - sw) / 2;
+          const sy = (ih - sh) / 2;
+          g.save();
+          g.beginPath();
+          g.rect(winX, winY, winW, winH);
+          g.clip();
+          g.drawImage(imgSource, sx, sy, sw, sh, winX, winY, winW, winH);
+          g.restore();
+        }
+
+        // Subtle brass border around image window
+        g.strokeStyle = 'rgba(218, 178, 110, 0.36)';
+        g.strokeRect(winX, winY, winW, winH);
+
+        // Delicate astronomical Scaphe ring accent divider
+        g.beginPath();
+        g.moveTo(46, 326);
+        g.lineTo(164, 326);
+        g.moveTo(196, 326);
+        g.lineTo(314, 326);
+        g.strokeStyle = 'rgba(218, 178, 110, 0.35)';
+        g.lineWidth = 0.8;
+        g.stroke();
+
+        g.beginPath();
+        g.arc(180, 326, 7, 0, Math.PI * 2);
+        g.strokeStyle = 'rgba(230, 198, 138, 0.72)';
+        g.stroke();
+
+        // Card typography
+        g.fillStyle = '#f5f1e8';
+        g.textAlign = 'center';
+        g.font = '400 21px "Songti SC", "Noto Serif SC", serif';
+        g.fillText('星骨仪：流光盏', 180, 372);
+
+        g.fillStyle = 'rgba(238, 234, 226, 0.68)';
+        g.font = 'italic 11px Georgia, serif';
+        g.fillText('Celestial-cranial Instrument: Scaphe of Light', 180, 398);
+
+        g.fillStyle = 'rgba(226, 194, 138, 0.78)';
+        g.font = '11px -apple-system, sans-serif';
+        g.fillText('陈哲 · 2022–2023', 180, 424);
+
+        g.fillStyle = 'rgba(238, 234, 226, 0.42)';
+        g.font = '9.5px monospace';
+        g.fillText('UNIT 01 · ANCIENT TIME & COSMOS', 180, 448);
+
+        return c.toDataURL('image/png');
+      }
+
+      function collectTicket() {
+        if (!creationId) {
+          creationId = globalThis.crypto?.randomUUID?.() ?? `scaphe-${Date.now()}-${Math.random()}`;
+        }
+        const imageUrl = renderTicketCard();
+        const description = '陈哲《星骨仪：流光盏》（2022–2023）。借郭守敬仰仪与人类颅缝意象，以身为度，见证天体运行与生命呼吸之间的光影节律。';
+
+        cardImgEl.src = imageUrl;
+        cardDescEl.textContent = description;
+        walletStatusEl.textContent = window.parent !== window ? '正在收入票夹…' : '本地预览已生成纪念票卡';
+        resultEl.hidden = false;
+
+        if (window.parent !== window) {
+          const ticket = {
+            id: creationId,
+            title: '星骨仪：流光盏',
+            issuedAt: new Date().toISOString(),
+            description,
+            imageUrl
+          };
+          window.parent.postMessage({ type: 'exhibition:ticket', ticket }, window.location.origin);
+        }
+      }
+
+      window.addEventListener('message', (event) => {
+        if (event.origin !== window.location.origin || event.source !== window.parent) return;
+        const data = event.data;
+        if (data && data.type === 'exhibition:ticket-result' && data.id === creationId) {
+          if (data.accepted) {
+            walletStatusEl.textContent = data.persisted ? '已收入我的票夹' : '已暂存至当前页面票夹';
+            collectBtn.textContent = '已收进票夹';
+            collectBtn.classList.add('is-collected');
+            ticketHint.textContent = '退出后按 B 可在我的票夹查看';
+          } else if (data.reason === 'duplicate') {
+            walletStatusEl.textContent = '该纪念票卡已在票夹中';
+            collectBtn.textContent = '已收进票夹';
+            collectBtn.classList.add('is-collected');
+          }
+        }
+      });
+
+      collectBtn.addEventListener('click', collectTicket);
+      closeCardBtn.addEventListener('click', () => { resultEl.hidden = true; });
+
+      window.addEventListener('keydown', (e) => {
+        if (!resultEl.hidden && e.key === 'Escape') {
+          resultEl.hidden = true;
+          return;
+        }
+        if (e.key === 'ArrowLeft') show(current - 1);
+        else if (e.key === 'ArrowRight') show(current + 1);
+        else if (e.key === 'Escape' && zoomed) resetZoom();
+      });
+
+      // Strictly stop media playback when popup closes
+      window.addEventListener('pagehide', () => {
+        pauseVideo();
+        stageVideo.currentTime = 0;
+      });
+    })();
+  </script>
+</body>
+</html>
