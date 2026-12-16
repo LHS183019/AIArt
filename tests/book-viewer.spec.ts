@@ -11,6 +11,7 @@ function bookRecord() {
 }
 
 const PAGE_COUNT = bookRecord().content.pages.length;
+const LAST_SPREAD = PAGE_COUNT - 2;
 
 test('book 图册数据通过校验并包含多页与无障碍文本', () => {
   const book = bookRecord();
@@ -27,7 +28,7 @@ test('book 图册数据通过校验并包含多页与无障碍文本', () => {
   expect(exhibits.filter((exhibit) => exhibit.display === 'book').length).toBeGreaterThanOrEqual(4);
 });
 
-test('book 图册：点击、按钮、键盘翻页，有翻页层和末页状态，重开回到第一页', async ({ page }) => {
+test('book 图册：摊开左右两页、点击/按钮/键盘翻页，旧右页成为新左页并回到第一跨页', async ({ page }) => {
   test.skip(process.env.EXPECT_PREVIEW === '0', '开发预览入口只在开发服务器提供');
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/exhibition');
@@ -42,12 +43,15 @@ test('book 图册：点击、按钮、键盘翻页，有翻页层和末页状态
   const previous = page.getByRole('button', { name: '上一页', exact: true });
   await expect(viewer).toHaveAttribute('data-book-pages', String(PAGE_COUNT));
   await expect(viewer).toHaveAttribute('data-book-page', '0');
-  await expect(page.locator('.book-count')).toHaveText(`第 1 / ${PAGE_COUNT} 页`);
-  await expect(page.locator('.book-sheet img')).toHaveAttribute('alt', /1898 年英译本卷首插画/);
-  await expect.poll(() => page.locator('.book-sheet img').evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+  await expect(page.locator('.book-count')).toHaveText(`第 1–2 页 / 共 ${PAGE_COUNT} 页`);
+  await expect(page.locator('.book-sheet')).toHaveCount(2);
+  await expect(page.locator('.book-sheet--left img')).toHaveAttribute('alt', /1898 年英译本卷首插画/);
+  await expect(page.locator('.book-sheet--right img')).toHaveAttribute('alt', /1898 年英译本题名页/);
+  await expect.poll(() => page.locator('.book-sheet img').evaluateAll((images: HTMLImageElement[]) => images.every((img) => img.complete && img.naturalWidth > 0))).toBe(true);
+  const firstRightSrc = await page.locator('.book-sheet--right img').getAttribute('src');
   await expect(previous).toBeDisabled();
 
-  // 下一页按钮：翻页层真实挂载，动画期间 aria-busy，结束后落到下一页。
+  // 下一页按钮：翻页层真实挂载，动画期间 aria-busy；结束后旧右页成为新左页。
   await next.click();
   await expect(viewer).toHaveAttribute('data-book-turning', 'next');
   await expect(viewer).toHaveAttribute('aria-busy', 'true');
@@ -55,13 +59,18 @@ test('book 图册：点击、按钮、键盘翻页，有翻页层和末页状态
   await expect(page.locator('.book-leaf')).toHaveCSS('animation-name', 'book-leaf-forward');
   await expect(viewer).toHaveAttribute('data-book-turning', '', { timeout: 3000 });
   await expect(viewer).toHaveAttribute('data-book-page', '1');
-  await expect(page.locator('.book-count')).toHaveText(`第 2 / ${PAGE_COUNT} 页`);
-  await expect(page.locator('.book-caption')).toContainText('题名页');
+  await expect(page.locator('.book-count')).toHaveText(`第 2–3 页 / 共 ${PAGE_COUNT} 页`);
+  await expect(page.locator('.book-caption--left')).toContainText('题名页');
+  await expect(page.locator('.book-caption--right')).toContainText('第一册首章');
+  await expect(page.locator('.book-sheet--left img')).toHaveAttribute('src', firstRightSrc ?? '');
+  await expect(page.locator('.book-sheet--right img')).toHaveAttribute('src', /03-first-chapter-1898\.jpg$/);
 
   // 方向键翻页。
   await page.keyboard.press('ArrowRight');
   await expect(viewer).toHaveAttribute('data-book-page', '2');
   await expect(viewer).toHaveAttribute('data-book-turning', '', { timeout: 3000 });
+  await expect(page.locator('.book-count')).toHaveText(`第 3–4 页 / 共 ${PAGE_COUNT} 页`);
+  await expect(page.locator('.book-sheet--left img')).toHaveAttribute('src', /03-first-chapter-1898\.jpg$/);
 
   // 点击页面右侧 = 下一页。
   let box = await page.locator('.book-stage').boundingBox();
@@ -69,9 +78,12 @@ test('book 图册：点击、按钮、键盘翻页，有翻页层和末页状态
   await page.mouse.click(box.x + box.width * 0.8, box.y + box.height * 0.5);
   await expect(viewer).toHaveAttribute('data-book-page', '3');
   await expect(viewer).toHaveAttribute('data-book-turning', '', { timeout: 3000 });
+  await expect(page.locator('.book-count')).toHaveText(`第 4–5 页 / 共 ${PAGE_COUNT} 页`);
 
   // 方向键左 + 点击页面左侧 = 上一页。
   await page.keyboard.press('ArrowLeft');
+  await expect(viewer).toHaveAttribute('data-book-turning', 'previous');
+  await expect(page.locator('.book-leaf')).toHaveCSS('animation-name', 'book-leaf-backward');
   await expect(viewer).toHaveAttribute('data-book-page', '2');
   await expect(viewer).toHaveAttribute('data-book-turning', '', { timeout: 3000 });
   box = await page.locator('.book-stage').boundingBox();
@@ -79,28 +91,30 @@ test('book 图册：点击、按钮、键盘翻页，有翻页层和末页状态
   await page.mouse.click(box.x + box.width * 0.05, box.y + box.height * 0.5);
   await expect(viewer).toHaveAttribute('data-book-page', '1');
   await expect(viewer).toHaveAttribute('data-book-turning', '', { timeout: 3000 });
+  await expect(page.locator('.book-count')).toHaveText(`第 2–3 页 / 共 ${PAGE_COUNT} 页`);
 
-  // 到最后一页；下一页按钮禁用，再按右键不越界。
-  for (let index = 1; index < PAGE_COUNT - 1; index++) {
+  // 到最后一跨页；下一页按钮禁用，再按右键不越界。
+  for (let index = 1; index < LAST_SPREAD; index++) {
     await next.click();
     await expect(viewer).toHaveAttribute('data-book-turning', '', { timeout: 3000 });
   }
-  await expect(viewer).toHaveAttribute('data-book-page', String(PAGE_COUNT - 1));
-  await expect(page.locator('.book-count')).toHaveText(`第 ${PAGE_COUNT} / ${PAGE_COUNT} 页`);
+  await expect(viewer).toHaveAttribute('data-book-page', String(LAST_SPREAD));
+  await expect(page.locator('.book-count')).toHaveText(`第 ${PAGE_COUNT - 1}–${PAGE_COUNT} 页 / 共 ${PAGE_COUNT} 页`);
   await expect(next).toBeDisabled();
+  await expect(page.locator('.book-sheet')).toHaveCount(2);
   await page.keyboard.press('ArrowRight');
   await page.waitForTimeout(100);
-  await expect(viewer).toHaveAttribute('data-book-page', String(PAGE_COUNT - 1));
-  await expect(page.locator('.book-count')).toHaveText(`第 ${PAGE_COUNT} / ${PAGE_COUNT} 页`);
+  await expect(viewer).toHaveAttribute('data-book-page', String(LAST_SPREAD));
+  await expect(page.locator('.book-count')).toHaveText(`第 ${PAGE_COUNT - 1}–${PAGE_COUNT} 页 / 共 ${PAGE_COUNT} 页`);
 
-  // Esc 沿用弹窗关闭；再次打开时图册从第一页开始。
+  // Esc 沿用弹窗关闭；再次打开时图册从第一跨页开始。
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
   await expect(page.locator('#enter-walk')).toBeFocused();
   await page.getByRole('button', { name: '预览图册', exact: true }).click();
   await expect(dialog).toBeVisible();
   await expect(viewer).toHaveAttribute('data-book-page', '0');
-  await expect(page.locator('.book-count')).toHaveText(`第 1 / ${PAGE_COUNT} 页`);
+  await expect(page.locator('.book-count')).toHaveText(`第 1–2 页 / 共 ${PAGE_COUNT} 页`);
 });
 
 test('book 图册：手机不横向溢出，减少动态时直接换页而不挂翻页层', async ({ page }) => {
@@ -124,5 +138,6 @@ test('book 图册：手机不横向溢出，减少动态时直接换页而不挂
   await expect(viewer).toHaveAttribute('data-book-page', '1');
   await expect(viewer).toHaveAttribute('data-book-turning', '');
   await expect(page.locator('.book-leaf')).toHaveCount(0);
-  await expect(page.locator('.book-count')).toHaveText(`第 2 / ${PAGE_COUNT} 页`);
+  await expect(page.locator('.book-count')).toHaveText(`第 2–3 页 / 共 ${PAGE_COUNT} 页`);
+  await expect(page.locator('.book-sheet')).toHaveCount(2);
 });

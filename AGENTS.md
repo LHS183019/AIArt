@@ -36,7 +36,7 @@
 - **空间布局 (`data/layout.json`)**：`floorplan` 填浏览器路径 `/images/floorplan.png`；`floorplanWidthMeters`、`floorplanDepthMeters` 为整张底图的标定宽、深；`spawnPosition` 为入口内侧的三维坐标。每段 `walls` 记录含唯一 `id`、`start: [x,z]`、`end: [x,z]` 和正数 `height`。出生点与光球都放在可通行区域。
 - **展品内容 (`data/exhibits.json`)**：包含 `exhibits` 数组。
   - 关键字段：`id`, `title`, `position` (三维坐标), `type` ('image' | 'video' | 'iframe'), `display` ('popup' | 'scene' | 'walkthrough' | 'book'), `content` (普通媒体包含 url 和 description)。
-  - 多页文献/手稿用 `display: "book"`（同时 `type: "image"`）：`content` 改为 `description` 与 `pages: [{ url, alt?, caption? }]`，至少两页；由 `components/ui/BookViewer.tsx` 在弹窗里逐页展示并可点击翻页。
+  - 多页文献/手稿用 `display: "book"`（同时 `type: "image"`）：`content` 改为 `description` 与 `pages: [{ url, alt?, caption? }]`，至少两页；由 `components/ui/BookViewer.tsx` 在弹窗里摊开左右两页展示并点击翻页。
   - 增删展品或修改位置，**只能通过修改这两个 JSON 文件完成**。
   - 首版每个单元至少一颗测试光球。`position` 统一为 `[x,y,z]`。本地素材 URL 从站点根目录起算，例如 `/mini-games/game-01/index.html`。场景和弹窗使用同一个有类型的数据读取入口，校验 ID 唯一性、坐标维度及内容字段，错误指出文件和记录。
 

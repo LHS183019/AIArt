@@ -43,3 +43,15 @@ test('第三单元展品的每个图片 URL 都有实际静态文件', () => {
     }
   }
 });
+
+test('韦恩分形猫使用 AIArt 文档附件裁出的 8 张图，并按行优先顺序排列', () => {
+  const exhibit = getExhibit('unit3-03-wain-cats');
+  if (!exhibit || exhibit.display !== 'book') throw new Error('unit3-03-wain-cats must be a book');
+  expect(exhibit.content.pages.map((page) => page.url.split('/').pop())).toEqual([
+    '01.jpg', '02.jpg', '03.jpg', '04.jpg', '05.jpg', '06.jpg', '07.jpg', '08.jpg',
+  ]);
+  expect(exhibit.content.pages.map((page) => page.caption)).toEqual([
+    '第一行第 1 张', '第一行第 2 张', '第一行第 3 张', '第一行第 4 张',
+    '第二行第 1 张', '第二行第 2 张', '第二行第 3 张', '第二行第 4 张',
+  ]);
+});

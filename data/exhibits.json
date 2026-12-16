@@ -180,44 +180,44 @@
         "description": "路易斯·韦恩（Louis Wain）晚期的猫画里，猫的眼睛、毛发与轮廓逐渐卷成对称、重复、近乎分形的花纹。八张画连成一组：看猫变成了看图案自行繁殖——是画者在画猫，还是图式开始反过来占据观看？",
         "pages": [
           {
-            "url": "/images/exhibits/unit3-03-wain-cats/01-psychedelic-cat.jpg",
-            "alt": "路易斯·韦恩《迷幻猫》：白猫被红、蓝、绿色的锯齿波纹环绕",
-            "caption": "迷幻猫 · Louis Wain"
+            "url": "/images/exhibits/unit3-03-wain-cats/01.jpg",
+            "alt": "第一行第 1 张：浅褐色虎斑猫的侧身像，背景是淡彩花叶",
+            "caption": "第一行第 1 张"
           },
           {
-            "url": "/images/exhibits/unit3-03-wain-cats/02-kaleidoscope-cat-ii.jpg",
-            "alt": "路易斯·韦恩《万花筒猫 II》：橘猫身后是绿色的卷曲花纹",
-            "caption": "万花筒猫 II · Louis Wain"
+            "url": "/images/exhibits/unit3-03-wain-cats/02.jpg",
+            "alt": "第一行第 2 张：一只睁大眼睛、毛茸茸的浅色猫，背景是绿色花纹",
+            "caption": "第一行第 2 张"
           },
           {
-            "url": "/images/exhibits/unit3-03-wain-cats/03-gothic-cat.jpg",
-            "alt": "路易斯·韦恩《哥特猫》：深蓝底色上以白色花纹勾出的猫面",
-            "caption": "哥特猫 · Louis Wain / Wellcome Collection / CC BY 4.0"
+            "url": "/images/exhibits/unit3-03-wain-cats/03.jpg",
+            "alt": "第一行第 3 张：一只红白相间的猫，身后环绕着紫、红、黄、蓝的同心波纹",
+            "caption": "第一行第 3 张"
           },
           {
-            "url": "/images/exhibits/unit3-03-wain-cats/04-cat-of-patterns.jpg",
-            "alt": "路易斯·韦恩《纹样猫》：由红、黄、蓝、绿对称花纹构成的猫",
-            "caption": "纹样猫 · Louis Wain / Wellcome Collection / CC BY 4.0"
+            "url": "/images/exhibits/unit3-03-wain-cats/04.jpg",
+            "alt": "第一行第 4 张：橙黄、蓝绿等颜色构成的对称猫面，双眼圆睁",
+            "caption": "第一行第 4 张"
           },
           {
-            "url": "/images/exhibits/unit3-03-wain-cats/05-three-cats-singing.jpg",
-            "alt": "路易斯·韦恩《三猫合唱》：三只猫在花丛里拿着歌本",
-            "caption": "三猫合唱 · Louis Wain / Wellcome Collection / CC BY 4.0"
+            "url": "/images/exhibits/unit3-03-wain-cats/05.jpg",
+            "alt": "第二行第 1 张：黑底上由黄、红、蓝、绿色花纹拼成的对称猫面",
+            "caption": "第二行第 1 张"
           },
           {
-            "url": "/images/exhibits/unit3-03-wain-cats/06-three-cats-performing.jpg",
-            "alt": "路易斯·韦恩《三猫歌舞》：三只穿礼服的猫在花丛间起舞",
-            "caption": "三猫歌舞 · Louis Wain / Wellcome Collection / CC BY 4.0"
+            "url": "/images/exhibits/unit3-03-wain-cats/06.jpg",
+            "alt": "第二行第 2 张：蓝紫底色上的对称猫面，猫眼泛红",
+            "caption": "第二行第 2 张"
           },
           {
-            "url": "/images/exhibits/unit3-03-wain-cats/07-fire-of-mind.jpg",
-            "alt": "路易斯·韦恩《心火》：两只竖毛的猫在旋涡状细线背景前",
-            "caption": "心火 · Louis Wain"
+            "url": "/images/exhibits/unit3-03-wain-cats/07.jpg",
+            "alt": "第二行第 3 张：黄、蓝、粉、绿等颜色交织成漩涡般的对称猫面花纹",
+            "caption": "第二行第 3 张"
           },
           {
-            "url": "/images/exhibits/unit3-03-wain-cats/08-representative-cat.jpg",
-            "alt": "路易斯·韦恩的一幅拟人猫画：戴帽、拄杖的猫站在乡间",
-            "caption": "代表猫 · Louis Wain"
+            "url": "/images/exhibits/unit3-03-wain-cats/08.jpg",
+            "alt": "第二行第 4 张：浅底上由蓝、橙、绿、黄的细密纹样组成的对称猫形",
+            "caption": "第二行第 4 张"
           }
         ]
       }

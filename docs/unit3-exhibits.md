@@ -22,11 +22,11 @@
 | --- | --- |
 | `unit3-01-pardes` | 单幅《塔木德》早期印本照片（Eruvin 34b–35a，仅作文献意象，不是 Hagigah 14b 原页） |
 | `unit3-02-abramelin` | 1898 年英译本卷首插画、题名页、首章、7×7 魔法方阵页；约 1750 年德文抄本手写方阵页；克劳利黄金黎明仪式袍照与博莱斯金时期肖像；1912 年庄园旧照、2019 年火灾后航拍 |
-| `unit3-03-wain-cats` | 8 张路易斯·韦恩晚期猫画：迷幻猫、万花筒猫 II、哥特猫、纹样猫、三猫合唱、三猫歌舞、心火、代表猫 |
+| `unit3-03-wain-cats` | 策划文档附件 `image 3.png` 中的 8 张分形猫，按 4 列×2 行组图的行顺序裁出：`01.jpg`–`08.jpg` |
 | `unit3-04-dee-mirror` | 黑曜石灵视镜正面、镜盒（带 Horace Walpole 手写标签）、1583 年《以诺克字母》手稿页 |
 | `unit3-05-voynich` | 《伏尼契手稿》植物页与折页图表页（Beinecke MS 408） |
 
-`book` 的写作方式见 `CONTRIBUTION.md`；阅读器支持点击页面左右区域、底部按钮、键盘 ← → 翻页，动画时长约 760 ms，`prefers-reduced-motion` 下直接换页。阅读器实现见 `components/ui/BookViewer.tsx` 与 `app/book-viewer.css`。
+`book` 的写作方式见 `CONTRIBUTION.md`；阅读器是**摊开的两页图册**：每个跨页同时显示连续的左右两页（`pages[s]` 与 `pages[s+1]`）。点击左页 / 右页、底部按钮或键盘 ← → 翻动一张书页，动画时长约 760 ms；翻过去的右页会成为下一跨页的左页，`prefers-reduced-motion` 下直接换跨页。阅读器实现见 `components/ui/BookViewer.tsx` 与 `app/book-viewer.css`。
 
 ## 图片来源与授权
 
@@ -47,18 +47,9 @@
 
 ### `unit3-03-wain-cats`
 
-作者 Louis Wain（1860–1939）。原资料八张组图分辨率较低且未标注许可，这里换成可追溯的高清图源；中文页名是展示用说明性命名。
+8 张图直接来自 `AIArt.zip` 内的策划文档附件 `图片和附件/image 3.png`（685×448 px，4 列×2 行组图）。以检测到的内容边界逐格裁切：先第一行从左到右 `01`–`04`，再第二行从左到右 `05`–`08`，每张只裁切、不重绘，保存为 `01.jpg`–`08.jpg`。原资料没有标注每张画的作者、作品名或许可，也未提供更高分辨率版本；本分支仅按项目文档内的附图使用，对外公开发布前请由项目负责人确认授权。
 
-- `01-psychedelic-cat.jpg` — *L. Wain's psychedelic cat.jpg*，**Public Domain**，[Commons](https://commons.wikimedia.org/wiki/File:L._Wain%27s_psychedelic_cat.jpg)。
-- `02-kaleidoscope-cat-ii.jpg` — *L. Wain's kaleidoscope cat II.jpg*，**Public Domain**，[Commons](https://commons.wikimedia.org/wiki/File:L._Wain%27s_kaleidoscope_cat_II.jpg)。
-- `03-gothic-cat.jpg` — *A cat in "gothic" style*，Wellcome L0026931，**CC BY 4.0**，[Commons](https://commons.wikimedia.org/wiki/File:A_cat_in_%22gothic%22_style._Gouache_by_Louis_Wain,_1925-1939._Wellcome_L0026931.jpg)。
-- `04-cat-of-patterns.jpg` — *A cat standing on its hind legs, formed by patterns supposed to be in the "Early Greek" style*，Wellcome L0026932，**CC BY 4.0**，[Commons](https://commons.wikimedia.org/wiki/File:A_cat_standing_on_its_hind_legs,_formed_by_patterns_supposed_Wellcome_L0026932.jpg)。
-- `05-three-cats-singing.jpg` — *Three cats singing*，Wellcome L0026168，**CC BY 4.0**，[Commons](https://commons.wikimedia.org/wiki/File:Three_cats_singing._Gouache_by_Louis_Wain,_1925-1939._Wellcome_L0026168.jpg)。
-- `06-three-cats-performing.jpg` — *Three cats performing a song and dance act*，Wellcome L0026312，**CC BY 4.0**，[Commons](https://commons.wikimedia.org/wiki/File:Three_cats_performing_a_song_and_dance_act._Gouache_by_Louis_Wellcome_L0026312.jpg)。
-- `07-fire-of-mind.jpg` — *Wain Cats -- The Fire of the Mind Agitates the Atmosphere.jpg*，**Public Domain**，[Commons](https://commons.wikimedia.org/wiki/File:Wain_Cats_--_The_Fire_of_the_Mind_Agitates_the_Atmosphere.jpg)。
-- `08-representative-cat.jpg` — *Wain cat -- representative.jpg*，**Public Domain**，[Commons](https://commons.wikimedia.org/wiki/File:Wain_cat_--_representative.jpg)。
-
-提示：“韦恩画风变化＝精神分裂症病程”的流行说法缺乏可靠证据，这组展签只描述画面变化，不采用医学诊断叙述。CC BY 4.0 四张的署名已写入页面 `caption`；如裁切、改色需注明修改。
+提示：“韦恩画风变化＝精神分裂症病程”的流行说法缺乏可靠证据，这组展签只描述画面变化，不采用医学诊断叙述。页面 `caption` 以“第一行第 N 张 / 第二行第 N 张”标明其在原组图中的行序。
 
 ### `unit3-04-dee-mirror`
 
