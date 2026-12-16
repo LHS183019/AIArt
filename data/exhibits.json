@@ -402,6 +402,21 @@
         "url": "/mini-games/unit3/index.html?piece=7",
         "description": "轻点星空，牵动最近的一颗星。空心圆沿原路前行。拖动时间轴回到分岔处，再试一次。"
       }
+    },
+    {
+      "id": "unit3-08-visionary",
+      "title": "过载的神视者",
+      "position": [
+        21.35,
+        1.5,
+        1.3
+      ],
+      "type": "iframe",
+      "display": "popup",
+      "content": {
+        "url": "/mini-games/unit3-08-visionary/index.html",
+        "description": "用 WASD 或方向键在镜室里行走，停下时看看谁还在动。含震动、扭曲与短促尖锐噪声，可减弱动态或退出。"
+      }
     }
   ]
 }
