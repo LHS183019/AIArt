@@ -2,16 +2,16 @@
   "exhibits": [
     {
       "id": "blue-test-01",
-      "title": "蓝色单元测试展品",
+      "title": "周天之茧",
       "position": [
         -11.244,
         1.5,
         0.255
       ],
-      "type": "image",
+      "type": "iframe",
       "content": {
-        "url": "/images/exhibits/blue-test-01.jpeg",
-        "description": "蓝色单元测试展品。"
+        "url": "/mini-games/zhou-tian-cocoon/index.html",
+        "description": "在为万物画下边界之前，我们看向的是星空，还是虚空本身？拖拽环绕观察丝状球壳，点击中心光点步入周天穹顶，在星轨与丝茧的交织中拓印属于你的个人星图。"
       },
       "display": "popup"
     },
