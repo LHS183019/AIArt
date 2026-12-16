@@ -48,6 +48,21 @@
       "display": "popup"
     },
     {
+      "id": "five-phases-tide-01",
+      "title": "化育：五相潮汐",
+      "position": [
+        -7.6,
+        1.5,
+        -2.35
+      ],
+      "type": "iframe",
+      "content": {
+        "url": "/mini-games/five-phases-tide/index.html",
+        "description": "第一单元·主题 C：五行与元素粒子水墨互动装置。四万两千粒矿物微尘以运动状态驱动真实五行相变：静止/缓步由玄墨潮汐聚沉为赭金沙层（水→土），疾掠扰动催生石绿云脉并燃裂为朱砂火潮（木→火），与场内他影相激时骤凝为冷银柏拉图多面体晶格，旋即逐粒融归墨海（相克成金→金生水）。"
+      },
+      "display": "popup"
+    },
+    {
       "id": "c-ritual-implements",
       "title": "法器与法衣",
       "position": [2.25, 1.65, -3.43],
