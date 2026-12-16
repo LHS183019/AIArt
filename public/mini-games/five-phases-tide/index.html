@@ -1,0 +1,1737 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>化育：五相潮汐 — 第一单元</title>
+  <style>
+    :root {
+      --bg: #030305;
+      --ink: #eee8dc;
+      --water: #7cb4d4;
+      --earth: #ddb872;
+      --wood: #7cc99a;
+      --fire: #e46c44;
+      --metal: #e4ecf6;
+      --serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+      --mono: ui-monospace, "SF Mono", Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--serif);
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    #stage {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+    }
+
+    /* Minimal Museum HUD */
+    .hud {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px 24px 18px;
+    }
+
+    .hud-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .title-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.94);
+    }
+
+    .kicker {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      letter-spacing: 0.24em;
+      color: rgba(238, 232, 220, 0.42);
+      text-transform: uppercase;
+    }
+
+    .title-block h1 {
+      font-size: 21px;
+      font-weight: 400;
+      letter-spacing: 0.16em;
+      color: #f5f0e6;
+    }
+
+    .state-line {
+      font-size: 11.5px;
+      letter-spacing: 0.14em;
+      color: rgba(238, 232, 220, 0.7);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .state-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--water);
+      box-shadow: 0 0 12px currentColor;
+      transition: background 0.45s ease, color 0.45s ease;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .pill-btn {
+      appearance: none;
+      background: rgba(6, 7, 11, 0.56);
+      border: 1px solid rgba(238, 232, 220, 0.18);
+      color: rgba(238, 232, 220, 0.82);
+      font-family: var(--serif);
+      font-size: 11.5px;
+      letter-spacing: 0.12em;
+      padding: 6px 12px;
+      border-radius: 2px;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: border-color 0.25s ease, color 0.25s ease, background 0.25s ease;
+    }
+
+    .pill-btn:hover {
+      border-color: rgba(238, 232, 220, 0.56);
+      color: #fff;
+      background: rgba(16, 18, 26, 0.78);
+    }
+
+    .pill-btn.primary {
+      border-color: rgba(228, 236, 246, 0.46);
+      color: #f6f2ea;
+    }
+
+    .hud-bottom {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .phase-meter {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 8px 14px;
+      background: rgba(5, 6, 9, 0.54);
+      border: 1px solid rgba(238, 232, 220, 0.12);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .phase-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      opacity: 0.36;
+      transition: opacity 0.35s ease;
+    }
+
+    .phase-item.is-active { opacity: 1; }
+
+    .phase-char {
+      font-size: 12.5px;
+      letter-spacing: 0.06em;
+    }
+
+    .phase-bar-track {
+      width: 26px;
+      height: 2px;
+      background: rgba(238, 232, 220, 0.12);
+      overflow: hidden;
+    }
+
+    .phase-bar-fill {
+      height: 100%;
+      width: 0%;
+      transition: width 0.22s ease;
+    }
+
+    .phase-item[data-p="water"] .phase-char { color: var(--water); }
+    .phase-item[data-p="water"] .phase-bar-fill { background: var(--water); }
+    .phase-item[data-p="earth"] .phase-char { color: var(--earth); }
+    .phase-item[data-p="earth"] .phase-bar-fill { background: var(--earth); }
+    .phase-item[data-p="wood"]  .phase-char { color: var(--wood); }
+    .phase-item[data-p="wood"]  .phase-bar-fill { background: var(--wood); }
+    .phase-item[data-p="fire"]  .phase-char { color: var(--fire); }
+    .phase-item[data-p="fire"]  .phase-bar-fill { background: var(--fire); }
+    .phase-item[data-p="metal"] .phase-char { color: var(--metal); }
+    .phase-item[data-p="metal"] .phase-bar-fill { background: var(--metal); }
+
+    .gesture-hint {
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      color: rgba(238, 232, 220, 0.5);
+      line-height: 1.75;
+      text-align: right;
+      text-shadow: 0 1px 12px rgba(0, 0, 0, 0.94);
+    }
+
+    .gesture-hint em {
+      font-style: normal;
+      color: rgba(238, 232, 220, 0.84);
+    }
+
+    /* Ticket Card Overlay */
+    .result-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(3, 3, 5, 0.8);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .result-overlay[hidden] { display: none; }
+
+    .result-card {
+      width: min(360px, 92vw);
+      background: #08090d;
+      border: 1px solid rgba(238, 232, 220, 0.22);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.78);
+    }
+
+    .result-card img {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      object-fit: cover;
+      border: 1px solid rgba(238, 232, 220, 0.14);
+      background: #030305;
+    }
+
+    .result-desc {
+      font-size: 12px;
+      line-height: 1.7;
+      color: rgba(238, 232, 220, 0.74);
+      text-align: center;
+    }
+
+    .wallet-status {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      letter-spacing: 0.1em;
+      color: #e4ecf6;
+    }
+
+    @media (max-width: 700px) {
+      .hud { padding: 14px; }
+      .title-block h1 { font-size: 18px; }
+      .phase-bar-track { width: 16px; }
+      .gesture-hint { text-align: left; font-size: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage" aria-label="化育：五相潮汐 粒子水墨流变装置"></canvas>
+
+  <div class="hud">
+    <header class="hud-top">
+      <div class="title-block">
+        <span class="kicker">UNIT 01 · PARTICLE INK MORPHOGENESIS</span>
+        <h1>化育：五相潮汐</h1>
+        <div class="state-line">
+          <span class="state-dot" id="stateDot"></span>
+          <span id="stateReadout">玄水潜流 · 墨潮涌息</span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="pill-btn" id="summonBtn" type="button">唤他影相激</button>
+        <button class="pill-btn" id="muteBtn" type="button" aria-pressed="false">声景：开</button>
+        <button class="pill-btn primary" id="collectBtn" type="button">凝结五相</button>
+      </div>
+    </header>
+
+    <footer class="hud-bottom">
+      <div class="phase-meter" aria-label="实时五相粒子占比">
+        <div class="phase-item is-active" data-p="water"><span class="phase-char">水</span><div class="phase-bar-track"><div class="phase-bar-fill" id="bar-water"></div></div></div>
+        <div class="phase-item" data-p="earth"><span class="phase-char">土</span><div class="phase-bar-track"><div class="phase-bar-fill" id="bar-earth"></div></div></div>
+        <div class="phase-item" data-p="wood"><span class="phase-char">木</span><div class="phase-bar-track"><div class="phase-bar-fill" id="bar-wood"></div></div></div>
+        <div class="phase-item" data-p="fire"><span class="phase-char">火</span><div class="phase-bar-track"><div class="phase-bar-fill" id="bar-fire"></div></div></div>
+        <div class="phase-item" data-p="metal"><span class="phase-char">金</span><div class="phase-bar-track"><div class="phase-bar-fill" id="bar-metal"></div></div></div>
+      </div>
+
+      <div class="gesture-hint">
+        <em>缓行 / 长按</em> 玄墨涡聚沉为赭金沙层 · <em>疾掠 / 搅动</em> 石绿云脉燃裂为朱砂火潮<br />
+        <em>点击 / 迎向他影</em> 数千尘粒骤凝为冷银柏拉图晶格，旋即融归墨海
+      </div>
+    </footer>
+  </div>
+
+  <div class="result-overlay" id="resultOverlay" hidden>
+    <div class="result-card" role="dialog" aria-modal="true" aria-label="化育五相票卡">
+      <img id="cardImg" alt="化育五相潮汐拓印票卡" />
+      <p class="result-desc" id="cardDesc"></p>
+      <span class="wallet-status" id="walletStatus">已凝结当下相变</span>
+      <button class="pill-btn primary" id="closeCardBtn" type="button">重入流变场</button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const canvas = document.getElementById('stage');
+      const stateDotEl = document.getElementById('stateDot');
+      const stateReadoutEl = document.getElementById('stateReadout');
+      const summonBtn = document.getElementById('summonBtn');
+      const muteBtn = document.getElementById('muteBtn');
+      const collectBtn = document.getElementById('collectBtn');
+      const resultEl = document.getElementById('resultOverlay');
+      const cardImgEl = document.getElementById('cardImg');
+      const cardDescEl = document.getElementById('cardDesc');
+      const walletStatusEl = document.getElementById('walletStatus');
+      const closeCardBtn = document.getElementById('closeCardBtn');
+
+      const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      const phaseItems = {
+        water: document.querySelector('.phase-item[data-p="water"]'),
+        earth: document.querySelector('.phase-item[data-p="earth"]'),
+        wood:  document.querySelector('.phase-item[data-p="wood"]'),
+        fire:  document.querySelector('.phase-item[data-p="fire"]'),
+        metal: document.querySelector('.phase-item[data-p="metal"]')
+      };
+      const phaseBars = {
+        water: document.getElementById('bar-water'),
+        earth: document.getElementById('bar-earth'),
+        wood:  document.getElementById('bar-wood'),
+        fire:  document.getElementById('bar-fire'),
+        metal: document.getElementById('bar-metal')
+      };
+
+      // Mineral Pigment Reference Colors (for HUD & Ticket Card)
+      const PALETTE_RGB = [
+        [106, 162, 198], // Water (黛蓝玄墨)
+        [214, 174, 106], // Earth (赭金沉沙)
+        [108, 190, 142], // Wood  (石绿岩彩)
+        [228, 96, 54],   // Fire  (朱砂炽焰)
+        [228, 236, 248]  // Metal (冷银柏拉图晶)
+      ];
+      const PALETTE_CSS = ['#7cb4d4', '#ddb872', '#7cc99a', '#e46c44', '#e4ecf6'];
+
+      // ---- 1. WebGL Context Setup (Zero External Dependencies, Ping-Pong Ink-Wash FBO!) ----
+      const gl = canvas.getContext('webgl', {
+        alpha: false,
+        antialias: false,
+        depth: false,
+        preserveDrawingBuffer: true,
+        powerPreference: 'high-performance'
+      }) || canvas.getContext('experimental-webgl', {
+        alpha: false,
+        preserveDrawingBuffer: true
+      });
+
+      if (!gl) {
+        stateReadoutEl.textContent = '当前浏览器不支持 WebGL';
+        return;
+      }
+
+      function compileShader(type, src) {
+        const sh = gl.createShader(type);
+        gl.shaderSource(sh, src);
+        gl.compileShader(sh);
+        if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+          console.error('Shader error:', gl.getShaderInfoLog(sh));
+        }
+        return sh;
+      }
+
+      function createProgram(vsSrc, fsSrc) {
+        const p = gl.createProgram();
+        gl.attachShader(p, compileShader(gl.VERTEX_SHADER, vsSrc));
+        gl.attachShader(p, compileShader(gl.FRAGMENT_SHADER, fsSrc));
+        gl.linkProgram(p);
+        if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+          console.error('Program link error:', gl.getProgramInfoLog(p));
+        }
+        return p;
+      }
+
+      // 1A. Fullscreen Quad Shaders (Trail Decay + Ink Diffusion & Final Filmic Composite)
+      const QUAD_VS = `
+        attribute vec2 aPos;
+        varying vec2 vUv;
+        void main() {
+          vUv = aPos * 0.5 + 0.5;
+          gl_Position = vec4(aPos, 0.0, 1.0);
+        }
+      `;
+
+      // Ping-pong ink-wash persistence shader: slight painterly dispersion + clean obsidian decay (zero muddy gray!)
+      const FADE_FS = `
+        precision mediump float;
+        uniform sampler2D uTex;
+        uniform vec2 uTexel;
+        uniform float uDecay;
+        varying vec2 vUv;
+        void main() {
+          vec3 c = texture2D(uTex, vUv).rgb * 0.70;
+          c += texture2D(uTex, vUv + vec2(uTexel.x, 0.0)).rgb * 0.075;
+          c += texture2D(uTex, vUv - vec2(uTexel.x, 0.0)).rgb * 0.075;
+          c += texture2D(uTex, vUv + vec2(0.0, uTexel.y)).rgb * 0.075;
+          c += texture2D(uTex, vUv - vec2(0.0, uTexel.y)).rgb * 0.075;
+          // Crisp velvet decay keeps deep obsidian blacks truly dark
+          c = max(vec3(0.0), c * uDecay - 0.0022);
+          gl_FragColor = vec4(c, 1.0);
+        }
+      `;
+
+      // Final screen composite: subtle submerged deep-ink mist + mineral grain + museum vignette
+      const PRESENT_FS = `
+        precision mediump float;
+        uniform sampler2D uTex;
+        uniform float uTime;
+        varying vec2 vUv;
+
+        float hash(vec2 p) {
+          return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+        }
+
+        void main() {
+          vec3 col = texture2D(uTex, vUv).rgb;
+          // Rich mineral-pigment tone mapping (prevents blown-out neon white, keeps jewel saturation!)
+          col = col / (1.0 + col * 0.56);
+          col = pow(col, vec3(0.93));
+
+          // Whisper-soft submerged deep-sea ink atmosphere (fills empty voids with velvety depth, zero clutter!)
+          float m1 = sin(vUv.x * 4.2 + uTime * 0.16) * cos(vUv.y * 3.4 - uTime * 0.12);
+          float m2 = sin((vUv.x * 2.8 - vUv.y * 3.6) - uTime * 0.10);
+          float mist = clamp(0.5 + 0.35 * m1 + 0.25 * m2, 0.0, 1.0);
+          vec3 base = mix(vec3(0.011, 0.014, 0.022), vec3(0.022, 0.040, 0.060), mist * mist);
+
+          col = base + col;
+          // Fine antique silk-paper mineral grain
+          float g = (hash(vUv * 680.0 + fract(uTime * 0.13)) - 0.5) * 0.020;
+          col += g;
+          // Soft museum projection vignette
+          vec2 d = (vUv - 0.5) * vec2(1.16, 1.06);
+          float vig = 1.0 - smoothstep(0.40, 0.94, dot(d, d) * 1.42);
+          col *= (0.46 + 0.54 * vig);
+          gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+        }
+      `;
+
+      // 1B. 《深海》 Mineral Particle Shader (22,000 Crisp Granular Jewel-Like Pigment Motes!)
+      // Per-particle vertex layout (7 floats): [x, y, size, r, g, b, alphaHardness]
+      // Note: alphaHardness encodes alpha in integer/frac or we use 8 floats: [x, y, size, r, g, b, alpha, hardness]
+      const PARTICLE_VS = `
+        precision mediump float;
+        attribute vec2 aPos;
+        attribute float aSize;
+        attribute vec3 aColor;
+        attribute vec2 aProps; // x = alpha, y = grainHardness (0 = misty ink, 1 = crisp mineral sand/crystal)
+        uniform vec2 uRes;
+        uniform float uDpr;
+        varying vec3 vColor;
+        varying vec2 vProps;
+        void main() {
+          vec2 clip = (aPos / uRes) * 2.0 - 1.0;
+          clip.y = -clip.y;
+          gl_Position = vec4(clip, 0.0, 1.0);
+          gl_PointSize = aSize * uDpr;
+          vColor = aColor;
+          vProps = aProps;
+        }
+      `;
+
+      const PARTICLE_FS = `
+        precision mediump float;
+        varying vec3 vColor;
+        varying vec2 vProps;
+        void main() {
+          vec2 p = gl_PointCoord * 2.0 - 1.0;
+          float r2 = dot(p, p);
+          if (r2 > 1.0) discard;
+          float r = sqrt(r2);
+          float hard = vProps.y;
+          // Blend between silky mineral-ink puff and crisp jewel-like sand/crystal bead!
+          float softDisc = pow(1.0 - r, 1.75);
+          float crispBead = smoothstep(1.0, 0.22, r) * (0.65 + 0.55 * exp(-r2 * 5.2));
+          float shape = mix(softDisc, crispBead, hard);
+          float alpha = shape * vProps.x;
+          // Bright pinpoint mineral specular core on crisp grains
+          vec3 col = vColor * (1.0 + hard * exp(-r2 * 7.5) * 0.45);
+          gl_FragColor = vec4(col * alpha, alpha);
+        }
+      `;
+
+      // 1C. Subtle 3D Platonic Crystal Lattice Hairlines Shader
+      const LINE_VS = `
+        precision mediump float;
+        attribute vec2 aPos;
+        attribute float aAlpha;
+        uniform vec2 uRes;
+        varying float vAlpha;
+        void main() {
+          vec2 clip = (aPos / uRes) * 2.0 - 1.0;
+          clip.y = -clip.y;
+          gl_Position = vec4(clip, 0.0, 1.0);
+          vAlpha = aAlpha;
+        }
+      `;
+
+      const LINE_FS = `
+        precision mediump float;
+        varying float vAlpha;
+        void main() {
+          vec3 col = vec3(0.84, 0.90, 0.98);
+          gl_FragColor = vec4(col * vAlpha, vAlpha);
+        }
+      `;
+
+      const fadeProg = createProgram(QUAD_VS, FADE_FS);
+      const presentProg = createProgram(QUAD_VS, PRESENT_FS);
+      const particleProg = createProgram(PARTICLE_VS, PARTICLE_FS);
+      const lineProg = createProgram(LINE_VS, LINE_FS);
+
+      // Fullscreen Quad Buffer
+      const quadBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+
+      // Ping-Pong Framebuffers
+      let W = 0, H = 0, dpr = 1, fboW = 0, fboH = 0;
+      let fboA = null, fboB = null;
+
+      function createFBO(w, h) {
+        const tex = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+
+        const fbo = gl.createFramebuffer();
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+        gl.clearColor(0, 0, 0, 1);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        return { fbo, tex };
+      }
+
+      function destroyFBO(obj) {
+        if (!obj) return;
+        gl.deleteTexture(obj.tex);
+        gl.deleteFramebuffer(obj.fbo);
+      }
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = Math.max(1, window.innerWidth);
+        H = Math.max(1, window.innerHeight);
+        fboW = Math.floor(W * dpr);
+        fboH = Math.floor(H * dpr);
+        canvas.width = fboW;
+        canvas.height = fboH;
+        destroyFBO(fboA);
+        destroyFBO(fboB);
+        fboA = createFBO(fboW, fboH);
+        fboB = createFBO(fboW, fboH);
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      // ---- 2. Procedural Resonant Soundscape ----
+      function createAlchemyAudio() {
+        let actx = null, master = null, drone1 = null, drone2 = null, filt = null;
+        let muted = false, started = false;
+
+        function ensure() {
+          if (started || muted) return;
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          actx = new AC();
+          master = actx.createGain();
+          master.gain.value = 0.032;
+          master.connect(actx.destination);
+
+          filt = actx.createBiquadFilter();
+          filt.type = 'lowpass';
+          filt.frequency.value = 210;
+          filt.Q.value = 1.5;
+          filt.connect(master);
+
+          drone1 = actx.createOscillator();
+          drone1.type = 'sine';
+          drone1.frequency.value = 73.42;
+          const g1 = actx.createGain(); g1.gain.value = 0.56;
+          drone1.connect(g1); g1.connect(filt);
+          drone1.start();
+
+          drone2 = actx.createOscillator();
+          drone2.type = 'triangle';
+          drone2.frequency.value = 110.0;
+          const g2 = actx.createGain(); g2.gain.value = 0.17;
+          drone2.connect(g2); g2.connect(filt);
+          drone2.start();
+
+          started = true;
+        }
+
+        function unlock() {
+          if (!started) ensure();
+          if (actx && actx.state === 'suspended' && !muted) actx.resume();
+        }
+
+        function modulate(speed, earthRatio, fireRatio) {
+          if (!actx || !filt || !drone2 || muted) return;
+          const now = actx.currentTime;
+          const cutoff = 155 + speed * 430 + fireRatio * 360 - earthRatio * 60;
+          filt.frequency.setTargetAtTime(Math.max(90, cutoff), now, 0.22);
+          drone2.frequency.setTargetAtTime(110.0 + speed * 38, now, 0.24);
+        }
+
+        function metalStrike() {
+          if (muted) return;
+          unlock();
+          if (!actx || !master) return;
+          const now = actx.currentTime;
+          [587.33, 880.0, 1318.5, 1975.5, 2637.0].forEach((f, idx) => {
+            const o = actx.createOscillator();
+            const g = actx.createGain();
+            o.type = 'sine';
+            o.frequency.value = f;
+            const amp = idx === 0 ? 0.25 : 0.12 / (idx + 0.35);
+            g.gain.setValueAtTime(0.0001, now);
+            g.gain.exponentialRampToValueAtTime(amp, now + 0.015);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + 3.4 - idx * 0.42);
+            o.connect(g); g.connect(master);
+            o.start(now); o.stop(now + 3.5);
+          });
+        }
+
+        function toggleMute() {
+          muted = !muted;
+          muteBtn.textContent = muted ? '声景：关' : '声景：开';
+          muteBtn.setAttribute('aria-pressed', String(muted));
+          if (master && actx) master.gain.setTargetAtTime(muted ? 0 : 0.032, actx.currentTime, 0.08);
+          else if (!muted) ensure();
+        }
+
+        function dispose() {
+          if (actx) { actx.close().catch(() => {}); actx = null; }
+        }
+
+        return { unlock, modulate, metalStrike, toggleMute, dispose };
+      }
+      const audio = createAlchemyAudio();
+
+      // ---- 3. 3D Platonic Solids Geometry (3,600 Crystal Lattice Slots!) ----
+      const PHI = (1 + Math.sqrt(5)) / 2;
+      const ICO_V = [
+        [-1, PHI, 0], [1, PHI, 0], [-1, -PHI, 0], [1, -PHI, 0],
+        [0, -1, PHI], [0, 1, PHI], [0, -1, -PHI], [0, 1, -PHI],
+        [PHI, 0, -1], [PHI, 0, 1], [-PHI, 0, -1], [-PHI, 0, 1]
+      ].map(([x, y, z]) => {
+        const l = Math.hypot(x, y, z);
+        return [x / l, y / l, z / l];
+      });
+      const ICO_E = [];
+      for (let i = 0; i < ICO_V.length; i++) {
+        for (let j = i + 1; j < ICO_V.length; j++) {
+          const d = Math.hypot(ICO_V[i][0] - ICO_V[j][0], ICO_V[i][1] - ICO_V[j][1], ICO_V[i][2] - ICO_V[j][2]);
+          if (d < 1.15) ICO_E.push([i, j]);
+        }
+      }
+      const OCT_V = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+      const OCT_E = [
+        [0,2],[0,3],[0,4],[0,5],[1,2],[1,3],[1,4],[1,5],[2,4],[4,3],[3,5],[5,2]
+      ];
+
+      // Build dense 3D lattice slots: Outer Icosahedron edges + Inner Octahedron edges + Equatorial Sacred Ring!
+      const LATTICE_SLOTS = [];
+      for (const [a, b] of ICO_E) {
+        const steps = 100;
+        for (let s = 0; s < steps; s++) {
+          const u = s / steps;
+          const jitter = 0.015;
+          LATTICE_SLOTS.push({
+            x: ICO_V[a][0] + (ICO_V[b][0] - ICO_V[a][0]) * u + (Math.random() - 0.5) * jitter,
+            y: ICO_V[a][1] + (ICO_V[b][1] - ICO_V[a][1]) * u + (Math.random() - 0.5) * jitter,
+            z: ICO_V[a][2] + (ICO_V[b][2] - ICO_V[a][2]) * u + (Math.random() - 0.5) * jitter,
+            vertex: s === 0 || s === 1
+          });
+        }
+      }
+      for (const [a, b] of OCT_E) {
+        const steps = 72;
+        for (let s = 0; s < steps; s++) {
+          const u = s / steps;
+          LATTICE_SLOTS.push({
+            x: (OCT_V[a][0] + (OCT_V[b][0] - OCT_V[a][0]) * u) * 0.52,
+            y: (OCT_V[a][1] + (OCT_V[b][1] - OCT_V[a][1]) * u) * 0.52,
+            z: (OCT_V[a][2] + (OCT_V[b][2] - OCT_V[a][2]) * u) * 0.52,
+            vertex: s === 0
+          });
+        }
+      }
+      // Subtle circumscribing silver halo ring (adds sacred astrolabe majesty)
+      for (let s = 0; s < 640; s++) {
+        const a = (s / 640) * Math.PI * 2;
+        const r = 1.18 + (Math.random() - 0.5) * 0.026;
+        LATTICE_SLOTS.push({
+          x: Math.cos(a) * r,
+          y: Math.sin(a) * r * 0.22,
+          z: Math.sin(a) * r,
+          vertex: false
+        });
+      }
+      const SLOT_COUNT = LATTICE_SLOTS.length; // ~4,504 particles locked into crystalline order!
+
+      // ---- 4. Hybrid Eulerian Fluid Velocity Grid (64 x 40 = 2,560 cells -> Lush Billowing Swirls!) ----
+      const GX = 64, GY = 40, GN = GX * GY;
+      const fvx = new Float32Array(GN);
+      const fvy = new Float32Array(GN);
+      const wakeVx = new Float32Array(GN);
+      const wakeVy = new Float32Array(GN);
+      const wakeTmpX = new Float32Array(GN);
+      const wakeTmpY = new Float32Array(GN);
+
+      // Multi-octave streamfunction for velvety 《深海》 ink-cloud eddies + negative space
+      function streamPsi(nx, ny, time) {
+        const p1 = Math.sin(nx * 2.15 + time * 0.21) * Math.cos(ny * 1.85 - time * 0.16);
+        const p2 = Math.sin((nx * 1.25 - ny * 1.45) + time * 0.13) * 0.68;
+        const p3 = Math.cos((nx * 3.2 + ny * 2.7) - time * 0.28) * 0.30;
+        const p4 = Math.sin((nx * 5.4 - ny * 4.9) + time * 0.36) * 0.12;
+        return p1 + p2 + p3 + p4;
+      }
+
+      function updateFluidGrid(time) {
+        // Diffuse & decay visitor/walker fluid wakes (creates real curling Karman ink plumes!)
+        for (let y = 1; y < GY - 1; y++) {
+          const row = y * GX;
+          for (let x = 1; x < GX - 1; x++) {
+            const i = row + x;
+            wakeTmpX[i] = (wakeVx[i] * 0.68 + (wakeVx[i - 1] + wakeVx[i + 1] + wakeVx[i - GX] + wakeVx[i + GX]) * 0.08) * 0.945;
+            wakeTmpY[i] = (wakeVy[i] * 0.68 + (wakeVy[i - 1] + wakeVy[i + 1] + wakeVy[i - GX] + wakeVy[i + GX]) * 0.08) * 0.945;
+          }
+        }
+        wakeVx.set(wakeTmpX);
+        wakeVy.set(wakeTmpY);
+
+        // Compute base curl-noise + multi-strata contour gathering on the 64x40 grid
+        const eps = 0.035;
+        for (let y = 0; y < GY; y++) {
+          const uy = y / (GY - 1);
+          const ny = uy * 3.1;
+          const row = y * GX;
+          // Gentle edge-framing drift keeps particles circulating gracefully across the center instead of piling in corners
+          const edgeY = uy < 0.12 ? (0.12 - uy) * 1.4 : (uy > 0.88 ? -(uy - 0.88) * 1.4 : 0);
+          for (let x = 0; x < GX; x++) {
+            const ux = x / (GX - 1);
+            const nx = ux * 4.6;
+            const i = row + x;
+            const edgeX = ux < 0.10 ? (0.10 - ux) * 1.4 : (ux > 0.90 ? -(ux - 0.90) * 1.4 : 0);
+
+            const pC = streamPsi(nx, ny, time);
+            const dpdx = (streamPsi(nx + eps, ny, time) - streamPsi(nx - eps, ny, time)) / (2 * eps);
+            const dpdy = (streamPsi(nx, ny + eps, time) - streamPsi(nx, ny - eps, time)) / (2 * eps);
+
+            // Multi-strata sine gathering creates 4-6 harmonious billowing ink rivers with balanced negative space!
+            const gather = -Math.sin(pC * 2.35) * 0.072;
+            fvx[i] = dpdy * 0.74 + dpdx * gather + edgeX + wakeVx[i];
+            fvy[i] = -dpdx * 0.74 + dpdy * gather + edgeY + wakeVy[i];
+          }
+        }
+      }
+
+      function injectFluidImpulse(px, py, dvx, dvy, radCells = 3) {
+        const cx = Math.floor((px / W) * GX);
+        const cy = Math.floor((py / H) * GY);
+        for (let dy = -radCells; dy <= radCells; dy++) {
+          const yy = cy + dy;
+          if (yy < 1 || yy >= GY - 1) continue;
+          for (let dx = -radCells; dx <= radCells; dx++) {
+            const xx = cx + dx;
+            if (xx < 1 || xx >= GX - 1) continue;
+            const d2 = dx * dx + dy * dy;
+            if (d2 > radCells * radCells) continue;
+            const k = 1 - Math.sqrt(d2) / (radCells + 0.5);
+            const idx = yy * GX + xx;
+            // Add both linear push and micro-vorticity curl so ink billows swirl like 《深海》!
+            const curlX = -dy * 0.35;
+            const curlY = dx * 0.35;
+            wakeVx[idx] = Math.max(-14, Math.min(14, wakeVx[idx] + (dvx + curlX) * k * 0.42));
+            wakeVy[idx] = Math.max(-14, Math.min(14, wakeVy[idx] + (dvy + curlY) * k * 0.42));
+          }
+        }
+      }
+
+      // ---- 5. 42,000 《深海》 Mineral Pigment Particles (Volumetric Ink Mist + Dense Jewel Sand!) ----
+      const COUNT = 42000;
+      const px = new Float32Array(COUNT);
+      const py = new Float32Array(COUNT);
+      const vx = new Float32Array(COUNT);
+      const vy = new Float32Array(COUNT);
+
+      // Continuous Five-Phase weights per particle: [Water, Earth, Wood, Fire, Metal]
+      const w0 = new Float32Array(COUNT);
+      const w1 = new Float32Array(COUNT);
+      const w2 = new Float32Array(COUNT);
+      const w3 = new Float32Array(COUNT);
+      const w4 = new Float32Array(COUNT);
+
+      // Individual particle mineral traits (creates《深海》multi-scale jewel-dust + watercolor cloud body!)
+      const pBaseSize = new Float32Array(COUNT);
+      const pTone     = new Float32Array(COUNT); // 0..1 shifts between deep dark pigment & bright luminous mineral!
+      const pSeed     = new Float32Array(COUNT);
+      const pDepth    = new Float32Array(COUNT); // 0.45..1.15 visual depth layering
+      const pIsMist   = new Uint8Array(COUNT);   // 1 = soft volumetric ink-wash cloud particle; 0 = crisp jewel mineral grain
+      const pSlot     = new Int16Array(COUNT);   // -1 = free, >=0 = locked to active Metal crystal slot
+
+      // Initialize particles along balanced multi-strata sweeping currents (青绿山水 mineral marbling!)
+      for (let i = 0; i < COUNT; i++) {
+        let x, y;
+        if (i < COUNT * 0.72) {
+          x = Math.random() * W;
+          const band = (i % 7) / 7;
+          const waveY = (0.10 + band * 0.80 + Math.sin(x * 0.0042 + band * 5.6) * 0.13) * H;
+          y = (waveY + (Math.random() - 0.5) * H * 0.18 + H) % H;
+        } else {
+          x = Math.random() * W;
+          y = Math.random() * H;
+        }
+        px[i] = x;
+        py[i] = y;
+        vx[i] = (Math.random() - 0.5) * 0.8;
+        vy[i] = (Math.random() - 0.5) * 0.8;
+
+        // Rich marbled initial sea: deep indigo Water braided with living stone-green Wood & antique gold-ochre Earth
+        const ochreRibbon = (i % 13 === 0) ? 0.75 : (Math.random() < 0.08 ? 0.35 : 0.0);
+        const jadeRibbon  = (i % 5 === 0) ? 0.82 : (Math.random() < 0.12 ? 0.45 : 0.0);
+        const tot = 1.0 + ochreRibbon + jadeRibbon;
+        w0[i] = 1.0 / tot;
+        w1[i] = ochreRibbon / tot;
+        w2[i] = jadeRibbon / tot;
+        w3[i] = 0;
+        w4[i] = 0;
+
+        // 15% soft watercolor ink-cloud motes + 85% crisp granular 《深海》 mineral sand
+        const isMist = (i % 7 === 0) ? 1 : 0;
+        pIsMist[i] = isMist;
+        if (isMist) {
+          pBaseSize[i] = 5.2 + Math.random() * 4.8;
+        } else {
+          const r = Math.random();
+          pBaseSize[i] = r < 0.72 ? (1.45 + Math.random() * 1.45) : (r < 0.95 ? (2.9 + Math.random() * 1.5) : (4.5 + Math.random() * 1.8));
+        }
+        pTone[i] = Math.pow(Math.random(), 1.2);
+        pSeed[i] = Math.random() * 62.8318;
+        pDepth[i] = 0.52 + Math.random() * 0.64;
+        pSlot[i] = -1;
+      }
+
+      // GPU interleaved vertex buffer: 8 floats per particle -> [x, y, size, r, g, b, alpha, hardness]
+      const STRIDE_FLOATS = 8;
+      const vData = new Float32Array(COUNT * STRIDE_FLOATS);
+      const particleBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, particleBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, vData.byteLength, gl.DYNAMIC_DRAW);
+
+      // Line buffer for subtle 3D Platonic crystal edges (42 edges * 2 verts * 3 floats = 252 floats)
+      const MAX_LINE_VERTS = (ICO_E.length + OCT_E.length) * 2;
+      const lineData = new Float32Array(MAX_LINE_VERTS * 3);
+      const lineBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, lineBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, lineData.byteLength, gl.DYNAMIC_DRAW);
+
+      // ---- 6. Single-Active 3D Metal Crystal Manager (Fixes Bug: Zero Endless Auto-Lock!) ----
+      let activeCrystal = null;
+      let crystalCooldownUntil = -10; // Time in seconds before next auto-collision can forge Metal
+
+      const waves = [];
+      function emitWave(x, y, maxR, strength, kind = 'water') {
+        if (waves.length > 10) waves.shift();
+        waves.push({ x, y, r: 10, maxR, strength, speed: kind === 'metal' ? 5.8 : 3.2, kind });
+      }
+
+      function forgeCrystal(cx, cy, nowSec, manual = false) {
+        // Strict guard: never stack multiple crystals & respect cooldown so it never endlessly snaps!
+        if (activeCrystal !== null) return false;
+        if (!manual && nowSec < crystalCooldownUntil) return false;
+        if (manual && nowSec < crystalCooldownUntil - 2.2) return false;
+
+        audio.metalStrike();
+        const radius = Math.min(W, H) * 0.21;
+        activeCrystal = {
+          x: Math.max(radius * 1.15, Math.min(W - radius * 1.15, cx)),
+          y: Math.max(radius * 1.15, Math.min(H - radius * 1.15, cy)),
+          radius,
+          age: 0,
+          duration: 5.6,
+          rx: Math.random() * 3.14,
+          ry: Math.random() * 3.14,
+          rz: Math.random() * 3.14,
+          meltedWaveSent: false
+        };
+
+        // Fast spatial capture: grab up to SLOT_COUNT particles near the collision zone (no slow full sort!)
+        const maxDist2 = Math.pow(Math.max(W, H) * 0.42, 2);
+        let assigned = 0;
+        // Start from a rotating offset so different grains get captured each cycle
+        const start = Math.floor(Math.random() * COUNT);
+        for (let k = 0; k < COUNT && assigned < SLOT_COUNT; k++) {
+          const idx = (start + k) % COUNT;
+          const dx = px[idx] - activeCrystal.x;
+          const dy = py[idx] - activeCrystal.y;
+          if (dx * dx + dy * dy < maxDist2) {
+            pSlot[idx] = assigned++;
+          }
+        }
+        emitWave(activeCrystal.x, activeCrystal.y, radius * 2.8, 3.0, 'metal');
+        return true;
+      }
+
+      function releaseAllCrystalParticles(cr, nowSec) {
+        for (let i = 0; i < COUNT; i++) {
+          if (pSlot[i] !== -1) {
+            pSlot[i] = -1;
+            const dx = px[i] - cr.x;
+            const dy = py[i] - cr.y;
+            const d = Math.hypot(dx, dy) || 1;
+            vx[i] = (dx / d) * (2.4 + Math.random() * 3.0) - (dy / d) * 1.4;
+            vy[i] = (dy / d) * (2.4 + Math.random() * 3.0) + (dx / d) * 1.4;
+            w4[i] *= 0.25;
+            w0[i] = Math.min(1, w0[i] + 0.85);
+          }
+        }
+        if (!cr.meltedWaveSent) {
+          emitWave(cr.x, cr.y, cr.radius * 3.0, 2.4, 'water');
+        }
+        // Generous 4.2s grace period after melting before another auto-collision can happen!
+        crystalCooldownUntil = nowSec + 4.2;
+      }
+
+      function project3D(x, y, z, cr, scale) {
+        const crz = Math.cos(cr.rz), srz = Math.sin(cr.rz);
+        const cry = Math.cos(cr.ry), sry = Math.sin(cr.ry);
+        const crx = Math.cos(cr.rx), srx = Math.sin(cr.rx);
+        const x1 = x * crz - y * srz;
+        const y1 = x * srz + y * crz;
+        const x2 = x1 * cry + z * sry;
+        const z2 = -x1 * sry + z * cry;
+        const y3 = y1 * crx - z2 * srx;
+        const z3 = y1 * srx + z2 * crx;
+        const persp = 3.2 / (3.2 - z3 * 0.72);
+        return {
+          x: cr.x + x2 * cr.radius * scale * persp,
+          y: cr.y + y3 * cr.radius * scale * persp,
+          z: z3
+        };
+      }
+
+      // ---- 7. Visitor Kinetics + Cleanly Deflecting Co-Walkers ("他影") ----
+      const visitor = {
+        x: W * 0.5, y: H * 0.5,
+        px: W * 0.5, py: H * 0.5,
+        vx: 0, vy: 0,
+        active: false,
+        holding: false,
+        speed: 0,
+        stillTime: 0
+      };
+
+      const walkers = [
+        { x: W * 0.22, y: H * 0.5, vx: 0, vy: 0, phase: 0.4, polarity: 'fire', ttl: 1e9, ambient: true, cooldown: 0 }
+      ];
+
+      function summonWalker(tx, ty) {
+        audio.unlock();
+        const edge = Math.floor(Math.random() * 4);
+        const sx = edge === 0 ? 24 : (edge === 1 ? W - 24 : Math.random() * W);
+        const sy = edge === 2 ? 24 : (edge === 3 ? H - 24 : Math.random() * H);
+        const dx = (tx ?? W * 0.5) - sx;
+        const dy = (ty ?? H * 0.5) - sy;
+        const l = Math.hypot(dx, dy) || 1;
+        walkers.push({
+          x: sx, y: sy,
+          vx: (dx / l) * 3.6,
+          vy: (dy / l) * 3.6,
+          phase: Math.random() * 6.28,
+          polarity: visitor.speed > 0.32 ? 'water' : 'fire',
+          ttl: 11,
+          ambient: false,
+          cooldown: 0
+        });
+        if (walkers.length > 3) walkers.splice(1, 1);
+      }
+
+      summonBtn.addEventListener('click', () => {
+        summonWalker(visitor.active ? visitor.x : W * 0.5, visitor.active ? visitor.y : H * 0.5);
+      });
+      muteBtn.addEventListener('click', () => audio.toggleMute());
+
+      window.addEventListener('pointermove', (e) => {
+        if (!visitor.active) {
+          visitor.px = e.clientX;
+          visitor.py = e.clientY;
+        }
+        visitor.x = e.clientX;
+        visitor.y = e.clientY;
+        visitor.active = true;
+      }, { passive: true });
+
+      let downAt = 0;
+      canvas.addEventListener('pointerdown', (e) => {
+        audio.unlock();
+        visitor.x = e.clientX;
+        visitor.y = e.clientY;
+        visitor.active = true;
+        visitor.holding = true;
+        downAt = performance.now();
+      });
+
+      window.addEventListener('pointerup', () => {
+        if (!visitor.holding) return;
+        const dur = performance.now() - downAt;
+        visitor.holding = false;
+        if (dur < 280) {
+          // Short click: if close to a walker & no crystal active, forge right away; otherwise summon a converging 他影!
+          let hit = false;
+          if (!activeCrystal) {
+            for (let i = walkers.length - 1; i >= 0; i--) {
+              if (Math.hypot(walkers[i].x - visitor.x, walkers[i].y - visitor.y) < 165) {
+                if (forgeCrystal((walkers[i].x + visitor.x) * 0.5, (walkers[i].y + visitor.y) * 0.5, t, true)) {
+                  if (!walkers[i].ambient) walkers.splice(i, 1);
+                  else {
+                    // Gracefully glide the ambient walker to the far side so it never traps the cursor!
+                    walkers[i].phase += Math.PI * 0.85;
+                    walkers[i].cooldown = 6.5;
+                  }
+                  hit = true;
+                  break;
+                }
+              }
+            }
+          }
+          if (!hit) {
+            emitWave(visitor.x, visitor.y, 280, 2.0, 'water');
+            summonWalker(visitor.x, visitor.y);
+          }
+        } else {
+          // Releasing a long press blooms the condensed ochre earth outward into emerald Wood & Fire billows!
+          emitWave(visitor.x, visitor.y, 320, 2.8, 'bloom');
+        }
+      });
+
+      window.addEventListener('pointerleave', () => {
+        visitor.active = false;
+        visitor.holding = false;
+      });
+
+      // ---- 8. Main High-Density 《深海》 Simulation & GPU Render Loop ----
+      let prev = performance.now();
+      let t = 0;
+      let raf = 0;
+      let hudClock = 0;
+      let dominantIdx = 0;
+      const globalTotals = [1, 0, 0, 0, 0];
+
+      // Pre-cache WebGL attribute/uniform locations
+      const locFade = {
+        aPos: gl.getAttribLocation(fadeProg, 'aPos'),
+        uTex: gl.getUniformLocation(fadeProg, 'uTex'),
+        uTexel: gl.getUniformLocation(fadeProg, 'uTexel'),
+        uDecay: gl.getUniformLocation(fadeProg, 'uDecay')
+      };
+      const locPresent = {
+        aPos: gl.getAttribLocation(presentProg, 'aPos'),
+        uTex: gl.getUniformLocation(presentProg, 'uTex'),
+        uTime: gl.getUniformLocation(presentProg, 'uTime')
+      };
+      const locPart = {
+        aPos: gl.getAttribLocation(particleProg, 'aPos'),
+        aSize: gl.getAttribLocation(particleProg, 'aSize'),
+        aColor: gl.getAttribLocation(particleProg, 'aColor'),
+        aProps: gl.getAttribLocation(particleProg, 'aProps'),
+        uRes: gl.getUniformLocation(particleProg, 'uRes'),
+        uDpr: gl.getUniformLocation(particleProg, 'uDpr')
+      };
+      const locLine = {
+        aPos: gl.getAttribLocation(lineProg, 'aPos'),
+        aAlpha: gl.getAttribLocation(lineProg, 'aAlpha'),
+        uRes: gl.getUniformLocation(lineProg, 'uRes')
+      };
+
+      function animate(now) {
+        const dt = Math.min(0.045, (now - prev) / 1000);
+        prev = now;
+        t += reduceMotion ? 0 : dt;
+        hudClock += dt;
+
+        // 8A. Visitor Kinetic State & Fluid Wake Injection
+        const mdx = visitor.x - visitor.px;
+        const mdy = visitor.y - visitor.py;
+        const instDist = Math.hypot(mdx, mdy);
+        visitor.px = visitor.x;
+        visitor.py = visitor.y;
+        visitor.vx += (mdx - visitor.vx) * 0.26;
+        visitor.vy += (mdy - visitor.vy) * 0.26;
+
+        const normSpeed = Math.min(1.0, instDist / 24.0);
+        visitor.speed += (normSpeed - visitor.speed) * 0.14;
+
+        if (visitor.active && (visitor.speed < 0.11 || visitor.holding)) {
+          visitor.stillTime = Math.min(4.0, visitor.stillTime + dt * (visitor.holding ? 2.6 : 1.1));
+        } else {
+          visitor.stillTime = Math.max(0, visitor.stillTime - dt * 1.9);
+        }
+
+        if (visitor.active && instDist > 1.2 && !reduceMotion) {
+          injectFluidImpulse(visitor.x, visitor.y, mdx * 0.55, mdy * 0.55, 4);
+        }
+
+        // 8B. Update Co-Walkers ("他影") — Clean Deflection on Collision (Zero Endless Auto-Snap Bug!)
+        for (let i = walkers.length - 1; i >= 0; i--) {
+          const wk = walkers[i];
+          if (wk.cooldown > 0) wk.cooldown = Math.max(0, wk.cooldown - dt);
+          if (!reduceMotion) {
+            wk.phase += dt * 0.45;
+            if (wk.ambient) {
+              const tx = W * 0.5 + Math.sin(wk.phase * 0.58) * W * 0.36;
+              const ty = H * 0.5 + Math.sin(wk.phase * 1.16) * H * 0.28;
+              wk.vx = (tx - wk.x) * 0.028;
+              wk.vy = (ty - wk.y) * 0.028;
+            } else {
+              wk.ttl -= dt;
+              if (wk.ttl <= 0) { walkers.splice(i, 1); continue; }
+            }
+            wk.x += wk.vx;
+            wk.y += wk.vy;
+            injectFluidImpulse(wk.x, wk.y, wk.vx * 0.45, wk.vy * 0.45, 2);
+
+            // Detect clean intentional encounter -> forge 1 crystal & deflect walker cleanly away!
+            if (visitor.active && !activeCrystal && wk.cooldown <= 0 && t >= crystalCooldownUntil) {
+              const dist = Math.hypot(visitor.x - wk.x, visitor.y - wk.y);
+              if (dist < 88) {
+                if (forgeCrystal((visitor.x + wk.x) * 0.5, (visitor.y + wk.y) * 0.5, t, false)) {
+                  if (!wk.ambient) {
+                    walkers.splice(i, 1);
+                    continue;
+                  } else {
+                    // Send ambient co-walker gliding smoothly to the opposite side so it NEVER sticks!
+                    wk.phase += Math.PI * 0.9;
+                    wk.cooldown = 7.0;
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        // 8C. Update Active Metal Crystal
+        let crScale = 1, crAlpha = 0, crProg = 0;
+        if (activeCrystal) {
+          activeCrystal.age += dt;
+          activeCrystal.rx += dt * 0.42;
+          activeCrystal.ry += dt * 0.64;
+          activeCrystal.rz += dt * 0.22;
+          crProg = activeCrystal.age / activeCrystal.duration;
+          if (activeCrystal.age >= activeCrystal.duration) {
+            releaseAllCrystalParticles(activeCrystal, t);
+            activeCrystal = null;
+          } else {
+            crScale = crProg < 0.16
+              ? 0.52 + 0.48 * (1 - Math.pow(1 - crProg / 0.16, 3))
+              : (crProg > 0.78 ? 1 + ((crProg - 0.78) / 0.22) * 0.24 : 1);
+            crAlpha = crProg < 0.14
+              ? crProg / 0.14
+              : (crProg > 0.78 ? 1 - (crProg - 0.78) / 0.22 : 1);
+          }
+        }
+
+        // 8D. Update Expanding Fluid Waves & 64x40 Eulerian Velocity Grid
+        for (let i = waves.length - 1; i >= 0; i--) {
+          waves[i].r += waves[i].speed;
+          waves[i].strength *= 0.978;
+          if (waves[i].r > waves[i].maxR || waves[i].strength < 0.04) waves.splice(i, 1);
+        }
+        if (!reduceMotion) updateFluidGrid(t);
+
+        // 8E. Simulate 20,000 《深海》 Mineral Particles + Pack GPU VBO
+        const invW = GX / W;
+        const invH = GY / H;
+        const stillFactor = Math.min(1, Math.max(0, (visitor.stillTime - 0.28) / 0.95));
+        const visRadius = visitor.holding ? 270 : (175 + visitor.speed * 115);
+        const visR2 = visRadius * visRadius;
+
+        let sumW = 0, sumE = 0, sumWd = 0, sumF = 0, sumM = 0;
+        let ptr = 0;
+
+        for (let i = 0; i < COUNT; i++) {
+          let x = px[i], y = py[i];
+          let ux = vx[i], uy = vy[i];
+          let cw0 = w0[i], cw1 = w1[i], cw2 = w2[i], cw3 = w3[i], cw4 = w4[i];
+          const slotIdx = pSlot[i];
+
+          if (slotIdx !== -1 && activeCrystal) {
+            // === CAPTURED INTO 3D METAL PLATONIC CRYSTAL (数千微尘凝结成金 -> 逐粒融归墨海) ===
+            const meltAt = 0.76 + ((pSeed[i] % 1.0) * 0.23);
+            if (crProg > meltAt) {
+              pSlot[i] = -1;
+              const dx = x - activeCrystal.x;
+              const dy = y - activeCrystal.y;
+              const d = Math.hypot(dx, dy) || 1;
+              ux = (dx / d) * (2.6 + Math.random() * 2.4) - (dy / d) * 1.4;
+              uy = (dy / d) * (2.6 + Math.random() * 2.4) + (dx / d) * 1.4;
+              cw4 *= 0.28;
+              cw0 = Math.min(1, cw0 + 0.85);
+              if (!activeCrystal.meltedWaveSent) {
+                activeCrystal.meltedWaveSent = true;
+                emitWave(activeCrystal.x, activeCrystal.y, activeCrystal.radius * 3.0, 2.3, 'water');
+              }
+            } else {
+              const slot = LATTICE_SLOTS[slotIdx];
+              const tgt = project3D(slot.x, slot.y, slot.z, activeCrystal, crScale);
+              const pull = activeCrystal.age < 0.85 ? 0.13 : 0.24;
+              const sh = Math.sin(t * 5.2 + pSeed[i]) * 0.45;
+              ux = ux * 0.72 + (tgt.x + sh - x) * pull;
+              uy = uy * 0.72 + (tgt.y - sh - y) * pull;
+              x += ux; y += uy;
+
+              cw4 += (1 - cw4) * 0.20;
+              cw0 *= 0.82; cw1 *= 0.82; cw2 *= 0.82; cw3 *= 0.82;
+
+              px[i] = x; py[i] = y; vx[i] = ux; vy[i] = uy;
+              w0[i] = cw0; w1[i] = cw1; w2[i] = cw2; w3[i] = cw3; w4[i] = cw4;
+              sumM += 1;
+
+              const zDepth = 0.42 + 0.58 * ((tgt.z + 1.0) * 0.5);
+              const bright = 0.72 + 0.28 * zDepth;
+              vData[ptr++] = x;
+              vData[ptr++] = y;
+              vData[ptr++] = (slot.vertex ? 4.8 : pBaseSize[i] * 0.92) * (0.75 + 0.45 * zDepth);
+              vData[ptr++] = 0.78 * bright;
+              vData[ptr++] = 0.87 * bright;
+              vData[ptr++] = 0.98 * bright;
+              vData[ptr++] = crAlpha * (0.45 + 0.52 * zDepth);
+              vData[ptr++] = 0.95; // crisp diamond-silver crystal grain
+              continue;
+            }
+          } else if (slotIdx !== -1) {
+            pSlot[i] = -1;
+          }
+
+          // === FREE BILLOWING 《深海》 MINERAL PARTICLE ===
+          const gx = Math.max(0, Math.min(GX - 1, (x * invW) | 0));
+          const gy = Math.max(0, Math.min(GY - 1, (y * invH) | 0));
+          const gi = gy * GX + gx;
+          const gFx = fvx[gi];
+          const gFy = fvy[gi];
+
+          let fx = 0, fy = 0;
+
+          // Water: silky deep-ocean ink-cloud currents
+          if (cw0 > 0.04) {
+            fx += gFx * 0.42 * cw0;
+            fy += gFy * 0.42 * cw0;
+          }
+          // Earth: heavy mineral silt settling with low drift
+          if (cw1 > 0.04) {
+            fx += gFx * 0.075 * cw1;
+            fy += (0.06 + gFy * 0.065) * cw1;
+          }
+          // Wood: curling emerald billows twisting organically along fluid shear
+          if (cw2 > 0.04) {
+            const twist = Math.sin(pSeed[i] * 0.35 + t * 0.9) * 0.36;
+            const cT = Math.cos(twist), sT = Math.sin(twist);
+            fx += (gFx * cT - gFy * sT) * 0.52 * cw2;
+            fy += ((gFx * sT + gFy * cT) * 0.52 - 0.05) * cw2;
+          }
+          // Fire: vigorous buoyant rising plumes + crisp thermal flicker
+          if (cw3 > 0.04) {
+            const flick = Math.sin(pSeed[i] + t * 8.2 + y * 0.03) * 0.48;
+            fx += (flick + gFx * 0.24) * cw3;
+            fy += -(0.54 + Math.cos(pSeed[i] + t * 5.6) * 0.16) * cw3;
+          }
+
+          // Expanding fluid wave crests
+          for (let wi = 0; wi < waves.length; wi++) {
+            const wv = waves[wi];
+            const dx = x - wv.x;
+            const dy = y - wv.y;
+            const d = Math.hypot(dx, dy);
+            const band = Math.abs(d - wv.r);
+            if (band < 36 && d > 1) {
+              const k = (1 - band / 36) * wv.strength;
+              fx += (dx / d) * k * 0.65;
+              fy += (dy / d) * k * 0.65;
+              if (wv.kind === 'bloom') {
+                cw2 += 0.12 * k;
+                cw3 += 0.06 * k;
+              } else if (wv.kind === 'water') {
+                cw0 += 0.08 * k;
+              }
+            }
+          }
+
+          // Visitor Kinetic Field -> Smooth, Lush Five-Phase Metamorphosis!
+          if (visitor.active) {
+            const dx = x - visitor.x;
+            const dy = y - visitor.y;
+            const d2 = dx * dx + dy * dy;
+            if (d2 < visR2) {
+              const d = Math.sqrt(d2) || 1;
+              const prox = 1 - d / visRadius;
+              const prox2 = prox * prox;
+
+              if (visitor.speed < 0.12 || visitor.holding) {
+                // STILL / HOLD: Water spirals inward into stratified Zen-sand golden-ochre sediment billows (水 -> 土)
+                const band = i % 3;
+                const ringR = (visitor.holding ? 46 : 36) + band * (visitor.holding ? 48 : 36);
+                const radial = (ringR - d) * 0.012 * prox;
+                const tang = (0.32 - band * 0.06) * prox;
+                fx += (dx / d) * radial - (dy / d) * tang;
+                fy += (dy / d) * radial + (dx / d) * tang;
+
+                cw0 += 0.04 * prox;
+                if (stillFactor > 0.02) {
+                  cw1 += 0.13 * prox * stillFactor;
+                  cw2 *= (1 - 0.06 * prox);
+                  cw3 *= (1 - 0.10 * prox);
+                }
+              } else if (visitor.speed < 0.44) {
+                // BRISK GLIDE: Sweeps billowing ink clouds into swirling malachite-jade Wood plumes (水 -> 木)
+                const swirl = Math.sin(pSeed[i] + t * 2.4) * 0.36 * prox;
+                fx += visitor.vx * 0.085 * prox2 - (dy / d) * swirl;
+                fy += visitor.vy * 0.085 * prox2 + (dx / d) * swirl;
+
+                cw2 += 0.18 * prox * (0.45 + visitor.speed);
+                cw1 *= (1 - 0.07 * prox);
+              } else {
+                // SWIFT / AGITATED: High-shear Wood plumes ignite into billowing crimson-cinnabar Firestorms (木 -> 火)
+                fx += visitor.vx * 0.11 * prox2 + (Math.random() - 0.5) * 0.95 * prox;
+                fy += visitor.vy * 0.11 * prox2 - 0.62 * prox;
+
+                cw2 += 0.06 * prox;
+                cw3 += 0.28 * prox * visitor.speed;
+                cw0 *= (1 - 0.12 * prox);
+                cw1 *= (1 - 0.09 * prox);
+              }
+            }
+          }
+
+          // Autonomous Co-Walkers ("他影") — visible swirling counter-pigment spirit ribbons!
+          for (let wi = 0; wi < walkers.length; wi++) {
+            const wk = walkers[wi];
+            const dx = x - wk.x;
+            const dy = y - wk.y;
+            const d2 = dx * dx + dy * dy;
+            if (d2 < 115 * 115) {
+              const d = Math.sqrt(d2) || 1;
+              const prox = 1 - d / 115;
+              fx += wk.vx * 0.09 * prox - (dy / d) * 0.22 * prox;
+              fy += wk.vy * 0.09 * prox + (dx / d) * 0.22 * prox;
+              if (wk.polarity === 'fire') cw3 += 0.14 * prox;
+              else cw0 += 0.12 * prox;
+            }
+          }
+
+          // Organic Inter-Elemental Relaxation & Spontaneous Generative Cycle (水生木 / 木生火 / 火生土 / 金生水!)
+          // Natural 水生木: along lively sweeping fluid crests, Water spontaneously sprouts living stone-green Wood veins!
+          const flowMag = Math.abs(gFx) + Math.abs(gFy);
+          if (flowMag > 1.38 && (i & 3) === 0) {
+            cw2 += 0.011 * (flowMag - 1.32);
+          } else if (flowMag < 0.52 && (i % 7 === 0)) {
+            // Calmest deep troughs gently precipitate subtle warm ochre silt (静水沉土)
+            cw1 += 0.0055;
+          }
+
+          if (cw3 > 0.04) {
+            cw3 *= 0.978;
+            cw1 += 0.011 * cw3; // Cooling fire ash becomes warm golden-ochre earth (火生土)
+          }
+          cw2 *= 0.991;
+          cw1 *= 0.993;
+          if (cw4 > 0.01) {
+            cw4 *= 0.955;
+            cw0 += 0.03; // Residual metal cools back into water (金生水)
+          }
+          cw0 += 0.0065;
+
+          const invSum = 1 / (cw0 + cw1 + cw2 + cw3 + cw4 + 1e-5);
+          cw0 *= invSum; cw1 *= invSum; cw2 *= invSum; cw3 *= invSum; cw4 *= invSum;
+
+          sumW += cw0; sumE += cw1; sumWd += cw2; sumF += cw3; sumM += cw4;
+
+          // Elemental drag & velocity integration
+          const drag = 0.91 - cw1 * 0.085 + cw0 * 0.025 + cw3 * 0.018;
+          ux = (ux + fx) * drag;
+          uy = (uy + fy) * drag;
+          const spd2 = ux * ux + uy * uy;
+          if (spd2 > 72) {
+            const sc = 8.5 / Math.sqrt(spd2);
+            ux *= sc; uy *= sc;
+          }
+
+          if (!reduceMotion) {
+            x += ux;
+            y += uy;
+          }
+          if (x < 0) x += W; else if (x >= W) x -= W;
+          if (y < 0) y += H; else if (y >= H) y -= H;
+
+          px[i] = x; py[i] = y; vx[i] = ux; vy[i] = uy;
+          w0[i] = cw0; w1[i] = cw1; w2[i] = cw2; w3[i] = cw3; w4[i] = cw4;
+
+          // === 《深海》 MINERAL PIGMENT COLOR MARBLING ===
+          // Each particle's personal pTone (0..1) grades between rich dark mineral shadow & bright jewel glint!
+          const tone = pTone[i];
+          const spd = Math.min(1.0, (Math.abs(ux) + Math.abs(uy)) * 0.19);
+          const lum = 0.42 + tone * 0.60 + spd * 0.20;
+
+          // Deep Prussian/Indigo -> Luminous Cerulean Ink Foam (水)
+          const r0 = (0.11 + 0.38 * tone) * lum, g0 = (0.28 + 0.48 * tone) * lum, b0 = (0.44 + 0.54 * tone) * lum;
+          // Burnt Umber -> Antique Gold-Ochre Mineral Sand (土)
+          const r1 = (0.52 + 0.50 * tone) * lum, g1 = (0.36 + 0.46 * tone) * lum, b1 = (0.15 + 0.28 * tone) * lum;
+          // Deep Mineral Malachite -> Luminous Jade Celadon (木)
+          const r2 = (0.12 + 0.38 * tone) * lum, g2 = (0.44 + 0.54 * tone) * lum, b2 = (0.28 + 0.42 * tone) * lum;
+          // Oxblood Cinnabar -> Incandescent Vermilion-Gold (火)
+          const fFlick = cw3 > 0.05 ? (0.84 + 0.36 * Math.sin(pSeed[i] * 2.5 + t * 13.0)) : 1.0;
+          const r3 = (0.72 + 0.38 * tone) * fFlick, g3 = (0.17 + 0.48 * tone) * fFlick, b3 = (0.08 + 0.18 * tone) * fFlick;
+          // Cold Pewter -> Ice Silver (金)
+          const r4 = 0.76 + 0.26 * tone, g4 = 0.82 + 0.20 * tone, b4 = 0.90 + 0.14 * tone;
+
+          const cr = cw0 * r0 + cw1 * r1 + cw2 * r2 + cw3 * r3 + cw4 * r4;
+          const cg = cw0 * g0 + cw1 * g1 + cw2 * g2 + cw3 * g3 + cw4 * g4;
+          const cb = cw0 * b0 + cw1 * b1 + cw2 * b2 + cw3 * b3 + cw4 * b4;
+
+          // Soft volumetric ink-mist layer vs crisp sparkling mineral sand grains!
+          const isMist = pIsMist[i] === 1;
+          const hardness = isMist
+            ? 0.08
+            : Math.min(1.0, cw0 * 0.36 + cw1 * 0.92 + cw2 * 0.56 + cw3 * 0.86 + cw4 * 0.96);
+          const sz = isMist
+            ? pBaseSize[i] * pDepth[i] * (0.95 + cw0 * 0.24 + cw2 * 0.24)
+            : pBaseSize[i] * pDepth[i] * (0.92 + cw0 * 0.20 + cw3 * 0.28 + cw1 * 0.10);
+          const alpha = isMist
+            ? Math.min(0.13, (0.048 + tone * 0.042 + cw2 * 0.032 + cw3 * 0.042) * pDepth[i])
+            : Math.min(0.88, (0.25 + tone * 0.25 + spd * 0.16 + cw1 * 0.22 + cw2 * 0.22 + cw3 * 0.34) * pDepth[i]);
+
+          vData[ptr++] = x;
+          vData[ptr++] = y;
+          vData[ptr++] = sz;
+          vData[ptr++] = cr;
+          vData[ptr++] = cg;
+          vData[ptr++] = cb;
+          vData[ptr++] = alpha;
+          vData[ptr++] = hardness;
+        }
+
+        // ---- 9. GPU Two-Pass Render (Ping-Pong Ink-Wash FBO -> Filmic Screen Present) ----
+        gl.viewport(0, 0, fboW, fboH);
+
+        // PASS 1: Render decayed previous frame + 20,000 crisp mineral particles into fboB
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fboB.fbo);
+        gl.disable(gl.BLEND);
+        gl.useProgram(fadeProg);
+        gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+        gl.enableVertexAttribArray(locFade.aPos);
+        gl.vertexAttribPointer(locFade.aPos, 2, gl.FLOAT, false, 0, 0);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, fboA.tex);
+        gl.uniform1i(locFade.uTex, 0);
+        gl.uniform2f(locFade.uTexel, 0.85 / fboW, 0.85 / fboH);
+        gl.uniform1f(locFade.uDecay, 0.895);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        gl.disableVertexAttribArray(locFade.aPos);
+
+        // Draw 20,000 《深海》 Mineral Pigment Particles with Soft Painterly Accumulation
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+        gl.useProgram(particleProg);
+        gl.uniform2f(locPart.uRes, W, H);
+        gl.uniform1f(locPart.uDpr, dpr);
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, particleBuf);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, vData);
+
+        const byteStride = STRIDE_FLOATS * 4;
+        gl.enableVertexAttribArray(locPart.aPos);
+        gl.vertexAttribPointer(locPart.aPos, 2, gl.FLOAT, false, byteStride, 0);
+        gl.enableVertexAttribArray(locPart.aSize);
+        gl.vertexAttribPointer(locPart.aSize, 1, gl.FLOAT, false, byteStride, 8);
+        gl.enableVertexAttribArray(locPart.aColor);
+        gl.vertexAttribPointer(locPart.aColor, 3, gl.FLOAT, false, byteStride, 12);
+        gl.enableVertexAttribArray(locPart.aProps);
+        gl.vertexAttribPointer(locPart.aProps, 2, gl.FLOAT, false, byteStride, 24);
+        gl.drawArrays(gl.POINTS, 0, COUNT);
+        gl.disableVertexAttribArray(locPart.aPos);
+        gl.disableVertexAttribArray(locPart.aSize);
+        gl.disableVertexAttribArray(locPart.aColor);
+        gl.disableVertexAttribArray(locPart.aProps);
+
+        // Draw delicate 3D Platonic wireframe hairlines while Metal crystal is locked
+        if (activeCrystal && crAlpha > 0.05) {
+          const lineStrength = crAlpha * (crProg < 0.24 ? crProg / 0.24 : 1.0) * 0.34;
+          let lp = 0;
+          const pushEdges = (verts, edges, sMult, aMult) => {
+            const proj = verts.map(([x, y, z]) => project3D(x * sMult, y * sMult, z * sMult, activeCrystal, crScale));
+            for (const [a, b] of edges) {
+              const p1 = proj[a], p2 = proj[b];
+              const dA = (0.35 + 0.65 * ((p1.z + p2.z) * 0.25 + 0.5)) * lineStrength * aMult;
+              lineData[lp++] = p1.x; lineData[lp++] = p1.y; lineData[lp++] = dA;
+              lineData[lp++] = p2.x; lineData[lp++] = p2.y; lineData[lp++] = dA;
+            }
+          };
+          pushEdges(ICO_V, ICO_E, 1.0, 1.0);
+          pushEdges(OCT_V, OCT_E, 0.52, 0.72);
+
+          gl.blendFunc(gl.ONE, gl.ONE);
+          gl.useProgram(lineProg);
+          gl.uniform2f(locLine.uRes, W, H);
+          gl.bindBuffer(gl.ARRAY_BUFFER, lineBuf);
+          gl.bufferSubData(gl.ARRAY_BUFFER, 0, lineData);
+          gl.enableVertexAttribArray(locLine.aPos);
+          gl.vertexAttribPointer(locLine.aPos, 2, gl.FLOAT, false, 12, 0);
+          gl.enableVertexAttribArray(locLine.aAlpha);
+          gl.vertexAttribPointer(locLine.aAlpha, 1, gl.FLOAT, false, 12, 8);
+          gl.drawArrays(gl.LINES, 0, lp / 3);
+          gl.disableVertexAttribArray(locLine.aPos);
+          gl.disableVertexAttribArray(locLine.aAlpha);
+        }
+
+        // PASS 2: Filmic mineral-paper presentation to screen
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.disable(gl.BLEND);
+        gl.useProgram(presentProg);
+        gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+        gl.enableVertexAttribArray(locPresent.aPos);
+        gl.vertexAttribPointer(locPresent.aPos, 2, gl.FLOAT, false, 0, 0);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, fboB.tex);
+        gl.uniform1i(locPresent.uTex, 0);
+        gl.uniform1f(locPresent.uTime, t);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        gl.disableVertexAttribArray(locPresent.aPos);
+
+        // Swap ping-pong FBOs
+        const tmpFbo = fboA; fboA = fboB; fboB = tmpFbo;
+
+        // ---- 10. HUD & Soundscape Update ----
+        const invN = 1 / COUNT;
+        globalTotals[0] = sumW * invN;
+        globalTotals[1] = sumE * invN;
+        globalTotals[2] = sumWd * invN;
+        globalTotals[3] = sumF * invN;
+        globalTotals[4] = sumM * invN;
+
+        audio.modulate(visitor.speed, globalTotals[1], globalTotals[3]);
+
+        if (hudClock > 0.12) {
+          hudClock = 0;
+          const keys = ['water', 'earth', 'wood', 'fire', 'metal'];
+          const visScores = [
+            globalTotals[0],
+            globalTotals[1] * 2.2,
+            globalTotals[2] * 3.0,
+            globalTotals[3] * 3.6,
+            globalTotals[4] * 6.0
+          ];
+          let best = 0;
+          for (let k = 0; k < 5; k++) {
+            const pct = Math.min(100, Math.round(visScores[k] * 100));
+            phaseBars[keys[k]].style.width = `${pct}%`;
+            phaseItems[keys[k]].classList.toggle('is-active', pct > 18);
+            if (visScores[k] > visScores[best]) best = k;
+          }
+          dominantIdx = best;
+          const statusCopy = [
+            '玄水潜流 · 墨潮涌息',
+            '水聚沉土 · 赭金沙层',
+            '疾掠生木 · 石绿云脉',
+            '木炽燃火 · 朱砂火潮',
+            '相激成金 · 柏拉图晶格骤凝'
+          ];
+          stateReadoutEl.textContent = statusCopy[best];
+          stateDotEl.style.background = PALETTE_CSS[best];
+          stateDotEl.style.color = PALETTE_CSS[best];
+        }
+
+        raf = requestAnimationFrame(animate);
+      }
+      raf = requestAnimationFrame(animate);
+
+      // ---- 11. Ticket Wallet Integration (凝结五相 -> exhibition:ticket) ----
+      let creationId = null;
+
+      function renderTicketCard() {
+        const meta = [
+          { ch: '水', label: '玄水墨潮', col: PALETTE_RGB[0] },
+          { ch: '土', label: '赭金沙层', col: PALETTE_RGB[1] },
+          { ch: '木', label: '石绿云脉', col: PALETTE_RGB[2] },
+          { ch: '火', label: '朱砂火潮', col: PALETTE_RGB[3] },
+          { ch: '金', label: '冷银凝晶', col: PALETTE_RGB[4] }
+        ][dominantIdx];
+
+        const c = document.createElement('canvas');
+        c.width = 360; c.height = 480;
+        const g = c.getContext('2d');
+
+        g.fillStyle = '#040406';
+        g.fillRect(0, 0, 360, 480);
+
+        g.strokeStyle = `rgba(${meta.col[0]},${meta.col[1]},${meta.col[2]},0.48)`;
+        g.lineWidth = 1;
+        g.strokeRect(14, 14, 332, 452);
+
+        const wx = 26, wy = 26, ww = 308, wh = 278;
+        g.fillStyle = '#030305';
+        g.fillRect(wx, wy, ww, wh);
+        const sc = Math.max(ww / Math.max(canvas.width, 1), wh / Math.max(canvas.height, 1));
+        const sw = ww / sc, sh = wh / sc;
+        g.save();
+        g.beginPath(); g.rect(wx, wy, ww, wh); g.clip();
+        g.drawImage(canvas, (canvas.width - sw) / 2, (canvas.height - sh) / 2, sw, sh, wx, wy, ww, wh);
+        g.restore();
+        g.strokeStyle = `rgba(${meta.col[0]},${meta.col[1]},${meta.col[2]},0.32)`;
+        g.strokeRect(wx, wy, ww, wh);
+
+        // Seal glyph
+        g.beginPath();
+        g.arc(180, 340, 19, 0, Math.PI * 2);
+        g.strokeStyle = `rgba(${meta.col[0]},${meta.col[1]},${meta.col[2]},0.86)`;
+        g.lineWidth = 1.1;
+        g.stroke();
+
+        g.fillStyle = `rgb(${meta.col[0]},${meta.col[1]},${meta.col[2]})`;
+        g.textAlign = 'center';
+        g.font = '400 18px "Songti SC", "Noto Serif SC", serif';
+        g.fillText(meta.ch, 180, 347);
+
+        g.fillStyle = '#f5f0e6';
+        g.font = '400 20px "Songti SC", "Noto Serif SC", serif';
+        g.fillText(`化育 · ${meta.label}`, 180, 394);
+
+        const pctStr = `水${Math.round(globalTotals[0]*100)} · 土${Math.round(globalTotals[1]*100)} · 木${Math.round(globalTotals[2]*100)} · 火${Math.round(globalTotals[3]*100)} · 金${Math.round(globalTotals[4]*100)}`;
+        g.fillStyle = 'rgba(238, 232, 220, 0.66)';
+        g.font = '11px monospace';
+        g.fillText(pctStr, 180, 420);
+
+        g.fillStyle = 'rgba(238, 232, 220, 0.42)';
+        g.font = '9.5px monospace';
+        g.fillText('UNIT 01 · PARTICLE INK MORPHOGENESIS', 180, 446);
+
+        return c.toDataURL('image/png');
+      }
+
+      function collectTicket() {
+        audio.metalStrike();
+        if (!creationId) {
+          creationId = globalThis.crypto?.randomUUID?.() ?? `huayu-${dominantIdx}-${Date.now()}-${Math.random()}`;
+        }
+        const imageUrl = renderTicketCard();
+        const description = `《化育：五相潮汐》瞬时粒子水墨拓印（${stateReadoutEl.textContent}）。二万粒矿物微尘在行止动能间化生流转。`;
+
+        cardImgEl.src = imageUrl;
+        cardDescEl.textContent = description;
+        walletStatusEl.textContent = window.parent !== window ? '正在收入票夹…' : '本地预览已凝结票卡';
+        resultEl.hidden = false;
+
+        if (window.parent !== window) {
+          const ticket = {
+            id: creationId,
+            title: `化育 · ${stateReadoutEl.textContent.slice(0, 4)}`,
+            issuedAt: new Date().toISOString(),
+            description,
+            imageUrl
+          };
+          window.parent.postMessage({ type: 'exhibition:ticket', ticket }, window.location.origin);
+        }
+      }
+
+      window.addEventListener('message', (event) => {
+        if (event.origin !== window.location.origin || event.source !== window.parent) return;
+        const data = event.data;
+        if (data && data.type === 'exhibition:ticket-result' && data.id === creationId) {
+          if (data.accepted) {
+            walletStatusEl.textContent = data.persisted ? '已收入我的票夹' : '已暂存至当前页面票夹';
+          } else if (data.reason === 'duplicate') {
+            walletStatusEl.textContent = '该瞬票卡已在票夹中';
+          }
+        }
+      });
+
+      collectBtn.addEventListener('click', collectTicket);
+      closeCardBtn.addEventListener('click', () => {
+        resultEl.hidden = true;
+        creationId = null;
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.target instanceof HTMLButtonElement) return;
+        if (e.key.toLowerCase() === 'm') audio.toggleMute();
+        else if (e.code === 'Space') {
+          e.preventDefault();
+          summonWalker(visitor.active ? visitor.x : W * 0.5, visitor.active ? visitor.y : H * 0.5);
+        } else if (e.key === 'Enter') {
+          if (resultEl.hidden) collectTicket();
+          else { resultEl.hidden = true; creationId = null; }
+        } else if (e.key === 'Escape' && !resultEl.hidden) {
+          resultEl.hidden = true;
+          creationId = null;
+        }
+      });
+
+      window.addEventListener('pagehide', () => {
+        cancelAnimationFrame(raf);
+        audio.dispose();
+        destroyFBO(fboA);
+        destroyFBO(fboB);
+        gl.deleteBuffer(particleBuf);
+        gl.deleteBuffer(lineBuf);
+        gl.deleteBuffer(quadBuf);
+        const ext = gl.getExtension('WEBGL_lose_context');
+        if (ext) ext.loseContext();
+      });
+    })();
+  </script>
+</body>
+</html>
