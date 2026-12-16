@@ -4,31 +4,36 @@ import { AdditiveBlending, DoubleSide, MathUtils, Vector3, type Camera, type Mes
 import { distanceAlongWall, walls } from './walls';
 import { MAX_FLOAT_OFFSET, type ExhibitLight } from './useExhibitLights';
 import { WALL_RIPPLE_ORDER } from './WallRipples';
+import { muralCoverage, muralFadeGLSL } from './muralWallFade';
 
 const LIGHT_RADIUS = 3;
 const PATCH_RADIUS = LIGHT_RADIUS + MAX_FLOAT_OFFSET;
 
 const vertexShader = /* glsl */ `
   varying vec3 surfacePosition;
+  varying float patchU;
 
   void main() {
+    patchU = uv.x;
     surfacePosition = (modelMatrix * vec4(position, 1.0)).xyz;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   }
 `;
 
 const fragmentShader = /* glsl */ `
+  ${muralFadeGLSL}
   uniform vec3 sourcePosition;
   uniform float radius;
   uniform float strength;
   varying vec3 surfacePosition;
+  varying float patchU;
 
   void main() {
     float falloff = 1.0 - smoothstep(0.05, radius, distance(surfacePosition, sourcePosition));
     float phase = surfacePosition.y / 0.28 + 0.13 * sin(surfacePosition.x * 2.6 + surfacePosition.z * 1.4);
     float aa = max(fwidth(phase), 0.001);
     float bands = 1.0 - smoothstep(0.045, 0.045 + aa, abs(fract(phase + 0.5) - 0.5));
-    gl_FragColor = vec4(vec3(1.35), falloff * (0.09 + 0.34 * bands) * strength);
+    gl_FragColor = vec4(vec3(1.35), falloff * (0.09 + 0.34 * bands) * strength * wallVisibility(patchU));
   }
 `;
 
@@ -49,6 +54,7 @@ function wallPatches(lights: ExhibitLight[]) {
       const center = (first + last) / 2;
       return [{
         light, wall,
+        coveredEnds: muralCoverage(wall, first / wall.length, last / wall.length),
         width: last - first,
         height: top - bottom,
         position: new Vector3(ax + center * wall.tangentX, (bottom + top) / 2, az + center * wall.tangentZ),
@@ -58,16 +64,18 @@ function wallPatches(lights: ExhibitLight[]) {
   });
 }
 
-function WallPatch({ patch, player, overview, environment }: {
-  patch: ReturnType<typeof wallPatches>[number]; player: Camera; overview: RefObject<number>; environment: RefObject<number>;
+function WallPatch({ patch, player, overview, environment, muralWallLight }: {
+  patch: ReturnType<typeof wallPatches>[number]; player: Camera; overview: RefObject<number>; environment: RefObject<number>; muralWallLight: RefObject<number>;
 }) {
   const mesh = useRef<Mesh<PlaneGeometry, ShaderMaterial>>(null);
   const { light, wall } = patch;
   const uniforms = useMemo(() => ({
     sourcePosition: { value: light.position },
     radius: { value: LIGHT_RADIUS },
+    coveredEnds: { value: patch.coveredEnds },
+    muralWallLight: { value: 1 },
     strength: { value: 0 },
-  }), [light]);
+  }), [light, patch]);
 
   useFrame(() => {
     const surface = mesh.current;
@@ -81,6 +89,7 @@ function WallPatch({ patch, player, overview, environment }: {
       : 0;
     surface.visible = strength > 0.001;
     surface.material.uniforms.strength.value = strength;
+    surface.material.uniforms.muralWallLight.value = muralWallLight.current;
   });
 
   return (
@@ -94,11 +103,12 @@ function WallPatch({ patch, player, overview, environment }: {
   );
 }
 
-export default function ExhibitWallGlow({ player, overview, lights, environment }: {
-  player: Camera; overview: RefObject<number>; lights: ExhibitLight[]; environment: RefObject<number>;
+export default function ExhibitWallGlow({ player, overview, lights, environment, muralWallLight }: {
+  player: Camera; overview: RefObject<number>; lights: ExhibitLight[]; environment: RefObject<number>; muralWallLight: RefObject<number>;
 }) {
   const patches = useMemo(() => wallPatches(lights), [lights]);
   return <group name="exhibit-wall-glow">{patches.map((patch) =>
-    <WallPatch key={`${patch.light.exhibit.id}:${patch.wall.id}`} patch={patch} player={player} overview={overview} environment={environment} />,
+    <WallPatch key={`${patch.light.exhibit.id}:${patch.wall.id}`} patch={patch} player={player} overview={overview}
+      environment={environment} muralWallLight={muralWallLight} />,
   )}</group>;
 }

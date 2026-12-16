@@ -33,10 +33,17 @@
 .chapter-observe h3 { grid-column: 3 / 8; font-family: 'Exhibition Seal', var(--serif); font-size: clamp(64px, 8.5vw, 128px); line-height: 1.45; }
 .chapter-observe .chapter-copy { grid-column: 9 / 13; align-self: end; padding-bottom: 12px; }
 .chapter-intervene { padding-top: 100px; padding-bottom: 168px; }
-.chapter-intervene h3 { grid-column: 4 / 13; font-family: 'Exhibition Running', 'KaiTi', cursive; font-size: clamp(56px, 8vw, 120px); line-height: 1.5; }
-.chapter-intervene h3 > span:first-child { display: block; }
-.chapter-intervene h3 > span:last-child { display: block; margin-left: 22%; }
-.double-title-divider { position: absolute; left: 15%; top: 160px; font-family: Georgia, serif; font-size: 170px; font-weight: 400; color: #55544f; }
+.chapter-intervene h3 { position: relative; grid-column: 4 / 13; font-family: 'Exhibition Running', 'KaiTi', cursive; font-size: clamp(56px, 8vw, 120px); line-height: 1.5; }
+.chapter-intervene h3 > span { display: block; width: fit-content; }
+.chapter-intervene h3 > span + span { margin-left: 22%; }
+.ink-ripple, .ink-ripple::before { position: absolute; border-radius: 50%; pointer-events: none; border: 1px solid #efe9d6; }
+.ink-ripple { width: 2.8em; height: 1.25em; translate: -50% -50%; animation: ink-ring 1150ms cubic-bezier(.15,.55,.28,1) both; }
+.ink-ripple::before { content: ''; inset: 17%; opacity: .65; }
+@keyframes ink-ring {
+  from { scale: .05; opacity: 0; }
+  16% { opacity: .44; box-shadow: 0 0 8px #fff4, inset 0 0 12px #fff2; }
+  to { scale: 1; opacity: 0; }
+}
 .chapter-intervene .chapter-copy { grid-column: 3 / 7; margin-top: 64px; }
 .chapter-unravel { margin-left: 16.666%; margin-right: -5.56%; padding: 72px 7% 80px; background: var(--paper); color: #151515; grid-template-columns: repeat(10, minmax(0, 1fr)); min-height: 580px; }
 .chapter-unravel .chapter-index { color: #54534f; grid-column: 1 / 3; }
@@ -63,8 +70,22 @@
 .entrance [data-drift] { transform: translate3d(var(--drift-x, 0px), var(--drift-y, 0px), 0); }
 .motion-ready [data-reveal] { opacity: 1; translate: 0 0; transition: opacity 600ms ease-out, translate 700ms cubic-bezier(.2,.65,.2,1), clip-path 900ms cubic-bezier(.2,.65,.2,1); }
 .motion-ready [data-reveal]:not(.is-revealed) { opacity: 0; translate: 0 24px; }
-.motion-ready [data-reveal="panel"] { clip-path: inset(0); }
-.motion-ready [data-reveal="panel"]:not(.is-revealed) { clip-path: inset(0 0 0 14%); translate: 0 24px; filter: none; }
+.motion-ready .chapter-unravel { isolation: isolate; transition: clip-path 1450ms cubic-bezier(.5,.05,.17,1); clip-path: circle(150% at 62% 42%); }
+.motion-ready .chapter-unravel:not(.is-revealed) { clip-path: circle(0% at 62% 42%); opacity: 1; translate: none; }
+.motion-ready .chapter-unravel::before { content: ''; position: absolute; inset: 0 0 0 -22vw; background: var(--paper); z-index: -1; }
+.chapter-unravel h3 { position: relative; }
+.motion-ready .chapter-unravel.is-revealed h3::before,
+.motion-ready .chapter-unravel.is-revealed h3::after {
+  content: attr(data-echo); position: absolute; inset: 0; pointer-events: none; background: var(--paper);
+  clip-path: inset(31% 0 59%); animation: ink-slip 460ms 410ms both;
+}
+.motion-ready .chapter-unravel.is-revealed h3::after { clip-path: inset(57% 0 27%); animation-delay: 490ms; --shift: -.11em; }
+@keyframes ink-slip {
+  0%, 100% { translate: 0; opacity: 0; }
+  12% { translate: 0; opacity: 1; }
+  35% { translate: var(--shift,.09em); opacity: 1; }
+  68% { translate: calc(var(--shift,.09em) * -.35); opacity: 1; }
+}
 .motion-ready .cover-title > span { animation: title-uncover 1100ms cubic-bezier(.2,.65,.2,1) both; }
 .motion-ready .cover-title > span:nth-child(2) { animation-delay: 140ms; }
 @keyframes title-uncover { from { clip-path: inset(0 100% 0 0); opacity: .1; filter: blur(4px); } to { clip-path: inset(0); opacity: 1; filter: blur(0); } }
@@ -96,8 +117,7 @@
   .chapter-copy { font-size: 12px; line-height: 2.2; }
   .chapter-intervene { padding-bottom: 80px; }
   .chapter-intervene h3 { grid-column: 2 / 13; grid-row: 2; font-size: 12vw; margin-top: 40px; line-height: 1.6; }
-  .chapter-intervene h3 > span:last-child { margin-left: 16%; }
-  .double-title-divider { font-size: 80px; top: 155px; left: -3%; }
+  .chapter-intervene h3 > span + span { margin-left: 16%; }
   .chapter-intervene .chapter-copy { grid-column: 2 / 12; margin-top: 40px; }
   .chapter-unravel { margin-left: 0; margin-right: -24px; padding: 40px 24px 48px; min-height: auto; }
   .chapter-unravel .chapter-index { grid-column: 1 / 6; }

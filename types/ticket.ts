@@ -5,6 +5,8 @@ export interface TicketInput {
   issuedAt: string;
   description?: string;
   imageUrl?: string;
+  /** Workshop sheet with the four selected attributes. */
+  artworkKind?: 'talisman-v1';
 }
 
 export interface WalletTicket extends TicketInput { receivedAt: string }

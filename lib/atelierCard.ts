@@ -1,4 +1,5 @@
-import type { AtelierCardResult } from '@/types/atelier';
+import type { CompatibleAtelierCardResult, LegacyAtelierCardResult } from '@/types/atelier';
+import { attributeLine, renderCard } from '@/public/mini-games/game-01/talisman.js';
 import type { TicketInput, TicketReceipt } from '@/types/ticket';
 import { receiveTicket } from '@/stores/useTicketWalletStore';
 
@@ -7,7 +8,18 @@ const shapes = { circle: '圆形', square: '方形', diamond: '菱形' } as cons
 const symbols = { star: ['星芒', '✶'], moon: ['月牙', '☽'], sun: ['太阳', '☉'] } as const;
 
 /** Convert the exact finished card into the wallet's persistent image and metadata. */
-export function atelierCardToTicket(card: AtelierCardResult): TicketInput {
+export function atelierCardToTicket(card: CompatibleAtelierCardResult): TicketInput {
+  if ('paperColor' in card) {
+    const attributes = attributeLine(card);
+    return {
+      id: card.id, issuedAt: card.issuedAt, title: attributes, description: attributes,
+      artworkKind: 'talisman-v1', imageUrl: `data:image/svg+xml,${encodeURIComponent(renderCard(card))}`,
+    };
+  }
+  return legacyCardToTicket(card);
+}
+
+function legacyCardToTicket(card: LegacyAtelierCardResult): TicketInput {
   const [colorName, color] = colors[card.color];
   const shapeName = shapes[card.shape];
   const [symbolName, glyph] = symbols[card.symbol];
@@ -19,6 +31,6 @@ export function atelierCardToTicket(card: AtelierCardResult): TicketInput {
 }
 
 /** Call only after the visitor successfully takes the card from the slot. */
-export function receiveTakenAtelierCard(card: AtelierCardResult): TicketReceipt {
+export function receiveTakenAtelierCard(card: CompatibleAtelierCardResult): TicketReceipt {
   return receiveTicket(atelierCardToTicket(card));
 }

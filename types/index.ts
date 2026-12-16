@@ -24,6 +24,13 @@ export interface Layout {
   walls: Wall[];
 }
 
+export interface ProjectionTrack {
+  url: string;
+  atSeconds?: number;
+  startSeconds: number;
+  durationSeconds: number;
+}
+
 export interface BookPage {
   url: string;
   alt?: string;
@@ -38,7 +45,10 @@ interface ExhibitBase {
 
 export interface MediaExhibit extends ExhibitBase {
   type: 'image' | 'video' | 'iframe';
-  display: 'popup' | 'scene' | 'walkthrough';
+  display: 'popup' | 'scene' | 'walkthrough' | 'projection';
+  projectionWalls?: string[];
+  projectionArt?: 'body-cosmos';
+  soundtrack?: ProjectionTrack[];
   content: { url: string; description: string };
 }
 

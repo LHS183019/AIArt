@@ -1,6 +1,23 @@
 {
   "exhibits": [
     {
+      "id": "body-cosmos",
+      "title": "身中宇宙",
+      "position": [-2.45, 1.5, 4.24],
+      "type": "video",
+      "display": "projection",
+      "projectionArt": "body-cosmos",
+      "projectionWalls": ["wall-026", "wall-027", "wall-028"],
+      "soundtrack": [
+        { "url": "/Audio/Kabbalah Music Kabbalah Meditation Yaheshua.mp3", "atSeconds": 9, "startSeconds": 0.5, "durationSeconds": 37 },
+        { "url": "/Audio/澄清韵.mp3", "atSeconds": 42, "startSeconds": 1.6, "durationSeconds": 48 }
+      ],
+      "content": {
+        "url": "/videos/body-cosmos-visible.webm",
+        "description": "在神秘主义者的眼中，肉身是一座与宇宙同构的微缩神殿。"
+      }
+    },
+    {
       "id": "blue-test-01",
       "title": "周天之茧",
       "position": [
@@ -31,17 +48,79 @@
       "display": "popup"
     },
     {
-      "id": "orange-test-01",
-      "title": "橙色单元测试展品",
-      "position": [
-        2.682,
-        1.5,
-        0.255
-      ],
+      "id": "c-ritual-implements",
+      "title": "法器与法衣",
+      "position": [2.25, 1.65, -3.43],
       "type": "image",
       "content": {
-        "url": "/images/exhibits/orange-test-01.png",
-        "description": "橙色单元测试展品。"
+        "url": "/images/exhibits/c-collection-placeholder.svg",
+        "description": "壁挂展区，预留给法剑、法镜、法衣与令旗等展品。"
+      },
+      "display": "popup"
+    },
+    {
+      "id": "c-talismans",
+      "title": "符箓与真形图",
+      "position": [3.93, 1.95, -3.48],
+      "type": "image",
+      "content": {
+        "url": "/images/exhibits/c-collection-placeholder.svg",
+        "description": "墙面图像展区，预留给符箓与真形图。"
+      },
+      "display": "popup"
+    },
+    {
+      "id": "c-writing-table",
+      "title": "书符案几",
+      "position": [4.17, 0.87, -2.99],
+      "type": "image",
+      "content": {
+        "url": "/images/exhibits/c-collection-placeholder.svg",
+        "description": "案面展区，预留给法印、签筒、朱砂砚台与经典。"
+      },
+      "display": "popup"
+    },
+    {
+      "id": "c-alchemy",
+      "title": "炼金装置与图解",
+      "position": [0.76, 1.95, -2.32],
+      "type": "image",
+      "content": {
+        "url": "/images/exhibits/c-collection-placeholder.svg",
+        "description": "墙面图像展区，预留给炼金装置及其原理图。"
+      },
+      "display": "popup"
+    },
+    {
+      "id": "c-ritual-table",
+      "title": "仪式桌",
+      "position": [1.16, 0.85, -2.15],
+      "type": "image",
+      "content": {
+        "url": "/images/exhibits/c-collection-placeholder.svg",
+        "description": "桌面展区，预留给魔杖、圣杯与五芒星盘等仪式器物。"
+      },
+      "display": "popup"
+    },
+    {
+      "id": "c-sigils",
+      "title": "符印与星象",
+      "position": [0.74, 1.85, -1.07],
+      "type": "image",
+      "content": {
+        "url": "/images/exhibits/c-sigils.svg",
+        "description": "从圆心向外看。左图的三芒落在倒三角里，三角的三个顶点又落在方框上。右图的线印由三重圆环围合，名字沿圆周排列，外圈分成七格。走到转角的《赋物工作室》，你会选什么形状来围住自己的印记？两图据《仪式魔法全书》下册第 279、289 页简绘，省略部分字母与数字。"
+      },
+      "display": "popup"
+    },
+    {
+      "id": "c-minerals",
+      "title": "矿石与水晶",
+      "position": [1.1, 0.48, -0.86],
+      "type": "image",
+      "content": {
+        "url": "/images/exhibits/c-collection-placeholder.svg",
+        "description": "近地展区，预留给矿石与水晶。"
       },
       "display": "popup"
     },
@@ -86,7 +165,7 @@
       "type": "iframe",
       "content": {
         "url": "/mini-games/game-01/index.html",
-        "description": "选择材料、形状与符号，制作一张属于你的守护印。"
+        "description": "选一张纸，决定印记的材质与形状。拉下杠杆，将它封印成形。其名由你。"
       },
       "display": "scene"
     },
@@ -94,13 +173,13 @@
       "id": "earth-heaven-01",
       "title": "地户·天门",
       "position": [
-        5.25,
+        6,
         1.5,
-        -0.55
+        -1.66
       ],
       "type": "image",
       "content": {
-        "url": "/images/exhibits/earth-heaven-scroll.svg",
+        "url": "/images/exhibits/earth-heaven-starry-path.png",
         "description": "循星而行，照亮长卷。"
       },
       "display": "walkthrough"

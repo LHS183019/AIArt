@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useExhibitionStore } from '@/stores/useExhibitionStore';
 import { useTicketWalletStore, TICKET_STORAGE_KEY } from '@/stores/useTicketWalletStore';
 import type { WalletTicket } from '@/types/ticket';
+import { createPortal } from 'react-dom';
 
 function WalletOutline({ filled = false }: { filled?: boolean }) {
   return <svg viewBox="0 0 64 52" fill="none" aria-hidden="true">{filled && <path d="M9 17 12 7l40 3-1 7M15 16l2-5 37 4"/>}<path d="M8 18h46a3 3 0 0 1 3 3v24H9a5 5 0 0 1-5-5V22a4 4 0 0 1 4-4Z"/><path d="M57 29H43a5 5 0 0 0 0 10h14M47 34h1M8 23v16"/></svg>;
@@ -37,6 +38,7 @@ function TicketRune({ ticket }: { ticket: WalletTicket }) {
 }
 
 function CardFace({ ticket, newest, expanded = false }: { ticket: WalletTicket; newest: boolean; expanded?: boolean }) {
+  if (expanded && ticket.artworkKind === 'talisman-v1') return <TicketRune ticket={ticket}/>;
   return <>
     <div className="ticket-card-top"><span className="ticket-card-title">{ticket.title}</span>{newest && <span className="ticket-new">新入藏</span>}<span className="ticket-corner"><TicketRune ticket={ticket}/></span></div>
     <TicketRune ticket={ticket}/>
@@ -50,9 +52,15 @@ function WalletPanel() {
   const storageError = useTicketWalletStore((state) => state.storageError);
   const newestId = useTicketWalletStore((state) => state.newestId);
   const reduced = Boolean(useReducedMotion());
-  const [selected, setSelected] = useState<WalletTicket | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const selected = tickets.find(ticket => ticket.id === selectedId) ?? null;
+  const [draft, setDraft] = useState<string | null>(null);
+  const [nameError, setNameError] = useState(false);
+  const sheetButton = useRef<HTMLButtonElement>(null);
+  const renameButton = useRef<HTMLButtonElement>(null);
   const [phase, setPhase] = useState('lifting');
   const [page, setPage] = useState(0);
+  const [printError, setPrintError] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const insideCover = useRef<HTMLDivElement>(null);
   const outsideCover = useRef<HTMLDivElement>(null);
@@ -90,7 +98,29 @@ function WalletPanel() {
     return () => { alive = false; mounted.current = false; element?.close(); };
   // Animation controllers are stable; this sequence belongs to this one opening.
   }, [lift, fold, balance, blur, reduced]);
-  function putBack() { returnFocus.current = true; setSelected(null); }
+  useEffect(() => { if (selectedId) sheetButton.current?.focus({ preventScroll: true }); }, [selectedId]);
+  useEffect(() => {
+    if (tickets.length) return;
+    setPage(0);
+    setSelectedId(null);
+    setDraft(null);
+    dialog.current?.querySelector<HTMLButtonElement>('.wallet-clasp')?.focus();
+  }, [tickets.length]);
+  function putBack() {
+    returnFocus.current = true;
+    setDraft(null);
+    setSelectedId(null);
+  }
+  function finishEdit() {
+    setDraft(null);
+    setNameError(false);
+    requestAnimationFrame(() => renameButton.current?.focus());
+  }
+  function printSelected() {
+    setPrintError(false);
+    try { window.print(); }
+    catch { setPrintError(true); }
+  }
   async function claspShut() {
     if (closing.current) return;
     closing.current = true;
@@ -101,7 +131,7 @@ function WalletPanel() {
     if (resume) state.requestWalk();
     setPhase('closing');
     if (selectionRef.current) {
-      setSelected(null);
+      setSelectedId(null);
       if (!reduced) await new Promise((resolve) => window.setTimeout(resolve, 560));
     }
     if (!mounted.current) return;
@@ -125,7 +155,7 @@ function WalletPanel() {
         return <div className="wallet-pocket" key={ticket?.id ?? `empty-${side}-${index}`} style={{ top: (2 - index) * 66, zIndex: 3 - index }}>
           {ticket && selected?.id !== ticket.id && <motion.button className="ticket-card" layoutId={`ticket-${ticket.id}`} data-ticket-id={ticket.id}
             transition={{ layout: { duration, ease } }} aria-label={`查看票卡：${ticket.title}`}
-            onClick={() => { selectedButton.current = ticket.id; setSelected(ticket); }}>
+            onClick={() => { selectedButton.current = ticket.id; setPrintError(false); setNameError(false); setSelectedId(ticket.id); }}>
             <CardFace ticket={ticket} newest={ticket.id === newestId}/>
           </motion.button>}
           <svg className="wallet-pocket-lip" viewBox="0 0 340 200" preserveAspectRatio="none" fill="none" aria-hidden="true">
@@ -137,8 +167,21 @@ function WalletPanel() {
   }
   return <motion.dialog ref={dialog} className="ticket-wallet" aria-label="我的票夹" aria-describedby="wallet-instructions" data-phase={phase} layoutRoot
     initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : 0.12 }}
-    onCancel={(event) => { event.preventDefault(); void claspShut(); }}
-    onKeyDown={(event) => { if (event.code === 'KeyB' && !event.repeat) { event.preventDefault(); void claspShut(); } }}>
+    onCancel={(event) => { event.preventDefault(); if (draft !== null) finishEdit(); else void claspShut(); }}
+    onKeyDown={(event) => {
+      if (event.repeat || draft !== null || event.nativeEvent.isComposing) return;
+      if (event.code === 'KeyB' && !event.ctrlKey && !event.altKey && !event.metaKey) {
+        event.preventDefault();
+        void claspShut();
+      }
+      if (phase === 'open' && tickets.length && event.code === 'Backspace' && event.ctrlKey &&
+        event.shiftKey && !event.altKey && !event.metaKey) {
+        event.preventDefault();
+        if (window.confirm(`清空此浏览器票夹中的全部 ${tickets.length} 张票卡？清空后无法恢复。`)) {
+          if (!useTicketWalletStore.getState().clearWallet()) window.alert('清空失败，票卡已保留。');
+        }
+      }
+    }}>
     <motion.div className="wallet-backdrop" aria-hidden="true" initial={{ backdropFilter: 'blur(0px)', backgroundColor: 'rgba(0, 0, 0, 0)' }} animate={blur}/>
     <p id="wallet-instructions" className="wallet-sr-only">卡名印在卡边，点击抽出查看，再点卡片插回。点击搭扣或按 Esc 合上票夹。</p>
     <LayoutGroup id="ticket-wallet">
@@ -178,10 +221,31 @@ function WalletPanel() {
         }
       }}>
         {selected && <motion.div className="ticket-inspection" key="inspection" initial={false} animate={{ opacity: 1 }} exit={{ opacity: 0.999, transition: { duration } }}>
-          <motion.button className="ticket-card ticket-card--expanded" layoutId={`ticket-${selected.id}`} transition={{ layout: { duration, ease } }}
-            ref={(element) => { element?.focus({ preventScroll: true }); }} aria-label={`放回票卡：${selected.title}`} onClick={putBack}>
-            <CardFace ticket={selected} newest={selected.id === newestId} expanded/>
-          </motion.button>
+          <motion.div className={`ticket-card ticket-card--expanded ticket-card--detail ${selected.artworkKind === 'talisman-v1' ? 'ticket-card--talisman' : 'ticket-card--legacy'}`} layoutId={`ticket-${selected.id}`} transition={{ layout: { duration, ease } }}>
+            <button className="talisman-sheet-return" ref={sheetButton} aria-label={`放回票卡：${selected.title}`} title="点卡面放回票夹" onClick={putBack}><CardFace ticket={selected} newest={selected.id === newestId} expanded/></button>
+            <div className="talisman-tools">
+              {draft !== null ? <form onSubmit={(event) => {
+                event.preventDefault();
+                if (useTicketWalletStore.getState().rename(selected.id, draft)) finishEdit();
+                else setNameError(true);
+              }}>
+                <input aria-label="纸印名称" maxLength={100} autoFocus value={draft} onFocus={event => event.target.select()}
+                  onChange={event => { setDraft(event.target.value); setNameError(false); }}/>
+                <button disabled={!draft.trim()} type="submit">保存</button>
+                <button type="button" onClick={finishEdit}>取消</button>
+              </form> : <>
+                <div className="talisman-name"><span title={selected.title}>{selected.title}</span>
+                  <button className="talisman-rename" ref={renameButton} onClick={() => setDraft(selected.title)}>重命名</button></div>
+                {selected.artworkKind === 'talisman-v1' && <div className="talisman-actions">
+                  <button onClick={printSelected}>打印纸样</button>
+                  <a href={selected.imageUrl} download={selected.title + '.svg'}>下载印样</a>
+                </div>}
+              </>}
+              {nameError && <p role="alert">名称未能保存，请重试。</p>}
+              {printError && <p role="status">当前浏览器无法打开打印，请下载印样后打印。</p>}
+            </div>
+            {selected.artworkKind === 'talisman-v1' && selected.imageUrl && createPortal(<div className="wallet-print-sheet" aria-hidden="true"><img src={selected.imageUrl} alt=""/></div>, document.body)}
+          </motion.div>
         </motion.div>}
       </AnimatePresence>
     </LayoutGroup>
@@ -202,7 +266,12 @@ export default function TicketWallet() {
   useEffect(() => {
     const store = useTicketWalletStore.getState();
     store.hydrate();
-    const onStorage = (event: StorageEvent) => { if (event.key === TICKET_STORAGE_KEY) useTicketWalletStore.getState().hydrate(true); };
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== TICKET_STORAGE_KEY || event.storageArea !== localStorage) return;
+      // A removed wallet must not be merged with stale cards in this tab.
+      if (event.newValue === null) useTicketWalletStore.setState({ tickets: [], newestId: null, storageError: false });
+      else useTicketWalletStore.getState().hydrate(true);
+    };
     const onMessage = (event: MessageEvent<unknown>) => {
       if (event.origin !== location.origin || !event.data || typeof event.data !== 'object' || !('type' in event.data) || event.data.type !== 'exhibition:ticket') return;
       const knownSource = event.source === window || Array.from(document.querySelectorAll('iframe')).some((frame) => frame.contentWindow === event.source);

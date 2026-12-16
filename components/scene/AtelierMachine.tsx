@@ -1,102 +1,306 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import * as THREE from 'three';
 import { createMachine } from '@/public/mini-games/game-01/machine-model.js';
 import { createAtelierAudio } from '@/public/mini-games/game-01/atelier-audio.js';
-import { createHint } from '@/public/mini-games/game-01/atelier-hint.js';
-import { receiveTicket } from '@/stores/useTicketWalletStore';
-import { atelierCardToTicket } from '@/lib/atelierCard';
+import { createSession, stages, type TalismanPhase } from '@/public/mini-games/game-01/talisman.js';
+import { receiveTakenAtelierCard } from '@/lib/atelierCard';
+import { useExhibitionStore } from '@/stores/useExhibitionStore';
 
-type Phase = 'idle' | 'making' | 'ready' | 'taken';
-type Part = 'mode' | 'value' | 'lever';
-const colors = ['brass', 'silver', 'copper'] as const;
-const shapes = ['circle', 'square', 'diamond'] as const;
-const symbols = ['star', 'moon', 'sun'] as const;
-export default function AtelierMachine({ interactive, onDragChange }: { interactive:boolean; onDragChange:(dragging:boolean)=>void }) {
- const [model] = useState(()=>createMachine(THREE));const [hint] = useState(()=>createHint(THREE));const [audio] = useState(()=>createAtelierAudio());
- const [phase,setPhase]=useState<Phase>('idle');const phaseRef=useRef<Phase>('idle');const [version,setVersion]=useState(0);const [cardImage,setCardImage]=useState<string|null>(null);
- const timer=useRef(0);const reduced=useRef(false);
- const drag=useRef<{part:Part;id:number;x:number;y:number;travel:number;pending:number;locked:boolean}|null>(null);
- const setStatus=(p:Phase)=>{phaseRef.current=p;setPhase(p)};
- function begin(){if(phaseRef.current!=='idle')return;audio.play();timer.current=0;setStatus('making')}
- function select(part:Part,step:number){if(phaseRef.current!=='idle')return;if(part==='mode')model.setMode(model.mode+step);if(part==='value')model.turn(step);setVersion(v=>v+1)}
- function take() {
-  if (phaseRef.current !== 'ready') return;
-  setStatus('taken');
-  model.setCard(0);
-  const [material, shape, symbol] = model.selection;
-  const ticket = atelierCardToTicket({
-   id: globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`,
-   issuedAt: new Date().toISOString(),
-   color: colors[material],
-   shape: shapes[shape],
-   symbol: symbols[symbol],
+type Part = 'confirm' | 'choice' | 'lever';
+type Grab = {
+  part: Part;
+  id: number;
+  x: number;
+  y: number;
+  travel: number;
+  pending: number;
+  locked: boolean;
+};
+type Atelier = {
+  model: ReturnType<typeof createMachine>;
+  audio: ReturnType<typeof createAtelierAudio>;
+  session: ReturnType<typeof createSession>;
+};
+const SEAL_SECONDS = 4.4;
+const PRINT_SECONDS = 1.6;
+const DIAL_TICK = 26;
+const PULL_DISTANCE = 110;
+const PULL_THRESHOLD = 90;
+
+const PARTS = [
+  { part: 'confirm', position: [-0.34, 1.93, 0.48], radius: 0.14 },
+  { part: 'choice', position: [-0.34, 1.6, 0.48], radius: 0.14 },
+  { part: 'lever', position: [0.82, 2.05, -0.11], radius: 0.16 },
+] as const;
+
+export default function AtelierMachine({ interactive, onDragChange }: {
+  interactive: boolean;
+  onDragChange: (dragging: boolean) => void;
+}) {
+  const [atelier, setAtelier] = useState<Atelier | null>(null);
+  const [{ phase, label }, setPanel] = useState<{ phase: TalismanPhase; label: string }>({ phase: 'idle', label: '' });
+  const [notice, setNotice] = useState('');
+  const motion = useRef(false);
+  const elapsed = useRef(0);
+  const drag = useRef<Grab | null>(null);
+  const controls = useRef<THREE.Group>(null);
+  const [aim] = useState(() => new THREE.Raycaster());
+  const [pull, setPull] = useState<'idle' | 'pulling' | 'ready'>('idle');
+  const lever = useRef(0);
+  useEffect(() => {
+    if (notice !== '已收入票夹。') return;
+    const timer = window.setTimeout(() => setNotice(''), 2200);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
+
+  useEffect(() => {
+    const model = createMachine(THREE);
+    const audio = createAtelierAudio();
+    const session = createSession();
+    model.sync(session);
+    setAtelier({ model, audio, session });
+    setPanel({ phase: session.phase, label: '' });
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const syncMotion = () => { motion.current = !preference.matches; };
+    syncMotion();
+    preference.addEventListener('change', syncMotion);
+    return () => {
+      preference.removeEventListener('change', syncMotion);
+      onDragChange(false);
+      audio.dispose();
+      model.dispose();
+    };
+  }, [onDragChange]);
+
+  useEffect(() => {
+    if (interactive || !atelier) return;
+    drag.current = null;
+    lever.current = 0;
+    setPull('idle');
+    onDragChange(false);
+    atelier.model.setLever(0);
+    atelier.audio.pause();
+  }, [atelier, interactive, onDragChange]);
+
+  const refresh = useCallback(() => {
+    if (!atelier) return;
+    const { session, model } = atelier;
+    model.sync(session);
+    const stage = stages.find(item => item.phase === session.phase);
+    const choice = stage?.options.find(item => item.id === session.selection[stage.key]);
+    setPanel({ phase: session.phase, label: stage && choice ? stage.title + ' · ' + choice.name : '' });
+  }, [atelier]);
+
+  const changeSelection = useCallback((action: 'turn' | 'stage', delta: number) => {
+    if (!interactive || !atelier) return;
+    const { session, audio } = atelier;
+    if (session.phase === 'sealing' || session.phase === 'printing' || session.phase === 'complete') return;
+    audio.unlock();
+    setNotice('');
+    if (action === 'turn') session.turn(delta);
+    else session.stepStage(delta);
+    audio.feedback(action);
+    refresh();
+  }, [atelier, interactive, refresh]);
+
+  const seal = useCallback(() => {
+    if (!interactive || !atelier) return;
+    const { session, audio } = atelier;
+    const result = session.seal();
+    if (!result) return;
+    elapsed.current = 0;
+    setNotice('');
+    audio.unlock();
+    audio.play();
+    refresh();
+  }, [atelier, interactive, refresh]);
+
+  const take = useCallback(() => {
+    if (!interactive || !atelier || atelier.session.phase !== 'complete') return;
+    const result = atelier.session.result;
+    if (!result) return;
+    try {
+      const receipt = receiveTakenAtelierCard(result);
+      if (!receipt.persisted) {
+        setNotice('印记尚未保存。请再取一次。');
+        return;
+      }
+      atelier.model.setCard(0);
+      atelier.session.reset();
+      setNotice('已收入票夹。');
+      refresh();
+    } catch {
+      setNotice('印记尚未保存。请再取一次。');
+    }
+  }, [atelier, interactive, refresh]);
+
+  useEffect(() => {
+    if (!interactive || !atelier) return;
+    const keydown = (event: KeyboardEvent) => {
+      if (event.repeat || event.target instanceof HTMLInputElement || event.target instanceof HTMLButtonElement) return;
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        event.preventDefault();
+        changeSelection('turn', event.key === 'ArrowRight' ? 1 : -1);
+      } else if (event.key === 'Backspace') {
+        event.preventDefault();
+        changeSelection('stage', -1);
+      } else if (event.code === 'Space') {
+        event.preventDefault();
+        seal();
+      } else if (event.key === 'Enter') {
+        event.preventDefault();
+        if (atelier.session.phase === 'complete') take();
+        else changeSelection('stage', 1);
+      } else if (event.key.toLowerCase() === 'm') {
+        atelier.audio.toggleMute();
+      }
+    };
+    window.addEventListener('keydown', keydown);
+    return () => window.removeEventListener('keydown', keydown);
+  }, [atelier, changeSelection, interactive, seal, take]);
+
+  useFrame(({ camera, gl, pointer }, delta) => {
+    if (!interactive || !atelier) return;
+    const { model, session } = atelier;
+    model.update(delta);
+    const locked = document.pointerLockElement === gl.domElement;
+    if (locked) {
+      camera.getWorldPosition(aim.ray.origin);
+      camera.getWorldDirection(aim.ray.direction);
+    } else aim.setFromCamera(pointer, camera);
+    const hit = controls.current && aim.intersectObjects(controls.current.children, false).length > 0;
+    const cursor = drag.current ? 'grabbing' : hit ? 'grab' : null;
+    if (cursor !== useExhibitionStore.getState().installationCursor) {
+      useExhibitionStore.setState({ installationCursor: cursor });
+    }
+    if (drag.current?.part !== 'lever' && lever.current > 0) {
+      lever.current = motion.current ? Math.max(0, lever.current - delta * 3.2) : 0;
+      model.setLever(lever.current);
+    }
+    if (session.phase !== 'sealing' && session.phase !== 'printing') return;
+
+    elapsed.current += delta;
+    const time = elapsed.current;
+    if (session.phase === 'sealing') {
+      model.setRitual(motion.current ? Math.min(1, time / SEAL_SECONDS) : 0);
+      if (time >= SEAL_SECONDS) {
+        model.setRitual(0);
+        session.print();
+        refresh();
+      }
+    }
+    if (session.phase === 'printing') {
+      const feed = Math.min(1, (time - SEAL_SECONDS) / PRINT_SECONDS);
+      if (motion.current || feed === 1) model.setCard(feed);
+      if (feed === 1) {
+        session.finish();
+        atelier.audio.feedback('ready');
+        refresh();
+      }
+    }
   });
-  receiveTicket(ticket);
-  setCardImage(ticket.imageUrl ?? null);
- }
- const restart = () => { setCardImage(null); setStatus('idle'); };
- useEffect(()=>{reduced.current=matchMedia('(prefers-reduced-motion: reduce)').matches;return()=>{audio.dispose();hint.dispose();model.dispose()}},[model,audio,hint]);
- useEffect(()=>{if(!interactive){drag.current=null;onDragChange(false);model.setLever(0);audio.pause()}},[interactive,onDragChange,model,audio]);
- useEffect(()=>{if(!interactive)return;const handler=(e:KeyboardEvent)=>{if(e.target instanceof HTMLInputElement||e.target instanceof HTMLButtonElement)return;if(e.key.toLowerCase()==='m'){audio.toggleMute()}else if(e.key==='1'){model.setMode(0);setVersion(v=>v+1)}else if(e.key==='2'){model.setMode(1);setVersion(v=>v+1)}else if(e.key==='3'){model.setMode(2);setVersion(v=>v+1)}else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();select('value',e.key==='ArrowRight'?1:-1)}else if(e.key==='Enter'){if(phaseRef.current==='ready')take();else begin()}};window.addEventListener('keydown',handler);return()=>window.removeEventListener('keydown',handler)},[interactive]);
- useEffect(()=>{hint.draw(phase)},[hint,phase]);
- useFrame((_,dt)=>{if(!interactive)return;model.update(dt);if(phaseRef.current==='making'){timer.current+=dt;const duration=reduced.current?0.8:3.3;model.setRitual(reduced.current ? 0 : Math.min(1,timer.current/duration));if(timer.current>duration*.42)model.setCard(Math.min(1,(timer.current/duration-.42)/.45));if(timer.current>=duration){model.setRitual(0);model.setCard(1);setStatus('ready')}}});
- function start(e: ThreeEvent<PointerEvent>, part: Part) {
-  if (!interactive || phaseRef.current !== 'idle' || e.button !== 0 || drag.current) return;
-  e.stopPropagation();
-  audio.unlock();
-  const locked = document.pointerLockElement === e.nativeEvent.target;
-  if (!locked) (e.target as Element).setPointerCapture(e.pointerId);
-  drag.current = { part, id: e.pointerId, x: e.clientX, y: e.clientY, travel: 0, pending: 0, locked };
-  onDragChange(true);
- }
- function move(e: ThreeEvent<PointerEvent>) {
-  const grab = drag.current;
-  if (!grab || grab.id !== e.pointerId) return;
-  e.stopPropagation();
-  const dx = grab.locked ? e.nativeEvent.movementX : e.clientX - grab.x;
-  const dy = grab.locked ? e.nativeEvent.movementY : e.clientY - grab.y;
-  grab.x = e.clientX;
-  grab.y = e.clientY;
-  if (grab.part === 'lever') {
-   grab.travel = Math.max(0, grab.travel + dy);
-   model.setLever(Math.min(1, grab.travel / 110));
-  } else {
-   grab.travel += Math.abs(dx);
-   grab.pending += dx;
-   const ticks = Math.trunc(grab.pending / 26);
-   if (ticks) {
-    select(grab.part, ticks);
-    grab.pending -= ticks * 26;
-   }
+
+  function start(event: ThreeEvent<PointerEvent>, part: Part) {
+    if (!interactive || !atelier || event.button !== 0 || drag.current) return;
+    const current = atelier.session.phase;
+    if (current === 'sealing' || current === 'printing' || current === 'complete') return;
+    event.stopPropagation();
+    atelier.audio.unlock();
+    if (part === 'lever') {
+      setNotice('');
+      setPull('pulling');
+    }
+    const locked = document.pointerLockElement === event.nativeEvent.target;
+    if (!locked) (event.target as Element).setPointerCapture(event.pointerId);
+    drag.current = { part, id: event.pointerId, x: event.clientX, y: event.clientY, travel: 0, pending: 0, locked };
+    onDragChange(true);
   }
- }
- function end(e: ThreeEvent<PointerEvent>, commit: boolean) {
-  const grab = drag.current;
-  if (!grab || grab.id !== e.pointerId) return;
-  e.stopPropagation();
-  drag.current = null;
-  const target = e.target as Element;
-  if (!grab.locked && target.hasPointerCapture(e.pointerId)) target.releasePointerCapture(e.pointerId);
-  onDragChange(false);
-  model.setLever(0);
-  if (commit && grab.part === 'lever' && grab.travel >= 90) begin();
-  if (commit && grab.part !== 'lever' && grab.travel < 8) select(grab.part, 1);
- }
- const events=(part:Part)=>({onPointerDown:(e:ThreeEvent<PointerEvent>)=>start(e,part),onPointerMove:move,onPointerUp:(e:ThreeEvent<PointerEvent>)=>end(e,true),onPointerCancel:(e:ThreeEvent<PointerEvent>)=>end(e,false)});
- return <group name="atelier-machine"><primitive object={model.group}/>{interactive&&<>
- <mesh position={[-.34,1.93,.48]} {...events('mode')}><sphereGeometry args={[.14,16,12]}/><meshBasicMaterial transparent opacity={0} depthWrite={false}/></mesh>
- <mesh position={[-.34,1.60,.48]} {...events('value')}><sphereGeometry args={[.14,16,12]}/><meshBasicMaterial transparent opacity={0} depthWrite={false}/></mesh>
- <mesh position={[.82,2.05,-.11]} {...events('lever')}><sphereGeometry args={[.16,16,12]}/><meshBasicMaterial transparent opacity={0} depthWrite={false}/></mesh>
- {phase==='ready'&&<mesh position={[0,.65,.6]} onClick={(e)=>{e.stopPropagation();take()}}><boxGeometry args={[.48,.15,.55]}/><meshBasicMaterial transparent opacity={0} depthWrite={false}/></mesh>}
- <primitive object={hint.sprite} />
- {cardImage&&<>
-  <mesh position={[0,1.8,.9]} onClick={(e)=>{e.stopPropagation();restart()}}>
-   <planeGeometry args={[.62,.62]}/><meshBasicMaterial colorWrite={false} depthWrite={false}/>
-  </mesh>
-  <Html center position={[0,1.8,.9]} distanceFactor={2.2}><div style={{width:240,background:'#ddd',color:'#111',padding:15,textAlign:'center',boxShadow:'0 8px 40px #000'}}><img src={cardImage} alt="刚制作的守护印" style={{width:'100%'}}/><button onClick={restart}>再制作一张</button></div></Html>
- </>}
- </>}</group>;
+
+  function move(event: ThreeEvent<PointerEvent>) {
+    const grab = drag.current;
+    if (!atelier || !grab || grab.id !== event.pointerId) return;
+    event.stopPropagation();
+    const dx = grab.locked ? event.nativeEvent.movementX : event.clientX - grab.x;
+    const dy = grab.locked ? event.nativeEvent.movementY : event.clientY - grab.y;
+    grab.x = event.clientX;
+    grab.y = event.clientY;
+    if (grab.part === 'lever') {
+      const latched = grab.travel >= PULL_THRESHOLD;
+      grab.travel = THREE.MathUtils.clamp(grab.travel + dy, 0, PULL_DISTANCE);
+      lever.current = grab.travel / PULL_DISTANCE;
+      atelier.model.setLever(lever.current);
+      if (latched !== (grab.travel >= PULL_THRESHOLD)) {
+        if (!latched) atelier.audio.feedback('latch');
+        setPull(latched ? 'pulling' : 'ready');
+      }
+      return;
+    }
+    grab.travel += Math.abs(dx);
+    grab.pending += dx;
+    const turns = Math.trunc(grab.pending / DIAL_TICK);
+    if (turns) {
+      changeSelection(grab.part === 'confirm' ? 'stage' : 'turn', turns);
+      grab.pending -= turns * DIAL_TICK;
+    }
+  }
+
+  function end(event: ThreeEvent<PointerEvent>, commit: boolean) {
+    const grab = drag.current;
+    if (!atelier || !grab || grab.id !== event.pointerId) return;
+    event.stopPropagation();
+    drag.current = null;
+    const target = event.target as Element;
+    if (!grab.locked && target.hasPointerCapture(event.pointerId)) target.releasePointerCapture(event.pointerId);
+    onDragChange(false);
+    if (grab.part === 'lever') {
+      setPull('idle');
+      if (commit && grab.travel >= PULL_THRESHOLD) seal();
+    } else if (commit && grab.travel < 8) {
+      changeSelection(grab.part === 'confirm' ? 'stage' : 'turn', 1);
+    }
+  }
+
+  if (!atelier) return null;
+  const working = phase === 'sealing' || phase === 'printing';
+  const complete = phase === 'complete';
+  const guide = notice || (complete ? '点击取印' : working ? '' :
+    pull === 'ready' ? '松手出印' : pull === 'pulling' ? '继续下拉' :
+    label ? label + '\n上钮换项 · 下钮调节\n左拖逆转 · 下拉出印' :
+    '上钮换项 · 下钮调节\n点击或右拖顺转，左拖逆转\n下拉出印');
+  const guidePosition: THREE.Vector3Tuple = pull !== 'idle' ? [1.22, 1.77, 0.28]
+    : complete || notice ? [0.87, 1.03, 0.64] : [-1.16, 1.18, 0.54];
+
+  return (
+    <group name="atelier-instrument">
+      <primitive object={atelier.model.group} />
+      {interactive && <group ref={controls}>
+        {!working && !complete && PARTS.map(({ part, position, radius }) => (
+          <mesh key={part} name={'atelier-' + part} position={position}
+            onPointerDown={(event) => start(event, part)} onPointerMove={move}
+            onPointerUp={(event) => end(event, true)} onPointerCancel={(event) => end(event, false)}>
+            <sphereGeometry args={[radius, 16, 12]} />
+            <meshBasicMaterial colorWrite={false} depthWrite={false} />
+          </mesh>
+        ))}
+        {complete && (
+          <mesh name="atelier-take-card" position={atelier.model.card.position} rotation-x={atelier.model.card.rotation.x}
+            onClick={(event) => { event.stopPropagation(); take(); }}>
+            <boxGeometry args={[0.48, 0.10, 0.44]} />
+            <meshBasicMaterial colorWrite={false} depthWrite={false} />
+          </mesh>
+        )}
+        {guide && (
+          <Html center position={guidePosition} distanceFactor={3.6} style={{ pointerEvents: 'none' }}>
+            <div role="status" style={{ whiteSpace: 'pre-line', width: 192, color: '#d2cbbd', textShadow: '0 1px 4px #000', font: '15px/1.55 serif', textAlign: 'center' }}>
+              <div>{guide}</div>
+            </div>
+          </Html>
+        )}
+      </group>}
+    </group>
+  );
 }

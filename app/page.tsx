@@ -14,7 +14,7 @@ export default function HomePage() {
       <section className="entrance-cover" aria-labelledby="home-title">
         <h1 id="home-title" className="cover-title" aria-label={exhibitionCopy.name}><span className="cover-title-main" data-drift="8"><span className="title-quote">“</span><span>神秘</span><span className="title-quote">”</span></span><span className="cover-title-secondary" data-drift="8">与认知边界</span></h1>
         <div className="cover-action" data-reveal>
-          <Link href="/exhibition" className="entrance-button">进入展馆</Link>
+          <Link href="/exhibition" className="entrance-button" transitionTypes={['enter-gallery']}>进入展馆</Link>
         </div>
         <p className="cover-english" lang="en" data-reveal>{exhibitionCopy.englishName}</p>
       </section>
@@ -31,12 +31,12 @@ export default function HomePage() {
         </article>
         <article className="chapter chapter-intervene" aria-labelledby="intervene-title">
           <p className="chapter-index" aria-label="第二单元" data-reveal><span>02</span></p>
-          <h3 id="intervene-title" aria-label={exhibitionCopy.units[1].title} data-reveal><span data-drift="28">感而遂通</span><span className="double-title-divider"> / </span><span data-drift="-22">至诚如神</span></h3>
+          <h3 id="intervene-title" aria-label={exhibitionCopy.units[1].title} data-reveal><span data-drift="-58" data-axis="x">感而遂通</span><span data-drift="58" data-axis="x">至诚如神</span></h3>
           <div className="chapter-copy" data-reveal><p>{exhibitionCopy.units[1].description}</p></div>
         </article>
         <article className="chapter chapter-unravel" aria-labelledby="unravel-title" data-reveal="panel">
           <p className="chapter-index" aria-label="第三单元"><span>03</span></p>
-          <h3 id="unravel-title" data-drift="-30">失控</h3>
+          <h3 id="unravel-title" data-drift="-30" aria-label={exhibitionCopy.units[2].title} data-echo={exhibitionCopy.units[2].title}>{exhibitionCopy.units[2].title}</h3>
           <div className="chapter-copy"><p>{exhibitionCopy.units[2].description}</p></div>
         </article>
       </section>

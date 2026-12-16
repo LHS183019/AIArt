@@ -16,6 +16,7 @@ export default function ExhibitionHost() {
   const active = usePathname() === '/exhibition';
   const [created, setCreated] = useState(false);
   const isPopupOpen = useExhibitionStore((state) => state.isPopupOpen);
+  const cursor = useExhibitionStore((state) => state.installationCursor);
 
   useEffect(() => {
     if (active) setCreated(true);
@@ -56,7 +57,7 @@ export default function ExhibitionHost() {
 
   return (
     <>
-      <div className="scene-host" data-scene-host data-active={active} hidden={!active} inert={!active}>
+      <div className="scene-host" data-scene-host data-active={active} hidden={!active} inert={!active} style={{ cursor: cursor ?? undefined }}>
         {(created || active) && <ExhibitionCanvas active={active} />}
       </div>
       <ExhibitPopup><ExhibitContent /></ExhibitPopup>

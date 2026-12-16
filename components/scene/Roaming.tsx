@@ -1,17 +1,16 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import { PointerLockControls } from '@react-three/drei';
 import { useFrame, useThree, type EventManager, type RootState } from '@react-three/fiber';
-import { useReducedMotion } from 'framer-motion';
-import { Euler, MathUtils, Quaternion, Vector3 } from 'three';
+import { MathUtils, Vector3 } from 'three';
 import { layout } from '@/data';
 import { useExhibitionStore } from '@/stores/useExhibitionStore';
+import { useEarthHeaven } from '@/stores/useEarthHeaven';
 import { getEntranceHeading, walk } from './walls';
 
 const MOVEMENT_KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD']);
-const WALK_METERS_PER_SECOND = 2.8;
+const WALK_METERS_PER_SECOND = 2.325;
 const EXIT_RETREAT_METERS = 2;
-const STRIDE_LENGTH = 3.1;
-const MOUSE_SPEED = 1;
+const MOUSE_SPEED = 0.62;
 
 export const computePointer: NonNullable<EventManager<HTMLElement>['compute']> = (event, state) => {
   if (document.pointerLockElement === state.gl.domElement) state.pointer.set(0, 0);
@@ -19,11 +18,12 @@ export const computePointer: NonNullable<EventManager<HTMLElement>['compute']> =
   state.raycaster.setFromCamera(state.pointer, state.camera);
 };
 
-export default function Roaming({ active, camera, overview, installationDragging }: {
+export default function Roaming({ active, camera, overview, installationDragging, eyeDrop }: {
   active: boolean;
   camera: RootState['camera'];
   overview: RefObject<number>;
   installationDragging: RefObject<boolean>;
+  eyeDrop: RefObject<number>;
 }) {
   const controls = useRef<React.ComponentRef<typeof PointerLockControls>>(null);
   const keys = useRef(new Set<string>());
@@ -32,11 +32,7 @@ export default function Roaming({ active, camera, overview, installationDragging
   const canvas = useThree((state) => state.gl.domElement);
   const getScene = useThree((state) => state.get);
   const setEvents = useThree((state) => state.setEvents);
-  const reducedMotion = useReducedMotion();
   const [walkView] = useState(() => Object.assign(camera.clone(), { manual: true }));
-  const gait = useRef({ phase: 0, amount: 0, lean: 0 });
-  const turn = useRef(new Euler());
-  const tilt = useRef(new Quaternion());
   const inputEnabled = useRef<boolean | null>(null);
   const releasePointer = useCallback(() => {
     if (document.pointerLockElement === canvas) document.exitPointerLock();
@@ -77,7 +73,7 @@ export default function Roaming({ active, camera, overview, installationDragging
     inputEnabled.current = walking;
     if (controls.current) {
       controls.current.camera = operating ? getScene().camera : camera;
-      controls.current.pointerSpeed = walking || (operating && locked && !installationDragging.current) ? MOUSE_SPEED : 0;
+      controls.current.pointerSpeed = walking ? MOUSE_SPEED : Number(operating && locked && !installationDragging.current);
     }
     const enabled = walking || operating;
     if (getScene().events.enabled !== enabled) setEvents({ enabled });
@@ -99,6 +95,9 @@ export default function Roaming({ active, camera, overview, installationDragging
     const syncPointer = () => {
       const locked = document.pointerLockElement === canvas;
       const before = getState();
+      if (!locked && before.isPointerLocked && !before.isWalletOpen && useEarthHeaven.getState().active) {
+        useEarthHeaven.getState().stop();
+      }
       if (!locked || !hasSceneFocus()) pause();
       getState().setPointerLocked(locked);
       if (!locked && before.isPointerLocked && before.activeInstallationId) before.setInstallationPhase('leaving');
@@ -123,7 +122,8 @@ export default function Roaming({ active, camera, overview, installationDragging
           moveKeys.clear();
           getState().setDebugMode(true);
         }
-      } else if (MOVEMENT_KEYS.has(event.code) && !getState().isDebugMode && overview.current <= 0) {
+      } else if (MOVEMENT_KEYS.has(event.code) && !getState().isDebugMode) {
+        // Remember keys held during descent. Movement still waits for the walking view.
         event.preventDefault();
         if (!event.repeat) moveKeys.add(event.code);
       }
@@ -175,15 +175,9 @@ export default function Roaming({ active, camera, overview, installationDragging
 
   useFrame((_, delta) => {
     syncInteraction();
-    if (!active || overview.current > 0 || useExhibitionStore.getState().activeInstallationId) {
-      gait.current.amount = 0;
-      gait.current.lean = 0;
-      gait.current.phase = 0;
-      return;
-    }
+    if (!active || overview.current > 0 || useExhibitionStore.getState().activeInstallationId) return;
 
     const elapsed = Math.min(delta, 0.05);
-    const { x, z } = camera.position;
     const direction = camera.getWorldDirection(forward.current).setY(0).normalize();
     const stride = WALK_METERS_PER_SECOND * elapsed;
     let exit;
@@ -198,29 +192,10 @@ export default function Roaming({ active, camera, overview, installationDragging
       }
     }
 
-    const movedX = camera.position.x - x;
-    const movedZ = camera.position.z - z;
-    const moved = Math.hypot(movedX, movedZ);
-    const gaitState = gait.current;
-    const enabled = inputEnabled.current && !reducedMotion && !exit && stride > 0;
-    const pace = enabled ? Math.min(1, moved / stride) : 0;
-    const lateral = enabled ? MathUtils.clamp((-movedX * direction.z + movedZ * direction.x) / stride, -1, 1) : 0;
-    gaitState.phase = (gaitState.phase + moved * (2 * Math.PI / STRIDE_LENGTH)) % (2 * Math.PI);
-    gaitState.amount = MathUtils.damp(gaitState.amount, pace, 13, elapsed);
-    gaitState.lean = MathUtils.damp(gaitState.lean, lateral, 15, elapsed);
-
-    // Two vertical steps per left-right cycle. Collision keeps using the unshifted player.
-    const sway = Math.sin(gaitState.phase) * gaitState.amount;
-    const step = Math.sin(2 * gaitState.phase) * gaitState.amount;
+    // Keep the horizon steady. Only the scroll installation changes eye height.
     walkView.position.copy(camera.position);
+    walkView.position.y -= eyeDrop.current;
     walkView.quaternion.copy(camera.quaternion);
-    if (!reducedMotion) {
-      walkView.position.x -= direction.z * sway * 0.022;
-      walkView.position.z += direction.x * sway * 0.022;
-      walkView.position.y += step * 0.034;
-      turn.current.set(step * 0.006, 0, -sway * 0.012 - gaitState.lean * 0.009);
-      walkView.quaternion.multiply(tilt.current.setFromEuler(turn.current));
-    }
     walkView.projectionMatrix.copy(camera.projectionMatrix);
     walkView.projectionMatrixInverse.copy(camera.projectionMatrixInverse);
     walkView.updateMatrixWorld();
@@ -234,7 +209,7 @@ export default function Roaming({ active, camera, overview, installationDragging
       origin: Number.isFinite(point.x) && Number.isFinite(point.y)
         ? [MathUtils.clamp((point.x + 1) * 50, 0, 100), MathUtils.clamp((1 - point.y) * 50, 0, 100)]
         : [50, 50],
-      // Both floorplan exits open to +Z. Move back along the inward normal at either threshold.
+      // The exit opens to +Z. Step back along the inward normal.
       stay: () => {
         walk(camera.position, 0, -EXIT_RETREAT_METERS);
         if (navigator.userActivation?.isActive !== false) requestPointer();

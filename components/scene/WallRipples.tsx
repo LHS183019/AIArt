@@ -2,6 +2,8 @@ import { useMemo, useRef, type RefObject } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { DoubleSide, MathUtils, type Camera, type Mesh, type ShaderMaterial } from 'three';
 import { distanceAlongWall, walls } from './walls';
+import { muralCoverage, muralFadeGLSL } from './muralWallFade';
+import { earthHeaven } from '@/data';
 
 const REVEAL_DISTANCE = 5.6;
 // The transparent render queue keeps this depth mask after the other scene visuals.
@@ -23,6 +25,7 @@ const vertexShader = /* glsl */ `
 `;
 
 const fragmentShader = /* glsl */ `
+  ${muralFadeGLSL}
   uniform float span;
   uniform float height;
   uniform float contact;
@@ -53,17 +56,23 @@ const fragmentShader = /* glsl */ `
     float edge = min(min(meters.x, span - meters.x), min(meters.y, height - meters.y));
     float outline = stroke(edge, 0.013);
     float intensity = (0.54 * bands + 0.24 * ring + 0.69 * outline) * proximity * reach;
-    gl_FragColor = vec4(vec3(2.2), min(intensity, 0.88));
+    gl_FragColor = vec4(vec3(2.2), min(intensity, 0.88) * wallVisibility(wallUv.x));
   }
 `;
 
-function Ripple({ wall, player, overview, environment }: {
-  wall: (typeof walls)[number]; player: Camera; overview: RefObject<number>; environment: RefObject<number>;
+function Ripple({ wall, player, overview, environment, muralWallLight }: {
+  wall: (typeof walls)[number]; player: Camera; overview: RefObject<number>; environment: RefObject<number>; muralWallLight: RefObject<number>;
 }) {
   const mesh = useRef<Mesh>(null);
   const material = useRef<ShaderMaterial>(null);
+  const bordersTrail = useMemo(() => earthHeaven.stars.some(([x, z]) => {
+    const along = distanceAlongWall(x, z, wall);
+    return Math.hypot(x - wall.start[0] - along * wall.tangentX, z - wall.start[1] - along * wall.tangentZ) < 2;
+  }), [wall]);
   const uniforms = useMemo(() => ({
     span: { value: wall.length },
+    coveredEnds: { value: muralCoverage(wall) },
+    muralWallLight: { value: 1 },
     height: { value: wall.height },
     contact: { value: 0 },
     proximity: { value: 0 },
@@ -84,8 +93,11 @@ function Ripple({ wall, player, overview, environment }: {
     ripple.visible = distance < REVEAL_DISTANCE && fade > 0;
     current.time.value += Math.min(delta, 0.05);
     if (!ripple.visible) return;
-    current.proximity.value = (1 - MathUtils.smoothstep(distance, 0.45, REVEAL_DISTANCE)) * fade;
+    // Keep a readable collision boundary when the visitor strays off the path.
+    const quiet = bordersTrail ? (1 - muralWallLight.current) * MathUtils.smoothstep(distance, 0.28, 0.92) : 0;
+    current.proximity.value = (1 - MathUtils.smoothstep(distance, 0.45, REVEAL_DISTANCE)) * fade * (1 - 0.87 * quiet);
     current.contact.value = contact;
+    current.muralWallLight.value = muralWallLight.current;
   });
 
   return (
@@ -100,7 +112,7 @@ function Ripple({ wall, player, overview, environment }: {
   );
 }
 
-export default function WallRipples({ player, overview, environment }: { player: Camera; overview: RefObject<number>; environment: RefObject<number> }) {
+export default function WallRipples({ player, overview, environment, muralWallLight }: { player: Camera; overview: RefObject<number>; environment: RefObject<number>; muralWallLight: RefObject<number> }) {
   const depthMask = useRef<Mesh>(null);
   useFrame(() => {
     if (depthMask.current) depthMask.current.visible = overview.current < 0.36 && environment.current > 0;
@@ -114,7 +126,8 @@ export default function WallRipples({ player, overview, environment }: { player:
         </bufferGeometry>
         <meshBasicMaterial colorWrite={false} side={DoubleSide} transparent />
       </mesh>
-      {walls.map((wall) => <Ripple key={wall.id} wall={wall} player={player} overview={overview} environment={environment} />)}
+      {walls.map((wall) => <Ripple key={wall.id} wall={wall} player={player} overview={overview}
+        environment={environment} muralWallLight={muralWallLight} />)}
     </group>
   );
 }

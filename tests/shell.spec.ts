@@ -240,6 +240,44 @@ test('本地艺术字体加载，滚动触发渐显与视差，动态偏好可�
   await expect.poll(() => heading.evaluate((el) => getComputedStyle(el).transform)).toBe('none');
 });
 
+test('第二单元两行在视口中心靠拢、上下两侧对称拉开，第三单元反白后完整可读', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.entrance')).toHaveClass(/motion-ready/);
+  const lines = page.locator('#intervene-title span');
+  await expect(lines).toHaveCount(2);
+  const title = page.locator('#intervene-title');
+  await title.evaluate(node => node.scrollIntoView({ block: 'center' }));
+  await expect(title).toHaveClass(/is-revealed/);
+  await title.evaluate(async node => {
+    await document.fonts.ready;
+    await Promise.all(node.getAnimations().map(animation => animation.finished));
+  });
+  const gapAt = (fraction: number) => title.evaluate(async (node, y) => {
+    const rect = node.getBoundingClientRect();
+    window.scrollBy({ top: rect.top + rect.height / 2 - innerHeight * y, behavior: 'instant' });
+    await new Promise(requestAnimationFrame);
+    await new Promise(requestAnimationFrame);
+    const [first, second] = node.querySelectorAll('span');
+    return second.getBoundingClientRect().left - first.getBoundingClientRect().left;
+  }, fraction);
+  const lower = await gapAt(.8);
+  const middle = await gapAt(.5);
+  const upper = await gapAt(.2);
+  expect(middle).toBeGreaterThan(0);
+  expect(lower - middle).toBeGreaterThan(20);
+  expect(Math.abs(upper - lower)).toBeLessThan(2);
+  expect(Math.abs(await gapAt(.5) - middle)).toBeLessThan(2);
+  await lines.last().hover();
+  await expect(page.locator('.ink-ripple').first()).toBeAttached();
+  const last = page.locator('.chapter-unravel');
+  await last.evaluate(node => node.scrollIntoView({ block: 'center' }));
+  await expect(last).toHaveClass(/is-revealed/);
+  await expect.poll(() => last.evaluate(node => getComputedStyle(node).clipPath)).toContain('150%');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(last).toHaveCSS('clip-path', 'none');
+  await expect(page.locator('.ink-ripple')).toHaveCount(0);
+});
+
 test('导航平滑经过中间位置、准确到达并可被滚轮打断', async ({ page }) => {
   await page.goto('/');
   await settleEntrance(page);
