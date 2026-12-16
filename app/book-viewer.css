@@ -1,0 +1,250 @@
+/* 「book」展示类型：摊开的两页图册与 3D 翻页。 */
+.exhibit-content--book { margin-top: 4px; }
+
+.book-viewer {
+  --book-turn-duration: 760ms;
+  width: 100%;
+  max-width: 920px;
+  margin-inline: auto;
+  color: var(--gallery-paper);
+}
+
+.book-topline {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 2px 10px;
+}
+
+.book-count {
+  margin: 0;
+  color: var(--gallery-paper);
+  font-family: Georgia, 'Times New Roman', var(--gallery-serif);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .08em;
+}
+
+.book-hint {
+  margin: 0;
+  color: var(--gallery-muted);
+  font-size: 11px;
+  letter-spacing: .05em;
+}
+
+.book-stage {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  padding: clamp(14px, 2.2vw, 24px) clamp(12px, 3vw, 44px) clamp(20px, 3vw, 30px);
+  overflow: hidden;
+  border: 1px solid #292621;
+  background:
+    radial-gradient(ellipse at 50% 42%, #211d18 0%, #11100e 52%, #080808 100%);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.book-stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(#ffffff12 0.5px, transparent 0.5px);
+  background-size: 4px 4px;
+  opacity: .2;
+}
+
+.book-window {
+  position: relative;
+  z-index: 1;
+  flex: 0 1 auto;
+  width: min(100%, 80svh, 880px);
+  aspect-ratio: 3 / 2;
+  perspective: 2400px;
+  perspective-origin: 50% 48%;
+  background: #e9e0cf;
+  box-shadow: 0 22px 54px #000e, 0 0 0 1px #82735d, 0 3px 0 #b9aa8f, 0 6px 0 #8d7e68, 0 9px 0 #6f6251;
+}
+
+/* 两侧页面靠近书脊处的压暗与中缝。 */
+.book-window::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  z-index: 2;
+  width: 66px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent 0%, #2b1e0d1a 24%, #1b140b66 47%, #120d0780 50%, #1b140b66 53%, #2b1e0d1a 76%, transparent 100%);
+}
+
+.book-sheet,
+.book-leaf-face {
+  margin: 0;
+  overflow: hidden;
+  background: #e9e0cf;
+}
+
+.book-sheet {
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 100%;
+}
+
+.book-sheet--left { left: 0; }
+.book-sheet--right { right: 0; }
+
+.book-sheet::after,
+.book-leaf-face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, #0000002d 0%, #00000008 7%, transparent 19%, transparent 91%, #0000001c 100%);
+  mix-blend-mode: multiply;
+}
+
+.book-sheet img,
+.book-leaf-face img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #e9e0cf;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.book-leaf {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 1;
+  width: 50%;
+  height: 100%;
+  margin: 0;
+  transform-style: preserve-3d;
+  transform-origin: left center;
+  will-change: transform;
+  animation-duration: var(--book-turn-duration, 760ms);
+  animation-timing-function: cubic-bezier(.38, .02, .2, 1);
+  animation-fill-mode: both;
+  animation-name: book-leaf-forward;
+}
+
+.book-leaf--next { animation-name: book-leaf-forward; }
+.book-leaf--previous { animation-name: book-leaf-backward; }
+
+.book-leaf-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow: 0 0 28px #0007;
+}
+
+.book-leaf-face--back { transform: rotateY(180deg); }
+
+.book-progress {
+  width: 100%;
+  height: 1px;
+  margin: 18px auto 0;
+  overflow: hidden;
+  background: #302d28;
+}
+
+.book-progress span {
+  display: block;
+  height: 100%;
+  background: var(--gallery-paper);
+  transition: width 420ms ease;
+}
+
+.book-captions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 10px;
+}
+
+.book-caption {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 3.2em;
+  margin: 0;
+  padding: 0 12px;
+  color: var(--gallery-muted);
+  font-size: 12px;
+  line-height: 1.65;
+  text-align: left;
+}
+
+.book-caption-number {
+  flex: none;
+  color: var(--gallery-paper);
+  font-family: Georgia, 'Times New Roman', var(--gallery-serif);
+  font-size: 10px;
+  letter-spacing: .08em;
+  line-height: 1.9;
+}
+
+.book-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 8px;
+}
+
+.book-nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 94px;
+  min-height: 44px;
+  padding: 0 15px;
+  border: 1px solid var(--gallery-rule);
+  background: transparent;
+  color: var(--gallery-paper);
+  font-size: 12px;
+  letter-spacing: .12em;
+  transition: border-color .2s, background .2s, color .2s;
+}
+
+.book-nav:hover:enabled {
+  border-color: var(--gallery-paper);
+  background: #ffffff0b;
+}
+
+@keyframes book-leaf-forward {
+  from { transform: rotateY(0deg); }
+  to { transform: rotateY(-180deg); }
+}
+
+@keyframes book-leaf-backward {
+  from { transform: rotateY(-180deg); }
+  to { transform: rotateY(0deg); }
+}
+
+@media (max-width: 600px) {
+  .book-topline { padding-bottom: 8px; }
+  .book-hint { display: none; }
+  .book-stage { padding-inline: 10px; }
+  .book-caption { gap: 4px; padding: 0 4px; font-size: 10.5px; }
+  .book-caption-number { font-size: 9px; }
+  .book-nav { min-width: 0; padding-inline: 10px; gap: 4px; letter-spacing: .04em; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book-leaf { animation: none !important; }
+  .book-progress span { transition: none; }
+}

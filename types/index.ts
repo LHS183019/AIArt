@@ -31,10 +31,19 @@ export interface ProjectionTrack {
   durationSeconds: number;
 }
 
-export interface Exhibit {
+export interface BookPage {
+  url: string;
+  alt?: string;
+  caption?: string;
+}
+
+interface ExhibitBase {
   id: string;
   title: string;
   position: Position3;
+}
+
+export interface MediaExhibit extends ExhibitBase {
   type: 'image' | 'video' | 'iframe';
   display: 'popup' | 'scene' | 'walkthrough' | 'projection';
   projectionWalls?: string[];
@@ -43,4 +52,11 @@ export interface Exhibit {
   content: { url: string; description: string };
 }
 
+export interface BookExhibit extends ExhibitBase {
+  type: 'image';
+  display: 'book';
+  content: { description: string; pages: BookPage[] };
+}
+
+export type Exhibit = MediaExhibit | BookExhibit;
 export interface ExhibitsData { exhibits: Exhibit[] }

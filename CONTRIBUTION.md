@@ -39,6 +39,29 @@
 
 `position` 为示例坐标，依次是向右、高度、向下，单位为米。图片、视频和普通互动网页分别用 `image`、`video`、`iframe`，均配 `display: "popup"`。部分媒体格式会被 Git 忽略，交付时请确认同伴能拿到原文件。
 
+### 多页文献 / 手稿：`display: "book"`
+
+如果一件展品要用多张图片逐页翻看，用 `"type": "image"`、`"display": "book"`。此时 `content` 不写 `url`，改写 `description` 和至少两页的 `pages` 数组。每页的 `url` 必填；`alt` 可省略（默认用「展品名 · 第 N 页」）；`caption` 可省略（显示在当前页下方）。
+
+```json
+{
+  "id": "book-01",
+  "title": "阿布拉－梅林文献图册",
+  "position": [2, 1.5, -1],
+  "type": "image",
+  "display": "book",
+  "content": {
+    "description": "……",
+    "pages": [
+      { "url": "/images/exhibits/book-01/01.jpg", "alt": "第 1 页描述", "caption": "第 1 页 · 题名" },
+      { "url": "/images/exhibits/book-01/02.jpg", "alt": "第 2 页描述", "caption": "第 2 页 · 正文" }
+    ]
+  }
+}
+```
+
+阅读器是一本摊开的书：每个跨页同时显示连续的左右两页。点击左页 / 右页、用底部「上一页／下一页」按钮，或按键盘的 ← → 翻动一张书页；翻过去的右页会成为下一跨页的左页。翻页使用 3D 翻页效果；系统开启“减少动态效果”时直接换跨页。仓库里的 `unit3-02-abramelin`、`unit3-03-wain-cats` 等是可直接参考的正式记录。
+
 | 互动装置接口 | 接入方式 |
 | --- | --- |
 | 模型与预览 | 在 `public/mini-games/<装置名>/index.html` 提供独立预览。模型接收展厅传入的 Three.js，返回场景节点 `group`、逐帧更新方法 `update(dt)`、资源清理方法 `dispose()` 和装置自己的操作方法。[模型接口示例](public/mini-games/game-01/machine-model.d.ts) |

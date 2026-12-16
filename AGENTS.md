@@ -35,7 +35,8 @@
 - **坐标约定**：以最终底图图片中心为世界原点，图右为 +X，图下为 +Z，Y 为离地高度，单位均为米。图像宽高为 W、H 像素，像素点 (u,v) 从左上角量起，则 x=(u/W−0.5)×floorplanWidthMeters，z=(v/H−0.5)×floorplanDepthMeters。裁图后需重新标定。
 - **空间布局 (`data/layout.json`)**：`floorplan` 填浏览器路径 `/images/floorplan.png`；`floorplanWidthMeters`、`floorplanDepthMeters` 为整张底图的标定宽、深；`spawnPosition` 为入口内侧的三维坐标。每段 `walls` 记录含唯一 `id`、`start: [x,z]`、`end: [x,z]` 和正数 `height`。出生点与光球都放在可通行区域。
 - **展品内容 (`data/exhibits.json`)**：包含 `exhibits` 数组。
-  - 关键字段：`id`, `title`, `position` (三维坐标), `type` ('image' | 'video' | 'iframe'), `content` (包含 url 和 description)。
+  - 关键字段：`id`, `title`, `position` (三维坐标), `type` ('image' | 'video' | 'iframe'), `display` ('popup' | 'scene' | 'walkthrough' | 'book'), `content` (普通媒体包含 url 和 description)。
+  - 多页文献/手稿用 `display: "book"`（同时 `type: "image"`）：`content` 改为 `description` 与 `pages: [{ url, alt?, caption? }]`，至少两页；由 `components/ui/BookViewer.tsx` 在弹窗里摊开左右两页展示并点击翻页。
   - 增删展品或修改位置，**只能通过修改这两个 JSON 文件完成**。
   - 首版每个单元至少一颗测试光球。`position` 统一为 `[x,y,z]`。本地素材 URL 从站点根目录起算，例如 `/mini-games/game-01/index.html`。场景和弹窗使用同一个有类型的数据读取入口，校验 ID 唯一性、坐标维度及内容字段，错误指出文件和记录。
 
@@ -58,4 +59,3 @@
 | 场景接入 | Agent 2 只写 `components/scene/`，默认导出 `ExhibitionCanvas.tsx`（接收 active），内部挂载默认导出的 `Exhibits.tsx` 空插槽。Agent 1 将 Canvas 组件接入已有宿主。 | 进馆后 WASD 行走、靠墙显形、门洞能过。按住 Tab，核对入口、拐角及相邻 9000 刻度之间的 9 个网格间距。站内往返三次，核验 Canvas 节点和 WebGL 上下文复用。 |
 | 展品接入 | Agent 3B 接手 `Exhibits.tsx`，实现光球、俯视标签、点击和 DOM 媒体内容，接入 Agent 1 的弹窗插槽；弹窗外壳和漫游输入仍由各自负责人维护。 | 分别打开图片、视频、小游戏，关闭后继续行走。把一颗光球的 x 加 1，俯视图上应向右移一格。 |
 | 独立小游戏 | Agent 4 可并行开发，仅维护 `public/mini-games/game-01/`，入口为 `index.html`，资源用相对路径，大小随 iframe 容器调整。 | 先独立访问，再从展品打开；缩放、关闭、重开均可操作。 |
-
