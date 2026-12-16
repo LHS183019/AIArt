@@ -1,0 +1,1188 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>奇珍异物档案馆 · ARCHIVE OF ANOMALOUS FAUNA</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #080807;
+      color: #d7d0be;
+      font-family: "Courier New", "Songti SC", "STSong", "Noto Serif SC", monospace;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .archive-room {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1.42fr) minmax(270px, 0.98fr);
+      background: #0a0a09;
+    }
+
+    /* ============ LEFT: 16mm ROUGH FILM PROJECTOR GATE ============ */
+    .projector-col {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      background: #070706;
+      border-right: 2px solid #1e1d19;
+      padding: 14px 16px 12px;
+    }
+
+    .reel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: #9e9682;
+    }
+
+    .rec-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      background: #7c241c;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+    .is-autoplay .rec-dot {
+      background: #c43628;
+      animation: blink-lamp 0.9s steps(2) infinite;
+    }
+    @keyframes blink-lamp {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.18; }
+    }
+
+    /* Physical projector gate with sprocket strip */
+    .gate-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      background: #020202;
+      border: 2px solid #26241f;
+      box-shadow: inset 0 0 42px rgba(0, 0, 0, 0.95);
+      overflow: hidden;
+    }
+
+    .sprockets {
+      width: 22px;
+      flex-shrink: 0;
+      background: #0c0b09;
+      border-right: 1px solid #24221d;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 10px,
+        #1b1915 10px,
+        #1b1915 24px,
+        transparent 24px,
+        transparent 34px
+      );
+      background-size: 12px 34px;
+      background-position: center 0;
+      opacity: 0.85;
+    }
+    .is-autoplay .sprockets {
+      animation: sprocket-roll 0.55s linear infinite;
+    }
+    @keyframes sprocket-roll {
+      from { background-position: center 0; }
+      to { background-position: center 34px; }
+    }
+
+    .film-viewport {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      background: #030302;
+      cursor: crosshair;
+    }
+
+    /* Photo with rough analog jitter & creeping Ken Burns zoom */
+    .plate-holder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: bulb-flicker 0.22s steps(2) infinite;
+    }
+    @keyframes bulb-flicker {
+      0% { filter: brightness(0.97) contrast(1.08); }
+      50% { filter: brightness(1.03) contrast(1.12); }
+      100% { filter: brightness(0.95) contrast(1.06); }
+    }
+
+    .specimen-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: grayscale(100%) sepia(18%) contrast(1.16) brightness(0.9);
+      transform: scale(1.03);
+      transition: opacity 0.14s linear;
+    }
+    .is-autoplay .specimen-img {
+      animation: ken-burns 12s linear infinite alternate;
+    }
+    @keyframes ken-burns {
+      from { transform: scale(1.02) translate(0px, 0px); }
+      to { transform: scale(1.13) translate(-10px, -6px); }
+    }
+
+    /* Darkroom negative / X-ray circular physical loupe */
+    .xray-loupe {
+      position: absolute;
+      width: 138px;
+      height: 138px;
+      border-radius: 50%;
+      border: 2px solid rgba(214, 204, 180, 0.65);
+      box-shadow:
+        0 0 0 1px rgba(0, 0, 0, 0.9),
+        inset 0 0 18px rgba(0, 0, 0, 0.85),
+        0 6px 24px rgba(0, 0, 0, 0.75);
+      pointer-events: none;
+      overflow: hidden;
+      display: none;
+      z-index: 6;
+      background: #000;
+    }
+    .xray-loupe.is-visible {
+      display: block;
+    }
+    .xray-loupe-img {
+      position: absolute;
+      max-width: none;
+      filter: grayscale(100%) invert(1) contrast(1.55) brightness(0.92);
+      pointer-events: none;
+    }
+    .loupe-cross {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(to right, transparent 49.5%, rgba(205, 72, 54, 0.45) 49.5%, rgba(205, 72, 54, 0.45) 50.5%, transparent 50.5%),
+        linear-gradient(to bottom, transparent 49.5%, rgba(205, 72, 54, 0.45) 49.5%, rgba(205, 72, 54, 0.45) 50.5%, transparent 50.5%);
+    }
+    .loupe-note {
+      position: absolute;
+      left: 50%;
+      bottom: 10px;
+      transform: translateX(-50%);
+      background: rgba(10, 8, 7, 0.86);
+      color: #e47d6c;
+      font-size: 10px;
+      padding: 2px 6px;
+      white-space: nowrap;
+      letter-spacing: 0.08em;
+      border: 1px solid rgba(205, 72, 54, 0.45);
+    }
+
+    /* Live canvas overlay for rough 16mm scratches, dust hairs, and Reel 04 corrupted burn */
+    #film-fx {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    /* Slide flash black/white gate clunk */
+    .gate-flash {
+      position: absolute;
+      inset: 0;
+      background: #e6dfc9;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 8;
+      transition: opacity 0.14s ease-out;
+    }
+    .gate-flash.is-flashing {
+      opacity: 0.72;
+      transition: none;
+    }
+
+    /* Documentary burnt-in subtitle strip at bottom of film */
+    .film-subtitle {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 12px;
+      z-index: 7;
+      pointer-events: none;
+      text-align: center;
+      font-family: "Songti SC", "STSong", serif;
+      font-size: 13px;
+      line-height: 1.55;
+      color: #f0ead8;
+      background: rgba(5, 5, 4, 0.76);
+      padding: 5px 10px;
+      letter-spacing: 0.1em;
+      text-shadow: 1px 1px 0 #000;
+      border-top: 1px solid rgba(215, 208, 190, 0.16);
+    }
+
+    /* Mechanical Projector Controls */
+    .deck-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-top: 10px;
+      flex-shrink: 0;
+    }
+
+    .reel-tabs, .deck-actions {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .mech-btn {
+      appearance: none;
+      background: #141310;
+      border: 1px solid #3c382f;
+      color: #bfb7a4;
+      padding: 5px 10px;
+      font: 11px/1.2 "Courier New", -apple-system, "PingFang SC", monospace;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+    }
+    .mech-btn:hover, .mech-btn:focus-visible {
+      border-color: #a69c84;
+      color: #f4eedf;
+      background: #1f1d18;
+      outline: none;
+    }
+    .mech-btn.is-active {
+      background: #2b2720;
+      border-color: #d6cbb2;
+      color: #faf5e8;
+    }
+    .mech-btn.is-warn {
+      border-color: #7a2d24;
+      color: #d68b7e;
+    }
+    .mech-btn.is-warn.is-active {
+      background: #3d1612;
+      border-color: #c44a3c;
+      color: #f7c7be;
+    }
+
+    /* ============ RIGHT: DAMP YELLOWED PAPER DOSSIER ============ */
+    .dossier-col {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      padding: 20px 22px 16px;
+      overflow-y: auto;
+      background:
+        radial-gradient(ellipse at 85% 15%, rgba(120, 96, 56, 0.16) 0%, transparent 55%),
+        radial-gradient(ellipse at 12% 88%, rgba(88, 72, 46, 0.2) 0%, transparent 50%),
+        #cfc6b0;
+      color: #1c1915;
+      box-shadow: inset 12px 0 24px rgba(0, 0, 0, 0.28);
+      scrollbar-width: thin;
+      scrollbar-color: rgba(40, 34, 24, 0.35) transparent;
+    }
+
+    /* Paper grain */
+    .dossier-col::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.09;
+      background-image: radial-gradient(#241f18 0.7px, transparent 0.7px);
+      background-size: 4px 4px;
+    }
+
+    .stamp {
+      position: absolute;
+      top: 16px;
+      right: 18px;
+      border: 2px solid rgba(146, 36, 26, 0.76);
+      color: rgba(146, 36, 26, 0.8);
+      padding: 3px 8px;
+      font: 700 11px/1.2 "Songti SC", serif;
+      letter-spacing: 0.22em;
+      transform: rotate(-7deg);
+      pointer-events: none;
+      opacity: 0.85;
+    }
+
+    .file-code {
+      font: 700 10.5px/1.4 "Courier New", monospace;
+      letter-spacing: 0.18em;
+      color: #4f4638;
+      margin-bottom: 6px;
+      position: relative;
+    }
+
+    .dossier-title {
+      margin: 0 0 3px;
+      font-size: clamp(18px, 2.1vw, 22px);
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: #15120e;
+      position: relative;
+    }
+
+    .latin-name {
+      margin: 0 0 12px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-size: 13px;
+      color: #423a2e;
+      position: relative;
+    }
+
+    .meta-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 12px;
+      font: 11.5px/1.6 "Courier New", "PingFang SC", monospace;
+      border-top: 1px solid rgba(28, 25, 21, 0.45);
+      border-bottom: 1px solid rgba(28, 25, 21, 0.45);
+      position: relative;
+    }
+    .meta-table td {
+      padding: 4px 4px;
+      border-bottom: 1px dashed rgba(28, 25, 21, 0.2);
+      vertical-align: top;
+    }
+    .meta-table tr:last-child td {
+      border-bottom: 0;
+    }
+    .meta-label {
+      width: 72px;
+      color: #554b3c;
+      font-weight: 700;
+    }
+
+    .field-note {
+      margin: 0 0 11px;
+      font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+      font-size: 13px;
+      line-height: 1.82;
+      color: #201c17;
+      text-align: justify;
+      position: relative;
+    }
+
+    /* Clickable ink-redacted censor bars */
+    .redacted {
+      display: inline;
+      background: #181613;
+      color: #181613;
+      padding: 0 3px;
+      cursor: pointer;
+      transition: background 0.35s ease, color 0.35s ease;
+    }
+    .redacted:hover {
+      background: #2b2620;
+    }
+    .redacted.is-revealed {
+      background: rgba(146, 36, 26, 0.14);
+      color: #6e1a13;
+      text-decoration: underline wavy rgba(146, 36, 26, 0.45);
+    }
+
+    .censor-tip {
+      font: 10.5px/1.5 -apple-system, "PingFang SC", sans-serif;
+      color: #5e5342;
+      margin: 2px 0 12px;
+      position: relative;
+    }
+
+    .credit-foot {
+      font: 10.5px/1.6 -apple-system, "PingFang SC", sans-serif;
+      color: #5b5140;
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid rgba(28, 25, 21, 0.28);
+      position: relative;
+    }
+
+    .dossier-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      position: relative;
+    }
+
+    .stamp-btn {
+      appearance: none;
+      background: #1c1915;
+      color: #e6decb;
+      border: 1px solid #1c1915;
+      padding: 7px 14px;
+      font: 12px/1.2 "Songti SC", "PingFang SC", serif;
+      letter-spacing: 0.16em;
+      cursor: pointer;
+    }
+    .stamp-btn:hover, .stamp-btn:focus-visible {
+      background: #7c241c;
+      border-color: #7c241c;
+      color: #faf4e6;
+      outline: none;
+    }
+
+    /* Ticket modal */
+    .result {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 5, 4, 0.86);
+      display: grid;
+      place-items: center;
+      z-index: 20;
+      padding: 16px;
+    }
+    .result[hidden] {
+      display: none;
+    }
+    .paper-card {
+      background: #d8d0bc;
+      color: #181612;
+      padding: 16px;
+      width: min(300px, 84vw);
+      text-align: center;
+      border: 1px solid #595040;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.92);
+    }
+    .paper-card img {
+      width: 100%;
+      display: block;
+      background: #080807;
+    }
+    .paper-card p {
+      margin: 10px 0 5px;
+      font-size: 12.5px;
+      line-height: 1.6;
+    }
+    .wallet-status {
+      font: 11px/1.4 sans-serif;
+      color: #5b5040;
+      margin: 0 0 12px;
+      min-height: 15px;
+    }
+
+    @media (max-width: 780px) {
+      .archive-room {
+        grid-template-columns: 1fr;
+        grid-template-rows: minmax(220px, 52%) 1fr;
+      }
+      .projector-col {
+        padding: 10px;
+        border-right: 0;
+        border-bottom: 2px solid #26241f;
+      }
+      .dossier-col {
+        padding: 14px 16px;
+      }
+      .sprockets { width: 14px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .plate-holder, .specimen-img, .sprockets, .rec-dot { animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="archive-room" id="archive-room">
+    <!-- Left: 16mm Dusty Projector -->
+    <section class="projector-col" aria-label="16mm 档案胶片放映台">
+      <div class="reel-header">
+        <span><span class="rec-dot"></span><span id="reel-code">REEL 01 / 04 · COLL. NO. 184-B</span></span>
+        <span id="frame-counter">18 FPS · 1952</span>
+      </div>
+
+      <div class="gate-wrap">
+        <div class="sprockets" aria-hidden="true"></div>
+        <div class="film-viewport" id="film-viewport">
+          <div class="plate-holder">
+            <img id="specimen-img" class="specimen-img" src="./assets/specimen-01.jpg" alt="奇珍异物档案馆 卷宗 01" />
+          </div>
+          <canvas id="film-fx" aria-hidden="true"></canvas>
+          <div id="xray-loupe" class="xray-loupe" aria-hidden="true">
+            <img id="xray-loupe-img" class="xray-loupe-img" src="./assets/specimen-01.jpg" alt="" />
+            <div class="loupe-cross"></div>
+            <div id="loupe-note" class="loupe-note">负片显影</div>
+          </div>
+          <div id="gate-flash" class="gate-flash" aria-hidden="true"></div>
+          <div id="film-subtitle" class="film-subtitle"></div>
+        </div>
+      </div>
+
+      <div class="deck-controls">
+        <div class="reel-tabs" role="tablist" aria-label="选择档案胶片">
+          <button class="mech-btn is-active" type="button" role="tab" aria-selected="true" data-idx="0">卷 01</button>
+          <button class="mech-btn" type="button" role="tab" aria-selected="false" data-idx="1">卷 02</button>
+          <button class="mech-btn" type="button" role="tab" aria-selected="false" data-idx="2">卷 03</button>
+          <button class="mech-btn is-warn" type="button" role="tab" aria-selected="false" data-idx="3">卷 04 [损]</button>
+        </div>
+        <div class="deck-actions">
+          <button id="toggle-loupe" class="mech-btn is-active" type="button" aria-pressed="true">负片镜：开</button>
+          <button id="toggle-auto" class="mech-btn" type="button" aria-pressed="false">自动放映</button>
+          <button id="toggle-sound" class="mech-btn" type="button" aria-pressed="false">机声：开</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right: Yellowed Paper Field Dossier -->
+    <aside class="dossier-col" aria-label="博物学异常卷宗">
+      <div id="stamp" class="stamp">存疑 · 封存</div>
+      <div id="file-code" class="file-code">ARCHIVE NO. 184-B // UNIT 01-D</div>
+      <h1 id="dossier-title" class="dossier-title">独角飞猿</h1>
+      <p id="latin-name" class="latin-name">Cercopithecus icarocornu</p>
+
+      <table class="meta-table">
+        <tr><td class="meta-label">记录年份</td><td id="meta-year">1952.08</td></tr>
+        <tr><td class="meta-label">采集地点</td><td id="meta-loc">亚马逊河上游支流（已失效坐标）</td></tr>
+        <tr><td class="meta-label">归档人</td><td id="meta-author">彼得·阿迈森豪芬教授（1955 失踪）</td></tr>
+      </table>
+
+      <div id="field-notes"></div>
+      <p class="censor-tip">提示：在左侧胶片上移动光标可用负片镜检查异常部位；点击黑色涂改条可尝试辨认被涂抹的笔录。</p>
+
+      <div class="credit-foot">
+        <div>第一单元·主题 D「奇珍异物档案馆」· 视觉重构致敬琼·丰库贝尔塔 &amp; 佩雷·福米盖拉《秘密动物志》（<em>Fauna</em>, 1987）</div>
+        <div class="dossier-actions">
+          <button id="collect-btn" class="stamp-btn" type="button">盖章领卡</button>
+          <span id="collect-hint" style="font-size:11px;color:#4f4536;">可将当前卷宗收入票夹</span>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <div class="result" id="result" hidden>
+    <div class="paper-card">
+      <img id="card-image" alt="奇珍异物档案馆检定卡" />
+      <p id="card-desc"></p>
+      <div id="wallet-status" class="wallet-status"></div>
+      <button id="close-card" class="stamp-btn" type="button">合上档案</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const REELS = [
+        {
+          code: 'COLL. NO. 184-B',
+          fileCode: 'ARCHIVE NO. 184-B // UNIT 01-D',
+          stamp: '存疑 · 封存',
+          title: '独角飞猿',
+          latin: 'Cercopithecus icarocornu',
+          year: '1952.08',
+          loc: '亚马逊上游雾林 · 3°14′S 68°41′W',
+          author: 'P. Ameisenhaufen（1955 失踪）',
+          img: './assets/specimen-01.jpg',
+          corrupted: false,
+          anomaly: { x: 0.62, y: 0.34, label: '异常：前额角质与鸟翼接缝' },
+          subtitle: '【1952 胶片残段】额生单角、背负鸟翼之灵长目标本，游离于演化树之外。',
+          notes: [
+            '1952 年雨季采集于亚马逊支流，体长约 58 厘米。其颅骨额部生有一枚致密角质独角，肩胛处连接一对完整飞羽。',
+            '解剖记录显示其翼骨并非后期拼装，但<span class="redacted" tabindex="0">胸腔内未发现常规声带，临终前仅发出类似铜管共振的低频震动</span>。当地部落拒绝直视该标本，称其为“界限的使者”。'
+          ]
+        },
+        {
+          code: 'COLL. NO. 209-F',
+          fileCode: 'ARCHIVE NO. 209-F // UNIT 01-D',
+          stamp: '高危 · 浸制',
+          title: '十二足毒蛇',
+          latin: 'Solenoglypha polipodida',
+          year: '1953.11',
+          loc: '印度泰米尔纳德邦废庙地窖',
+          author: 'P. Ameisenhaufen（1955 失踪）',
+          img: './assets/specimen-02.jpg',
+          corrupted: false,
+          anomaly: { x: 0.48, y: 0.56, label: '异常：十二枚不对称爪肢' },
+          subtitle: '【1953 浸制档案】身长逾三米、腹侧密生十二枚细爪，据称能以尖啸令猎物失神。',
+          notes: [
+            '浸制于高浓度福尔马林玻璃罐内，体表呈灰白鳞状，沿躯干两侧生出十二枚类似蜥蜴的细小爪肢。',
+            '野外笔记称该物种并不依靠毒液捕猎，而是通过极尖锐的啸音让目标陷入僵直；<span class="redacted" tabindex="0">罐体封存后第七夜，暗房录音带仍录得长达四分钟的细碎爬行与刮擦声</span>。'
+          ]
+        },
+        {
+          code: 'COLL. NO. 311-K',
+          fileCode: 'ARCHIVE NO. 311-K // UNIT 01-D',
+          stamp: '解剖 · 未解',
+          title: '尼安德特半人马',
+          latin: 'Centaurus neandertalensis',
+          year: '1954.04',
+          loc: '中欧石灰岩洞穴第 IV 沉积层',
+          author: 'P. Ameisenhaufen（1955 失踪）',
+          img: './assets/specimen-03.jpg',
+          corrupted: false,
+          anomaly: { x: 0.42, y: 0.44, label: '异常：人胸廓与马脊柱无缝愈合' },
+          subtitle: '【1954 骨骼清理】人类上半身胸廓与四足马科脊柱无缝接合，动摇理性分类边界。',
+          notes: [
+            '发掘于封闭岩洞，骨架保存近乎完整：上半身为类人颅骨与双臂，腰椎向下直接过渡为四足蹄类胸腔与骨盆。',
+            '多组骨缝检验未见人工拼接痕迹。教授在页边用红铅笔潦草写下：<span class="redacted" tabindex="0">“如果自然秩序允许此物存在，那么我们亲手划定的理性边界本身便是幻觉。”</span>'
+          ]
+        },
+        {
+          code: 'COLL. NO. 404-X',
+          fileCode: 'ARCHIVE NO. 404-X // LOST REEL',
+          stamp: '毁损 · 禁阅',
+          title: '失踪卷宗（曝光毁损）',
+          latin: 'Index Ignotus · 1955',
+          year: '1955.11.04',
+          loc: '苏格兰阿伯丁郡地下档案室',
+          author: '记录中断',
+          img: '',
+          corrupted: true,
+          anomaly: { x: 0.5, y: 0.5, label: '底片灼毁 · 无法成像' },
+          subtitle: '【1955 最后残卷】阿迈森豪芬教授失踪前最后一卷胶片，显影后仅余灼痕与噪点。',
+          notes: [
+            '1955 年 11 月，教授在整理完本批异常造物档案后杳无音讯。留在暗房显影槽内的最后一卷 16mm 胶片完全过曝灼毁。',
+            '自然法则的幽暗边缘永远留有无法归类的惊异（Wonder）。<span class="redacted" tabindex="0">当观察不再足以安放恐惧，人类便不再甘于旁观——由此推开第二单元「仪式与符号」之门。</span>'
+          ]
+        }
+      ];
+
+      // ---- 1. Analog 16mm Mechanical Projector Audio (Web Audio) ----
+      function createProjectorAudio() {
+        let ctx = null, master = null, hissGain = null, muted = false, started = false, chugTimer = 0;
+
+        function ensureStarted() {
+          if (started || muted) return;
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          ctx = new AC();
+          master = ctx.createGain();
+          master.gain.value = 0.05;
+          master.connect(ctx.destination);
+
+          // Low cellar hum
+          const hum = ctx.createOscillator();
+          hum.type = 'sawtooth';
+          hum.frequency.value = 50;
+          const humFilt = ctx.createBiquadFilter();
+          humFilt.type = 'lowpass';
+          humFilt.frequency.value = 110;
+          const humG = ctx.createGain();
+          humG.gain.value = 0.25;
+          hum.connect(humFilt); humFilt.connect(humG); humG.connect(master);
+          hum.start();
+
+          // Rough magnetic tape hiss
+          const buf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+          const ch = buf.getChannelData(0);
+          for (let i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * 0.45;
+          const noise = ctx.createBufferSource();
+          noise.buffer = buf; noise.loop = true;
+          const bp = ctx.createBiquadFilter();
+          bp.type = 'bandpass'; bp.frequency.value = 1900; bp.Q.value = 1.4;
+          hissGain = ctx.createGain();
+          hissGain.gain.value = 0.14;
+          noise.connect(bp); bp.connect(hissGain); hissGain.connect(master);
+          noise.start();
+
+          // Subtle 18fps projector shutter chug
+          chugTimer = window.setInterval(() => {
+            if (!ctx || muted || ctx.state !== 'running') return;
+            const now = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(92 + Math.random() * 14, now);
+            g.gain.setValueAtTime(0.06, now);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + 0.025);
+            osc.connect(g); g.connect(master);
+            osc.start(now); osc.stop(now + 0.03);
+          }, 56);
+
+          started = true;
+        }
+
+        function unlock() {
+          if (!started) ensureStarted();
+          if (ctx && ctx.state === 'suspended' && !muted) ctx.resume();
+        }
+
+        // Clunky mechanical slide carousel clunk
+        function slideClunk() {
+          if (muted) return;
+          unlock();
+          if (!ctx || !master) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(140, now);
+          osc.frequency.exponentialRampToValueAtTime(38, now + 0.08);
+          g.gain.setValueAtTime(0.32, now);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.095);
+          osc.connect(g); g.connect(master);
+          osc.start(now); osc.stop(now + 0.1);
+        }
+
+        function toggleMute() {
+          muted = !muted;
+          soundBtn.textContent = muted ? '机声：关' : '机声：开';
+          soundBtn.setAttribute('aria-pressed', String(muted));
+          if (master && ctx) master.gain.setTargetAtTime(muted ? 0 : 0.05, ctx.currentTime, 0.05);
+          else if (!muted) ensureStarted();
+        }
+
+        function dispose() {
+          clearInterval(chugTimer);
+          if (ctx) { ctx.close().catch(() => {}); ctx = null; }
+        }
+
+        return { unlock, slideClunk, toggleMute, dispose };
+      }
+
+      const audio = createProjectorAudio();
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // ---- 2. DOM Elements ----
+      const roomEl = document.getElementById('archive-room');
+      const viewportEl = document.getElementById('film-viewport');
+      const imgEl = document.getElementById('specimen-img');
+      const loupeEl = document.getElementById('xray-loupe');
+      const loupeImgEl = document.getElementById('xray-loupe-img');
+      const loupeNoteEl = document.getElementById('loupe-note');
+      const flashEl = document.getElementById('gate-flash');
+      const subtitleEl = document.getElementById('film-subtitle');
+      const reelCodeEl = document.getElementById('reel-code');
+      const frameCounterEl = document.getElementById('frame-counter');
+      const stampEl = document.getElementById('stamp');
+      const fileCodeEl = document.getElementById('file-code');
+      const titleEl = document.getElementById('dossier-title');
+      const latinEl = document.getElementById('latin-name');
+      const metaYearEl = document.getElementById('meta-year');
+      const metaLocEl = document.getElementById('meta-loc');
+      const metaAuthorEl = document.getElementById('meta-author');
+      const notesEl = document.getElementById('field-notes');
+      const tabBtns = Array.from(document.querySelectorAll('.reel-tabs .mech-btn'));
+      const loupeBtn = document.getElementById('toggle-loupe');
+      const autoBtn = document.getElementById('toggle-auto');
+      const soundBtn = document.getElementById('toggle-sound');
+      const collectBtn = document.getElementById('collect-btn');
+      const collectHint = document.getElementById('collect-hint');
+      const resultEl = document.getElementById('result');
+      const cardImgEl = document.getElementById('card-image');
+      const cardDescEl = document.getElementById('card-desc');
+      const walletStatusEl = document.getElementById('wallet-status');
+      const closeCardBtn = document.getElementById('close-card');
+
+      let current = 0;
+      let loupeEnabled = true;
+      let autoPlay = false;
+      let autoTimer = 0;
+      let frameNum = 1042;
+      let typeTimer = 0;
+
+      // Preload specimen images for ticket card rendering
+      const loadedImgs = REELS.map((r) => {
+        if (!r.img) return null;
+        const im = new Image();
+        im.src = r.img;
+        return im;
+      });
+
+      function typeSubtitle(text) {
+        clearInterval(typeTimer);
+        if (reduceMotion) {
+          subtitleEl.textContent = text;
+          return;
+        }
+        subtitleEl.textContent = '';
+        let i = 0;
+        typeTimer = window.setInterval(() => {
+          i += 2;
+          subtitleEl.textContent = text.slice(0, i);
+          if (i >= text.length) clearInterval(typeTimer);
+        }, 42);
+      }
+
+      function bindRedacted() {
+        notesEl.querySelectorAll('.redacted').forEach((el) => {
+          const reveal = () => {
+            audio.unlock();
+            el.classList.toggle('is-revealed');
+          };
+          el.addEventListener('click', reveal);
+          el.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); reveal(); }
+          });
+        });
+      }
+
+      function showReel(idx, silent = false) {
+        current = (idx + REELS.length) % REELS.length;
+        const r = REELS[current];
+
+        if (!silent) {
+          audio.slideClunk();
+          flashEl.classList.add('is-flashing');
+          requestAnimationFrame(() => requestAnimationFrame(() => flashEl.classList.remove('is-flashing')));
+        }
+
+        tabBtns.forEach((b, i) => {
+          b.classList.toggle('is-active', i === current);
+          b.setAttribute('aria-selected', String(i === current));
+        });
+
+        reelCodeEl.textContent = `REEL 0${current + 1} / 0${REELS.length} · ${r.code}`;
+        fileCodeEl.textContent = r.fileCode;
+        stampEl.textContent = r.stamp;
+        titleEl.textContent = r.title;
+        latinEl.textContent = r.latin;
+        metaYearEl.textContent = r.year;
+        metaLocEl.textContent = r.loc;
+        metaAuthorEl.textContent = r.author;
+        notesEl.innerHTML = r.notes.map((p) => `<p class="field-note">${p}</p>`).join('');
+        bindRedacted();
+        typeSubtitle(r.subtitle);
+
+        if (r.corrupted) {
+          imgEl.style.display = 'none';
+          loupeEl.classList.remove('is-visible');
+        } else {
+          imgEl.style.display = 'block';
+          imgEl.src = r.img;
+          imgEl.alt = `${r.title} (${r.latin})`;
+          loupeImgEl.src = r.img;
+        }
+      }
+
+      // ---- 3. Rough 16mm Canvas Scratches, Dust & Corrupted Reel 04 ----
+      const fxCanvas = document.getElementById('film-fx');
+      const fx = fxCanvas.getContext('2d');
+      let fxW = 0, fxH = 0, raf = 0, tickCount = 0;
+
+      function resizeFx() {
+        const rect = viewportEl.getBoundingClientRect();
+        fxW = Math.max(1, Math.floor(rect.width));
+        fxH = Math.max(1, Math.floor(rect.height));
+        fxCanvas.width = fxW;
+        fxCanvas.height = fxH;
+      }
+      resizeFx();
+      window.addEventListener('resize', resizeFx);
+
+      function drawFilmFx() {
+        tickCount++;
+        // Run rough film artifacts at ~18fps analog cadence
+        if (tickCount % 3 === 0 || REELS[current].corrupted) {
+          fx.clearRect(0, 0, fxW, fxH);
+          frameNum += 1;
+          frameCounterEl.textContent = `18 FPS · F-${String(frameNum % 9999).padStart(4, '0')}`;
+
+          const isCorrupt = REELS[current].corrupted;
+
+          if (isCorrupt) {
+            // Corrupted burnt 16mm celluloid (Reel 04)
+            fx.fillStyle = '#070605';
+            fx.fillRect(0, 0, fxW, fxH);
+
+            // Coarse gray static snow
+            for (let i = 0; i < 420; i++) {
+              const x = Math.random() * fxW;
+              const y = Math.random() * fxH;
+              const v = Math.floor(40 + Math.random() * 140);
+              fx.fillStyle = `rgba(${v},${v - 5},${v - 12},${(0.15 + Math.random() * 0.45).toFixed(2)})`;
+              fx.fillRect(x, y, 2 + Math.random() * 3, 1.5 + Math.random() * 2);
+            }
+
+            // Blistered film-burn hole in center
+            const bx = fxW * (0.48 + (Math.random() - 0.5) * 0.04);
+            const by = fxH * (0.44 + (Math.random() - 0.5) * 0.04);
+            const br = Math.min(fxW, fxH) * (0.24 + Math.random() * 0.04);
+            const burn = fx.createRadialGradient(bx, by, br * 0.1, bx, by, br);
+            burn.addColorStop(0, 'rgba(245, 236, 210, 0.92)');
+            burn.addColorStop(0.5, 'rgba(182, 134, 72, 0.55)');
+            burn.addColorStop(0.78, 'rgba(42, 22, 12, 0.85)');
+            burn.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            fx.fillStyle = burn;
+            fx.beginPath();
+            fx.arc(bx, by, br, 0, Math.PI * 2);
+            fx.fill();
+
+            // Scratched warning text jittering across frame
+            fx.save();
+            fx.fillStyle = 'rgba(235, 226, 205, 0.72)';
+            fx.font = 'bold 14px "Courier New", monospace';
+            fx.textAlign = 'center';
+            const jx = (Math.random() - 0.5) * 4;
+            const jy = (Math.random() - 0.5) * 4;
+            fx.fillText('FILM DAMAGED // 1955.11.04', fxW / 2 + jx, fxH * 0.43 + jy);
+            fx.font = '12px "Songti SC", serif';
+            fx.fillText('胶片显影异常 · 未发现标本本体', fxW / 2 - jx, fxH * 0.52 - jy);
+            fx.restore();
+          }
+
+          // Vertical film scratches
+          const scratchCount = isCorrupt ? 7 : 3;
+          for (let s = 0; s < scratchCount; s++) {
+            if (Math.random() < 0.65) {
+              const sx = Math.random() * fxW;
+              fx.strokeStyle = `rgba(232, 224, 204, ${(0.08 + Math.random() * 0.22).toFixed(2)})`;
+              fx.lineWidth = Math.random() < 0.3 ? 1.4 : 0.7;
+              fx.beginPath();
+              fx.moveTo(sx, 0);
+              fx.lineTo(sx + (Math.random() - 0.5) * 3, fxH);
+              fx.stroke();
+            }
+          }
+
+          // Dust specks & occasional dark hair artifact
+          for (let d = 0; d < 28; d++) {
+            const dx = Math.random() * fxW;
+            const dy = Math.random() * fxH;
+            fx.fillStyle = Math.random() < 0.5
+              ? 'rgba(235, 228, 210, 0.28)'
+              : 'rgba(10, 8, 6, 0.45)';
+            fx.fillRect(dx, dy, 1.5, 1.5);
+          }
+
+          // Subtle horizontal scanline jitter
+          if (Math.random() < 0.22) {
+            const hy = Math.random() * fxH;
+            fx.fillStyle = 'rgba(230, 222, 202, 0.08)';
+            fx.fillRect(0, hy, fxW, 1 + Math.random() * 2);
+          }
+        }
+        if (!reduceMotion) raf = requestAnimationFrame(drawFilmFx);
+      }
+      if (!reduceMotion) raf = requestAnimationFrame(drawFilmFx);
+
+      // ---- 4. Physical Negative / X-Ray Loupe Interaction ----
+      viewportEl.addEventListener('pointermove', (e) => {
+        const r = REELS[current];
+        if (!loupeEnabled || r.corrupted) {
+          loupeEl.classList.remove('is-visible');
+          return;
+        }
+        const rect = viewportEl.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const lw = 138, lh = 138;
+        loupeEl.style.left = `${x - lw / 2}px`;
+        loupeEl.style.top = `${y - lh / 2}px`;
+        loupeEl.classList.add('is-visible');
+
+        const zoom = 1.45;
+        loupeImgEl.style.width = `${rect.width * zoom}px`;
+        loupeImgEl.style.height = `${rect.height * zoom}px`;
+        loupeImgEl.style.left = `${-(x * zoom - lw / 2)}px`;
+        loupeImgEl.style.top = `${-(y * zoom - lh / 2)}px`;
+
+        const nx = x / Math.max(rect.width, 1);
+        const ny = y / Math.max(rect.height, 1);
+        const dist = Math.hypot(nx - r.anomaly.x, ny - r.anomaly.y);
+        loupeNoteEl.textContent = dist < 0.22 ? r.anomaly.label : '负片显影';
+      }, { passive: true });
+
+      viewportEl.addEventListener('pointerleave', () => {
+        loupeEl.classList.remove('is-visible');
+      });
+
+      // ---- 5. Controls & Auto-Documentary Playback ----
+      tabBtns.forEach((b) => {
+        b.addEventListener('click', () => {
+          audio.unlock();
+          showReel(Number(b.dataset.idx));
+        });
+      });
+
+      loupeBtn.addEventListener('click', () => {
+        audio.unlock();
+        loupeEnabled = !loupeEnabled;
+        loupeBtn.classList.toggle('is-active', loupeEnabled);
+        loupeBtn.setAttribute('aria-pressed', String(loupeEnabled));
+        loupeBtn.textContent = loupeEnabled ? '负片镜：开' : '负片镜：关';
+        if (!loupeEnabled) loupeEl.classList.remove('is-visible');
+      });
+
+      function setAutoPlay(on) {
+        autoPlay = on;
+        clearInterval(autoTimer);
+        roomEl.classList.toggle('is-autoplay', autoPlay);
+        autoBtn.classList.toggle('is-active', autoPlay);
+        autoBtn.setAttribute('aria-pressed', String(autoPlay));
+        autoBtn.textContent = autoPlay ? '停止放映' : '自动放映';
+        if (autoPlay) {
+          audio.unlock();
+          autoTimer = window.setInterval(() => showReel(current + 1), 6800);
+        }
+      }
+      autoBtn.addEventListener('click', () => setAutoPlay(!autoPlay));
+      soundBtn.addEventListener('click', () => audio.toggleMute());
+
+      // ---- 6. Stained Archival Ticket Card -> Ticket Wallet ----
+      const issuedIds = {};
+
+      function renderArchiveCard(idx) {
+        const r = REELS[idx];
+        const c = document.createElement('canvas');
+        c.width = 360;
+        c.height = 480;
+        const g = c.getContext('2d');
+
+        // Yellowed vintage archive index card
+        g.fillStyle = '#d3cab3';
+        g.fillRect(0, 0, 360, 480);
+
+        // Coarse paper speckles
+        for (let i = 0; i < 650; i++) {
+          g.fillStyle = i % 2 === 0 ? 'rgba(30,25,18,0.08)' : 'rgba(255,250,235,0.12)';
+          g.fillRect(Math.random() * 360, Math.random() * 480, 1.5, 1.5);
+        }
+
+        // Border
+        g.strokeStyle = '#252019';
+        g.lineWidth = 1.5;
+        g.strokeRect(14, 14, 332, 452);
+
+        // Specimen photo frame
+        const wx = 28, wy = 34, ww = 304, wh = 228;
+        g.fillStyle = '#090908';
+        g.fillRect(wx, wy, ww, wh);
+        const im = loadedImgs[idx];
+        if (im && im.complete && im.naturalWidth > 0) {
+          const sc = Math.max(ww / im.naturalWidth, wh / im.naturalHeight);
+          const sw = ww / sc, sh = wh / sc;
+          g.save();
+          g.beginPath(); g.rect(wx, wy, ww, wh); g.clip();
+          g.filter = 'grayscale(100%) contrast(1.15)';
+          g.drawImage(im, (im.naturalWidth - sw) / 2, (im.naturalHeight - sh) / 2, sw, sh, wx, wy, ww, wh);
+          g.restore();
+        } else {
+          // Burnt reel pattern
+          g.fillStyle = '#d8cfb8';
+          g.font = 'bold 13px monospace';
+          g.textAlign = 'center';
+          g.fillText('FILM DAMAGED // 1955.11.04', 180, 152);
+        }
+        g.strokeStyle = '#1d1914';
+        g.strokeRect(wx, wy, ww, wh);
+
+        // Distressed red stamp
+        g.save();
+        g.translate(274, 294);
+        g.rotate(-0.14);
+        g.strokeStyle = 'rgba(146, 36, 26, 0.85)';
+        g.lineWidth = 2;
+        g.strokeRect(-42, -13, 84, 26);
+        g.fillStyle = 'rgba(146, 36, 26, 0.88)';
+        g.font = 'bold 11px "Songti SC", serif';
+        g.textAlign = 'center';
+        g.fillText(r.stamp, 0, 4);
+        g.restore();
+
+        // Typewriter fields
+        g.fillStyle = '#181511';
+        g.textAlign = 'left';
+        g.font = 'bold 11px "Courier New", monospace';
+        g.fillText(r.code, 28, 292);
+
+        g.font = 'bold 21px "Songti SC", serif';
+        g.fillText(r.title, 28, 330);
+
+        g.font = 'italic 12px Georgia, serif';
+        g.fillStyle = '#3d352a';
+        g.fillText(r.latin, 28, 354);
+
+        g.strokeStyle = 'rgba(28, 25, 21, 0.35)';
+        g.beginPath(); g.moveTo(28, 372); g.lineTo(332, 372); g.stroke();
+
+        g.font = '11px "Courier New", monospace';
+        g.fillStyle = '#2b251d';
+        g.fillText(`YEAR: ${r.year}`, 28, 396);
+        g.fillText('ARCHIVE: 奇珍异物档案馆 (UNIT 01-D)', 28, 418);
+        g.fillStyle = '#5a4e3e';
+        g.font = '10px "Courier New", monospace';
+        g.fillText('PROF. P. AMEISENHAUFEN // FAUNA SECRETA', 28, 444);
+
+        return c.toDataURL('image/png');
+      }
+
+      let activeCreationId = null;
+      function collectArchiveTicket() {
+        audio.slideClunk();
+        const r = REELS[current];
+        if (!issuedIds[r.code]) {
+          issuedIds[r.code] = globalThis.crypto?.randomUUID?.() ?? `wonder-${r.code}-${Date.now()}`;
+        }
+        activeCreationId = issuedIds[r.code];
+        const imageUrl = renderArchiveCard(current);
+        const description = `奇珍异物档案馆检定卷宗 ${r.code}：${r.title}（${r.latin}，${r.year}）。`;
+
+        cardImgEl.src = imageUrl;
+        cardDescEl.textContent = description;
+        walletStatusEl.textContent = window.parent !== window ? '正在盖章归档至票夹…' : '本地预览已生成检定票卡';
+        resultEl.hidden = false;
+
+        if (window.parent !== window) {
+          const ticket = {
+            id: activeCreationId,
+            title: `档案 ${r.title}`,
+            issuedAt: new Date().toISOString(),
+            description,
+            imageUrl
+          };
+          window.parent.postMessage({ type: 'exhibition:ticket', ticket }, window.location.origin);
+        }
+      }
+
+      window.addEventListener('message', (event) => {
+        if (event.origin !== window.location.origin || event.source !== window.parent) return;
+        const data = event.data;
+        if (data && data.type === 'exhibition:ticket-result' && data.id === activeCreationId) {
+          if (data.accepted) {
+            walletStatusEl.textContent = data.persisted ? '已归档至我的票夹' : '已暂存至当前页面票夹';
+            collectHint.textContent = '退出后按 B 可在我的票夹查看';
+          } else if (data.reason === 'duplicate') {
+            walletStatusEl.textContent = '本份卷宗检定卡已在票夹中';
+          }
+        }
+      });
+
+      collectBtn.addEventListener('click', collectArchiveTicket);
+      closeCardBtn.addEventListener('click', () => { resultEl.hidden = true; });
+
+      window.addEventListener('keydown', (e) => {
+        if (!resultEl.hidden && e.key === 'Escape') { resultEl.hidden = true; return; }
+        if (e.key === 'ArrowLeft') showReel(current - 1);
+        else if (e.key === 'ArrowRight') showReel(current + 1);
+        else if (e.key.toLowerCase() === 'm') audio.toggleMute();
+      });
+
+      // Initialize first reel
+      showReel(0, true);
+
+      // Strictly clean up timers, raf, and audio on popup close
+      window.addEventListener('pagehide', () => {
+        cancelAnimationFrame(raf);
+        clearInterval(autoTimer);
+        clearInterval(typeTimer);
+        audio.dispose();
+      });
+    })();
+  </script>
+</body>
+</html>

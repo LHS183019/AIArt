@@ -4,14 +4,29 @@
       "id": "blue-test-01",
       "title": "周天之茧",
       "position": [
-        -11.244,
+        -11.83,
         1.5,
-        0.255
+        2.95
       ],
       "type": "iframe",
       "content": {
         "url": "/mini-games/zhou-tian-cocoon/index.html",
         "description": "在为万物画下边界之前，我们看向的是星空，还是虚空本身？拖拽环绕观察丝状球壳，点击中心光点步入周天穹顶，在星轨与丝茧的交织中拓印属于你的个人星图。"
+      },
+      "display": "popup"
+    },
+    {
+      "id": "scaphe-of-light-01",
+      "title": "星骨仪：流光盏",
+      "position": [
+        -8.4,
+        1.5,
+        0.15
+      ],
+      "type": "iframe",
+      "content": {
+        "url": "/mini-games/scaphe-of-light/index.html",
+        "description": "陈哲《星骨仪：流光盏》（2022–2023）。以元代郭守敬仰仪为原型，将透光孔、刻度环与承影半球面附身于人类颅缝意象之中，在光影流转间以身为度。"
       },
       "display": "popup"
     },
@@ -47,16 +62,16 @@
     },
     {
       "id": "video-test-01",
-      "title": "视频测试展品",
+      "title": "奇珍异物档案馆",
       "position": [
         -2.734,
         1.5,
         -1.726
       ],
-      "type": "video",
+      "type": "iframe",
       "content": {
-        "url": "/videos/video_test.mp4",
-        "description": "测试视频。"
+        "url": "/mini-games/wonder-archive/index.html",
+        "description": "第一单元·主题 D：奇珍异物档案馆（致敬琼·丰库贝尔塔《秘密动物志》）。在老式 16mm 放映机与泛黄卷宗间，以负片镜检视游离于自然秩序之外的异常造物，揭开被涂黑的田野记录。"
       },
       "display": "popup"
     },
