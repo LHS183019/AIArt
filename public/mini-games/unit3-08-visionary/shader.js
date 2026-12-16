@@ -86,8 +86,12 @@ void main(){
  float aspect=size.x/size.y;
  vec2 ratio=vec2(aspect,1.);
  vec2 p=(uv-center)*ratio/lens;
- float damage=smoothstep(30.,59.,age);
- float split=0.48*smoothstep(45.,49.,age)+0.52*smoothstep(49.,109.,age);
+ float damage=smoothstep(30.,88.,age);
+ // Let the image slip before it tears. No instantaneous ghost layer at 45 s.
+ float split=smoothstep(45.,119.,age);
+ float melt=smoothstep(45.,82.,age);
+ float fracture=smoothstep(68.,118.,age);
+ float shock=rupture*smoothstep(48.,104.,age);
  float dark=smoothstep(142.,180.,age);
  float pulse=pow(.5+.5*sin(time*1.79+.9*sin(time*.67)),8.);
  float strength=mix(1.,.12,soften);
@@ -99,7 +103,7 @@ void main(){
  warp+=p.yx*strength*damage*.032*sin(13.*length(p)-1.27*time);
  // Collapse the vanishing point and twist the whole unfolded room in depth.
  float late=smoothstep(70.,183.,age);
- float force=strength*(late+.42*rupture);
+ float force=strength*(late+.42*shock);
  float r=length(p);
  float theta=force*(.47*sin(10.*r-time*.83)+.29*cos(time*.59+3.*p.y));
  mat2 spin=mat2(cos(theta),sin(theta),-sin(theta),cos(theta));
@@ -107,34 +111,39 @@ void main(){
  float pinch=.19*force*sin(14.*r-time*1.34);
  warp+=bent*(1.+pinch)-p;
  warp+=force*vec2(.047*sin(8.*p.y+time*.87),.041*cos(6.*p.x-time*.67));
- warp+=strength*rupture*vec2(tear*.052,.014*sin(19.*p.x+time*4.));
+ warp+=strength*shock*vec2(tear*.052,.014*sin(19.*p.x+time*4.));
  vec2 ray=p+warp;
  vec3 color=space(ray);
  float dust=hash(gl_FragCoord.xy);
- float grain=(dust-.5)*.033+strength*rupture*.102*(hash(gl_FragCoord.xy+floor(time*15.))-.5);
+ float grain=(dust-.5)*.033+strength*shock*.102*(hash(gl_FragCoord.xy+floor(time*15.))-.5);
  vec2 a=uv+warp*lens/ratio;
  vec2 src=a;
  float ghost=0.;
- if(split>0.) {
+ // Adjacent vertical threads sag at different rates, then divide into cells.
+ float strand=noise(vec2(a.x*54.+1.3*sin(a.y*5.+time*.4),time*.23));
+ float flow=(.12+strand*strand)*melt*strength;
+ src.y+=flow*(.092+.021*sin(a.y*14.+time*.78));
+ src.x+=.014*flow*sin(17.*a.y+time*.65);
+ if(fracture>0.) {
    // Break the delayed contours into increasingly small, displaced copies.
    for(int i=0;i<4;i++){
      float s=exp2(float(i));
      vec2 cell=floor(a*vec2(8.,24.)*s);
      float q=noise(cell+vec2(time*.36,3.5))-.5;
-     vec2 off=vec2(q,.14*sin(cell.x))*split*.19/s*strength;
+     vec2 off=vec2(q,.14*sin(cell.x))*fracture*.19/s*strength;
      src+=off*.54;
-     ghost+=ink(a-off)*(1.-float(i)*.17);
+     ghost+=ink(a-off)*(1.-float(i)*.17)*fracture;
    }
  }
  if(dark>0.) {
-   src+=dark*vec2(.052,.067)*(vec2(noise(a*13.+time*.33),noise(a*24.-time*.48))-.5);
+   src+=dark*strength*vec2(.052,.067)*(vec2(noise(a*13.+time*.33),noise(a*24.-time*.48))-.5);
  }
  vec4 actor=texture2D(people,src);
  actor*=1.-smoothstep(.474,.5,max(abs(src.x-.5),abs(src.y-.5)));
  vec3 figure=actor.rgb;
  if(age>=30.){
    vec2 script=vec2(a.x*aspect,a.y)*vec2(2.4,1.8)+vec2(.01*time,-time*.039);
-   float glyph=texture2D(runes,fract(script)).r;
+   float glyph=texture2D(runes,fract(script)).r*smoothstep(30.,36.,age);
    figure+=vec3(1.,.16,.095)*glyph*actor.a*(.52+.21*sin(time*2.))*(1.-dark);
  }
  vec3 shade=vec3(.006,.001,.002)*actor.a;

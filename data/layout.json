@@ -1566,6 +1566,66 @@
         2.183
       ],
       "height": 3
+    },
+    {
+      "id": "mirror-north",
+      "start": [
+        19.65,
+        -0.48
+      ],
+      "end": [
+        21.946,
+        -0.48
+      ],
+      "height": 3
+    },
+    {
+      "id": "mirror-west-north",
+      "start": [
+        19.65,
+        -0.48
+      ],
+      "end": [
+        19.65,
+        0.25
+      ],
+      "height": 3
+    },
+    {
+      "id": "mirror-west-south",
+      "start": [
+        19.65,
+        1.65
+      ],
+      "end": [
+        19.65,
+        2.28
+      ],
+      "height": 3
+    },
+    {
+      "id": "mirror-south-west",
+      "start": [
+        19.65,
+        2.28
+      ],
+      "end": [
+        20.08,
+        2.28
+      ],
+      "height": 3
+    },
+    {
+      "id": "mirror-south-east",
+      "start": [
+        21.48,
+        2.28
+      ],
+      "end": [
+        21.946,
+        2.28
+      ],
+      "height": 3
     }
   ]
 }

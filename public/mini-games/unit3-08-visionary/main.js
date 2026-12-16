@@ -90,7 +90,18 @@ function resize() {
   camera.fov = (2 * Math.atan(0.5 / lens) * 180) / Math.PI;
   camera.updateProjectionMatrix();
 }
-const duration = 240;
+const duration = 190;
+const endingStart = 150;
+const cueRate = (240 - endingStart) / (duration - endingStart);
+for (const t of [30, 45, endingStart + (180 - endingStart) / cueRate]) {
+  const mark = document.createElement('span');
+  mark.style.left = (100 * t) / duration + '%';
+  $('#progress').append(mark);
+}
+// Compress only the last 90 seconds of cues. Walking, mirror lag and echoes use real time.
+function cueTime() {
+  return elapsed <= endingStart ? elapsed : endingStart + (elapsed - endingStart) * cueRate;
+}
 const preference = matchMedia('(prefers-reduced-motion:reduce)');
 let soft = preference.matches,
   sound = false,
@@ -282,12 +293,12 @@ function rupture(t) {
 function mix() {
   if (!sound || !ac) return;
   const at = ac.currentTime;
-  const bar = Math.floor(elapsed / 12);
+  const bar = Math.floor(cueTime() / 12);
   const chord = phrases[[0, 1, 2, 0, 3, 1, 0, 2][bar % 8]];
   const pressure = Math.max(0, Math.min(1, (elapsed - 45) / 32));
   const fade = Math.min(1, elapsed / 5, (duration - elapsed) / 7);
-  const burst = rupture(elapsed);
-  const depth = Math.min(1, elapsed / 180);
+  const burst = rupture(cueTime());
+  const depth = Math.min(1, cueTime() / 180);
   hiss.gain.setTargetAtTime(fade * burst * (0.055 + 0.097 * depth) * (soft ? 0.43 : 1), at, 0.052);
   band.frequency.setTargetAtTime(1650 + burst * 1670 + 460 * Math.sin(elapsed * 3.9), at, 0.043);
   noisePan.pan.setTargetAtTime(0.65 * Math.sin(elapsed * 2.35), at, 0.08);
@@ -301,7 +312,7 @@ function mix() {
     pan.pan.setTargetAtTime(0.78 * Math.sin(angle), at, 0.2);
     tone.frequency.setTargetAtTime(chord[i], at, i < 5 ? 1.25 : 0.35);
     tone.detune.setTargetAtTime(drift, at, 0.18);
-    volume.gain.setTargetAtTime(gain * breath * note * (elapsed < 180 ? 1 : 0.64), at, 0.14);
+    volume.gain.setTargetAtTime(gain * breath * note * (cueTime() < 180 ? 1 : 0.64), at, 0.14);
   });
 }
 function silence() {
@@ -414,12 +425,14 @@ pad.onpointerdown = (e) => {
 };
 pad.onpointermove = steer;
 pad.onlostpointercapture = pad.onpointercancel = clearInput;
+function clock(seconds) {
+  return String(Math.floor(seconds / 60)).padStart(2, '0') + ':' + String(Math.floor(seconds % 60)).padStart(2, '0');
+}
 function updateClock() {
   const n = Math.floor(elapsed);
-  $('#timer').textContent =
-    String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0') + ' / 04:00';
+  $('#timer').textContent = clock(elapsed) + ' / ' + clock(duration);
   $('#progress i').style.width = (100 * elapsed) / duration + '%';
-  const phase = n < 30 ? 0 : n < 45 ? 1 : n < 180 ? 2 : 3;
+  const phase = n < 30 ? 0 : n < 45 ? 1 : cueTime() < 180 ? 2 : 3;
   if (phase !== previousPhase) {
     $('#phase').textContent = ['迟映', '附着', '裂变', '暗影'][phase];
     previousPhase = phase;
@@ -440,11 +453,11 @@ function paint() {
   camera.setViewOffset(w, h, (0.5 - cx) * w, (cy - 0.5) * h, w, h);
   U.center.value.set(cx, cy);
   U.time.value = elapsed;
-  U.age.value = elapsed;
+  U.age.value = cueTime();
   U.origin.value = camX;
   U.feet.value.set(avatar.x, avatar.z);
   U.stress.value = stress;
-  U.rupture.value = rupture(elapsed);
+  U.rupture.value = rupture(cueTime());
   drawActors(sample, elapsed, aspect, roomLens, camX, soft);
   renderer.setRenderTarget(layer);
   renderer.clear();

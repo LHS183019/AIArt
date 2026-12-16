@@ -7,6 +7,8 @@ import { useEarthHeaven } from '@/stores/useEarthHeaven';
 import { startProjection, stopProjection, useWallProjection } from '@/stores/useWallProjection';
 import { useExhibitionStore } from '@/stores/useExhibitionStore';
 import type { ExhibitLight } from './useExhibitLights';
+import { mirrorRoom } from './mirrorRoomLayout';
+import { WALL_RIPPLE_ORDER } from './WallRipples';
 import { nearestWallDistance } from './walls';
 
 const RADIUS = 0.13;
@@ -86,7 +88,7 @@ function ExhibitOrb({ light, active }: { light: ExhibitLight; active: boolean })
         <sphereGeometry args={[RADIUS, 24, 16]} />
         <meshBasicMaterial colorWrite={false} depthWrite={false} />
       </mesh>
-      <mesh ref={halo} visible={false}>
+      <mesh ref={halo} visible={false} renderOrder={exhibit.id === mirrorRoom.id ? WALL_RIPPLE_ORDER + 2 : 0}>
         <planeGeometry args={[HALO_SIZE, HALO_SIZE]} />
         <shaderMaterial vertexShader={lightVertex} fragmentShader={lightFragment} uniforms={lightUniforms}
           blending={AdditiveBlending} transparent depthWrite={false} toneMapped={false} />
