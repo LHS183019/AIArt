@@ -75,6 +75,14 @@ npm run test:e2e
 
 弹窗采用原生 `<dialog>` 提供模态焦点约束、Esc 和可访问名称，Framer Motion 提供淡入淡出；离场完成后焦点回到展馆操作区。系统减少动态效果时动画关闭。
 
+## 图册展示类型（book）
+
+`data/exhibits.json` 支持 `"display": "book"`（配合 `"type": "image"`），用于多页文献或书卷手稿：`content` 写 `description` 与至少两页的 `pages: [{ url, alt?, caption? }]`。`alt` 省略时用「展品名 · 第 N 页」，`caption` 省略时页下说明留空。写法示例见 `CONTRIBUTION.md`。
+
+`components/ui/BookViewer.tsx` 在现有展品弹窗内渲染图册，`app/book-viewer.css` 提供版式与动画。可点击页面翻页（左侧约 30% 是上一页，其余是下一页）、用底部「上一页／下一页」按钮，或按键盘 ← →；前后翻页都是围绕书脊的 3D 翻页（约 760ms，带纸背），`prefers-reduced-motion` 下直接换页。页码、进度条、当前页说明和 `aria-live` 会随翻页更新，相邻页预加载。关闭弹窗即卸载，重新打开回到第 1 页。开发环境底部提供「预览图册」按钮，会打开第一条 book 记录。`tests/book-viewer.spec.ts` 覆盖数据校验、点击／键盘／按钮翻页、末页状态、重开复位、手机布局与减少动态。
+
+第三单元前五件展品的落点、页面与图片来源见 [docs/unit3-exhibits.md](docs/unit3-exhibits.md)。
+
 ## 路由转场
 
 Next.js 16.5.0 + React 19.3.1 直接使用 `import { ViewTransition } from 'react'`。该组合无需 `experimental.viewTransition`；`next.config.js` 保留规范要求的 `transpilePackages`。转场只包裹页面内容，不包裹场景宿主。
