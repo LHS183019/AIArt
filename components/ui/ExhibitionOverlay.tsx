@@ -7,6 +7,7 @@ import { exhibitionCopy } from '@/content/exhibition';
 import { exhibits } from '@/data';
 
 const workshop = exhibits.find((exhibit) => exhibit.display === 'scene');
+const book = exhibits.find((exhibit) => exhibit.display === 'book');
 
 export default function ExhibitionOverlay() {
   const [started, setStarted] = useState(false);
@@ -62,7 +63,10 @@ export default function ExhibitionOverlay() {
           <summary>操作说明</summary>
           <dl><div><dt>W A S D</dt><dd>移动</dd></div><div><dt>鼠标</dt><dd>环视 · 点击光球查看展品</dd></div><div><dt>Esc</dt><dd>暂停漫游</dd></div><div><dt>Tab</dt><dd>按住俯视 · 松开返回</dd></div></dl>
         </details>}
-        {process.env.NODE_ENV === 'development' && !locked && <button className="gallery-text-button" onClick={() => openExhibit('__dev_preview__')}>预览弹窗</button>}
+        {process.env.NODE_ENV === 'development' && !locked && <div className="dev-preview-actions">
+          <button className="gallery-text-button" onClick={() => openExhibit('__dev_preview__')}>预览弹窗</button>
+          {book && <button className="gallery-text-button" onClick={() => openExhibit(book.id)}>预览图册</button>}
+        </div>}
       </footer>
     </main>
   );

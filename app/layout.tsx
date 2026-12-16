@@ -6,6 +6,7 @@ import TicketWallet from '@/components/ui/TicketWallet';
 import './globals.css';
 import './visual-system.css';
 import './exhibition-ui.css';
+import './book-viewer.css';
 import './ticket-wallet.css';
 import { exhibitionCopy } from '@/content/exhibition';
 

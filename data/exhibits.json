@@ -89,6 +89,195 @@
         "description": "循星而行，照亮长卷。"
       },
       "display": "walkthrough"
+    },
+    {
+      "id": "unit3-01-pardes",
+      "title": "引子：四人进入 Pardes 与“容器的破碎”",
+      "position": [
+        12.481,
+        1.5,
+        -0.871
+      ],
+      "type": "image",
+      "content": {
+        "url": "/images/exhibits/unit3-01-pardes/talmud-early-print.jpg",
+        "description": "《塔木德·哈吉加》14b 记载：四位贤者进入 pardes（秘园），有人死去，有人发狂，有人背弃信仰，只有拉比阿基瓦平安归来。卡巴拉用 Tohu（混沌）与 Shevirat ha-Kelim（容器的破碎）讲述同一种危险——过多的光，会撑破承载它的容器。图：《塔木德》早期印本（Eruvin 34b–35a），LGLou 摄，CC BY-SA 4.0，Wikimedia Commons。"
+      },
+      "display": "popup"
+    },
+    {
+      "id": "unit3-02-abramelin",
+      "title": "阿布拉－梅林仪式与博莱斯金庄园的崩坏",
+      "position": [
+        16.356,
+        1.5,
+        -3.179
+      ],
+      "type": "image",
+      "display": "book",
+      "content": {
+        "description": "《阿布拉－梅林的神圣魔法》记载了一场通往“守护天使”的漫长仪式；二十世纪初，阿莱斯特·克劳利在博莱斯金庄园尝试了它。庄园后来两度毁于火灾，“求见更高者”的档案由此与执念、失控和反噬纠缠在一起。",
+        "pages": [
+          {
+            "url": "/images/exhibits/unit3-02-abramelin/01-frontispiece-1898.jpg",
+            "alt": "《阿布拉－梅林的神圣魔法》1898 年英译本卷首插画：持杖的仪式操作者、天使与符号",
+            "caption": "卷首插画 · 1898 年英译本"
+          },
+          {
+            "url": "/images/exhibits/unit3-02-abramelin/02-title-page-1898.jpg",
+            "alt": "1898 年英译本题名页：The Book of the Sacred Magic of Abra-Melin the Mage",
+            "caption": "题名页 · S. L. MacGregor Mathers 译，1898"
+          },
+          {
+            "url": "/images/exhibits/unit3-02-abramelin/03-first-chapter-1898.jpg",
+            "alt": "1898 年英译本第一册首章，开头有花体字 A",
+            "caption": "第一册首章 · 花体字起首"
+          },
+          {
+            "url": "/images/exhibits/unit3-02-abramelin/04-magic-square-1898.jpg",
+            "alt": "1898 年英译本第 173 页：七行七列的字母魔法方阵",
+            "caption": "第三册注释 · 7×7 字母魔法方阵（第 173 页）"
+          },
+          {
+            "url": "/images/exhibits/unit3-02-abramelin/05-manuscript-square-1750.jpg",
+            "alt": "约 1750 年德文抄本中的手写魔法方阵页",
+            "caption": "手抄本 · 约 1750 年德文《Cabala Mystica》中的魔法方阵"
+          },
+          {
+            "url": "/images/exhibits/unit3-02-abramelin/06-crowley-golden-dawn.jpg",
+            "alt": "阿莱斯特·克劳利身着黄金黎明会仪式袍的全身照，约 1910 年",
+            "caption": "克劳利 · 身着黄金黎明会仪式袍（约 1910）"
+          },
+          {
+            "url": "/images/exhibits/unit3-02-abramelin/07-crowley-boleskine.jpg",
+            "alt": "阿莱斯特·克劳利在博莱斯金庄园时期的肖像",
+            "caption": "阿莱斯特·克劳利 · 博莱斯金时期肖像"
+          },
+          {
+            "url": "/images/exhibits/unit3-02-abramelin/08-boleskine-1912.jpg",
+            "alt": "1912 年出版物中的博莱斯金庄园旧照",
+            "caption": "博莱斯金庄园 · 1912 年出版物中的旧照"
+          },
+          {
+            "url": "/images/exhibits/unit3-02-abramelin/09-boleskine-2019.jpg",
+            "alt": "2019 年火灾后的博莱斯金庄园航拍",
+            "caption": "博莱斯金庄园 · 2019 年火灾后（Aaron Sneddon 摄，CC BY-SA 4.0）"
+          }
+        ]
+      }
+    },
+    {
+      "id": "unit3-03-wain-cats",
+      "title": "韦恩分形猫：八张组画",
+      "position": [
+        20.951,
+        1.5,
+        -1.871
+      ],
+      "type": "image",
+      "display": "book",
+      "content": {
+        "description": "路易斯·韦恩（Louis Wain）晚期的猫画里，猫的眼睛、毛发与轮廓逐渐卷成对称、重复、近乎分形的花纹。八张画连成一组：看猫变成了看图案自行繁殖——是画者在画猫，还是图式开始反过来占据观看？",
+        "pages": [
+          {
+            "url": "/images/exhibits/unit3-03-wain-cats/01-psychedelic-cat.jpg",
+            "alt": "路易斯·韦恩《迷幻猫》：白猫被红、蓝、绿色的锯齿波纹环绕",
+            "caption": "迷幻猫 · Louis Wain"
+          },
+          {
+            "url": "/images/exhibits/unit3-03-wain-cats/02-kaleidoscope-cat-ii.jpg",
+            "alt": "路易斯·韦恩《万花筒猫 II》：橘猫身后是绿色的卷曲花纹",
+            "caption": "万花筒猫 II · Louis Wain"
+          },
+          {
+            "url": "/images/exhibits/unit3-03-wain-cats/03-gothic-cat.jpg",
+            "alt": "路易斯·韦恩《哥特猫》：深蓝底色上以白色花纹勾出的猫面",
+            "caption": "哥特猫 · Louis Wain / Wellcome Collection / CC BY 4.0"
+          },
+          {
+            "url": "/images/exhibits/unit3-03-wain-cats/04-cat-of-patterns.jpg",
+            "alt": "路易斯·韦恩《纹样猫》：由红、黄、蓝、绿对称花纹构成的猫",
+            "caption": "纹样猫 · Louis Wain / Wellcome Collection / CC BY 4.0"
+          },
+          {
+            "url": "/images/exhibits/unit3-03-wain-cats/05-three-cats-singing.jpg",
+            "alt": "路易斯·韦恩《三猫合唱》：三只猫在花丛里拿着歌本",
+            "caption": "三猫合唱 · Louis Wain / Wellcome Collection / CC BY 4.0"
+          },
+          {
+            "url": "/images/exhibits/unit3-03-wain-cats/06-three-cats-performing.jpg",
+            "alt": "路易斯·韦恩《三猫歌舞》：三只穿礼服的猫在花丛间起舞",
+            "caption": "三猫歌舞 · Louis Wain / Wellcome Collection / CC BY 4.0"
+          },
+          {
+            "url": "/images/exhibits/unit3-03-wain-cats/07-fire-of-mind.jpg",
+            "alt": "路易斯·韦恩《心火》：两只竖毛的猫在旋涡状细线背景前",
+            "caption": "心火 · Louis Wain"
+          },
+          {
+            "url": "/images/exhibits/unit3-03-wain-cats/08-representative-cat.jpg",
+            "alt": "路易斯·韦恩的一幅拟人猫画：戴帽、拄杖的猫站在乡间",
+            "caption": "代表猫 · Louis Wain"
+          }
+        ]
+      }
+    },
+    {
+      "id": "unit3-04-dee-mirror",
+      "title": "迪伊镜与《以诺克语手稿》",
+      "position": [
+        20.998,
+        1.5,
+        3.259
+      ],
+      "type": "image",
+      "display": "book",
+      "content": {
+        "description": "一面据传属于约翰·迪伊的阿兹特克黑曜石镜，与《以诺克语手稿》的字母、方格和记录并置。迪伊与灵媒爱德华·凯利借镜与水晶追问天使的语言；档案里留下的是凯利转述的声音——那些“讯息”究竟来自哪里，又是谁在决定它的含义？",
+        "pages": [
+          {
+            "url": "/images/exhibits/unit3-04-dee-mirror/01-obsidian-mirror.jpg",
+            "alt": "阿兹特克黑曜石灵视镜，据传曾属于约翰·迪伊，大英博物馆藏",
+            "caption": "黑曜石灵视镜 · 大英博物馆藏"
+          },
+          {
+            "url": "/images/exhibits/unit3-04-dee-mirror/02-mirror-case.jpg",
+            "alt": "约翰·迪伊黑曜石镜的镜盒，带有 Horace Walpole 的手写标签",
+            "caption": "镜盒 · 大英博物馆藏（CC0，Vassil 摄）"
+          },
+          {
+            "url": "/images/exhibits/unit3-04-dee-mirror/03-enochian-letters.jpg",
+            "alt": "1583 年《以诺克字母》手稿页，British Library Sloane MS 3188, f.104",
+            "caption": "《以诺克字母》· 1583 年手稿，Sloane MS 3188, f.104"
+          }
+        ]
+      }
+    },
+    {
+      "id": "unit3-05-voynich",
+      "title": "伏尼契手稿（Voynich Manuscript）",
+      "position": [
+        19.599,
+        1.5,
+        5.46
+      ],
+      "type": "image",
+      "display": "book",
+      "content": {
+        "description": "一本约 240 页的手稿：字母、词间距、段落和插图俱全，却至今没有公认的解读。站在它面前，你会分不清它是尚未破译的密文，还是一套根本不为传达意义而写的文字。",
+        "pages": [
+          {
+            "url": "/images/exhibits/unit3-05-voynich/01-botanical-folio.jpg",
+            "alt": "《伏尼契手稿》植物页，蓝色与红色的花朵插图",
+            "caption": "植物页 · Beinecke MS 408"
+          },
+          {
+            "url": "/images/exhibits/unit3-05-voynich/02-foldout.jpg",
+            "alt": "《伏尼契手稿》的折页图表页，由多个圆形和放射状图案组成",
+            "caption": "折页图表 · Beinecke MS 408"
+          }
+        ]
+      }
     }
   ]
 }

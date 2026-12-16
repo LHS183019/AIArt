@@ -1,7 +1,7 @@
 import layoutJson from './layout.json';
 import exhibitsJson from './exhibits.json';
 import earthHeavenJson from './earth-heaven.json';
-import type { Exhibit, ExhibitsData, Layout, Position2, Position3, Wall } from '../types';
+import type { BookPage, Exhibit, ExhibitsData, Layout, Position2, Position3, Wall } from '../types';
 
 function fail(where: string, message: string): never {
   throw new Error(`${where}: ${message}`);
@@ -76,12 +76,27 @@ function readExhibits(value: unknown): ExhibitsData {
     const type = row.type;
     if (type !== 'image' && type !== 'video' && type !== 'iframe') return fail(`${where}.type`, 'expected image, video, or iframe');
     const display = row.display;
-    if (display !== 'popup' && display !== 'scene' && display !== 'walkthrough') return fail(`${where}.display`, 'expected popup, scene, or walkthrough');
+    if (display !== 'popup' && display !== 'scene' && display !== 'walkthrough' && display !== 'book') return fail(`${where}.display`, 'expected popup, scene, walkthrough, or book');
     if (display === 'scene' && type !== 'iframe') return fail(where, 'scene installation requires type iframe');
     if (display === 'walkthrough' && type !== 'image') return fail(where, 'walkthrough requires a wall image');
     const content = object(row.content, `${where}.content`);
-    return { id, title: string(row.title, `${where}.title`), position: tuple(row.position, 3, `${where}.position`), type, display,
-      content: { url: string(content.url, `${where}.content.url`), description: string(content.description, `${where}.content.description`) } };
+    const base = { id, title: string(row.title, `${where}.title`), position: tuple(row.position, 3, `${where}.position`) };
+    const description = string(content.description, `${where}.content.description`);
+    if (display === 'book') {
+      if (type !== 'image') return fail(where, 'book display requires type image');
+      const pages: BookPage[] = records(content.pages, `${where}.content.pages`).map((page, pageIndex) => {
+        const pageWhere = `${where}.content.pages[${pageIndex}]`;
+        const entry = object(page, pageWhere);
+        const result: BookPage = { url: string(entry.url, `${pageWhere}.url`) };
+        if (entry.alt !== undefined) result.alt = string(entry.alt, `${pageWhere}.alt`);
+        if (entry.caption !== undefined) result.caption = string(entry.caption, `${pageWhere}.caption`);
+        return result;
+      });
+      if (pages.length < 2) fail(`${where}.content.pages`, 'book requires at least two pages');
+      return { ...base, type, display, content: { description, pages } };
+    }
+    return { ...base, type, display,
+      content: { url: string(content.url, `${where}.content.url`), description } };
   });
   return { exhibits };
 }
