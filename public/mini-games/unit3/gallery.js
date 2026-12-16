@@ -10,8 +10,8 @@ function bloom() {
   light.drawImage(stage, 0, 0, halo.width, halo.height);
   c.save();
   c.globalCompositeOperation = 'lighter';
-  c.filter = 'blur(9px) saturate(165%)';
-  c.globalAlpha = piece === 6 ? 0.83 : 0.49;
+  c.filter = 'blur(7px)';
+  c.globalAlpha = 0.21;
   c.drawImage(halo, 0, 0, w, h);
   c.restore();
 }
@@ -32,14 +32,14 @@ const exhibits = {
     title: '三体轨迹',
     phase: '偏离',
     verse: '只挪动一颗星，三颗星都失了约。',
-    hint: '轻点星空，让金色的星偏离一线',
-    note: '三颗等质量的星彼此牵引。轻点画面，金色的星从略微偏离的起点重新出发。虚线描出未受扰动的轨迹，空心圆标出此刻三颗星本应抵达的位置。',
+    hint: '轻点任意位置，牵动最近的一颗星',
+    note: '此刻，三颗星正彼此牵引。轻点一次，最近的星会向你指的方向挪动。空心圆沿着你没有碰它时的路走下去。再点一次，就从眼前这一刻分岔。',
     method:
-      '两次推演使用相同的引力规则。触点决定初始偏移的方向和大小。分离值取三对对应星之间的最大距离，使用模拟长度单位。画面会随轨道拉远。这里采用简化的数值模拟。',
+      '实线是已经走过的路，虚线是对照轨迹。每颗星与对应空心圆之间都有一段距离。“分离”显示其中最大的一个，单位为模拟长度。拖动时间轴可以回看，按继续从该刻往前推算。这是简化的引力模拟，外围有柔和的回拉力，让星体留在展区。',
   },
 };
-const reference = trace();
-let limits,
+let frames,
+  branch,
   piece,
   w,
   h,
@@ -47,11 +47,10 @@ let limits,
   unit,
   t,
   paused,
-  trial,
   tick,
   input,
   zoom,
-  delta,
+  fraction,
   last,
   raf,
   cache = '';
@@ -90,7 +89,7 @@ function draw(dt) {
   c.save();
   c.translate(w * 0.5, cy);
   c.scale(unit, unit);
-  drift(c, t, input, piece, trial ? tick : null);
+
   if (piece === 6) {
     const a = 1 - exp(-dt * 5.8);
     input.x += (input.tx - input.x) * a;
@@ -98,29 +97,33 @@ function draw(dt) {
     input.pulse *= exp(-dt * 2.55);
     input.surge += dt;
     input.step += (input.count - input.step) * a;
+    drift(c, t, input);
     oracle(c, t, input);
-  } else if (!trial) {
-    orbits(c, reference, null, floor((t * 83 + 946) % 1600), 265 * min(1, w / (unit * 904)));
   } else {
-    tick = min(1600, tick + dt * 118);
-    const k = floor(tick);
-    zoom = limits[k] * min(1, w / (unit * 904));
-    $('#seek').value = k;
-    let spread = 0;
-    for (let j = 0; j < 3; j++) {
-      const [x, y] = trial[k][j],
-        [a, b] = reference[k][j];
-      spread = max(spread, hypot(x - a, y - b));
+    fraction += dt * 83;
+    const steps = floor(fraction);
+    fraction -= steps;
+    if (steps > 0) {
+      // Keep the chosen past until play resumes. Integrate afresh from there.
+      frames.length = tick + 1;
+      for (let i = 0; i < steps; i++) frames.push(nextFrame(frames.at(-1)));
+      if (frames.length > memory + 1) frames.splice(0, frames.length - memory - 1);
+      tick = frames.length - 1;
     }
-    orbits(c, reference, trial, k, zoom);
-    status('初偏 ' + delta.toFixed(3) + '　 ·　 分离 ' + spread.toFixed(3));
-    if (k === 1600) {
-      pause(true);
-      $('#hint').textContent = '拖动时间轴回看　·　轻点另择起点';
+    const now = frames[tick];
+    zoom = now.scale * min(1, w / (unit * 904));
+    orbits(c, frames, tick, zoom, branch);
+    if (branch) {
+      const slider = $('#seek');
+      slider.min = max(0, branch.step - frames[0].step);
+      slider.max = frames.length - 1;
+      slider.value = tick;
+      const spread = max(...now.bodies.map((b, j) => hypot(b.x - now.ref[j].x, b.y - now.ref[j].y)));
+      status('第 ' + branch.count + ' 次　 ·　 分离 ' + spread.toFixed(3));
     }
   }
   c.restore();
-  bloom();
+  if (piece === 6) bloom();
 }
 function animate(now) {
   raf = 0;
@@ -132,19 +135,15 @@ function animate(now) {
   schedule();
 }
 function schedule() {
-  if (!raf && !paused && !document.hidden && !$('dialog').open && tick < 1600)
-    raf = requestAnimationFrame(animate);
+  if (!raf && !paused && !document.hidden && !$('dialog').open) raf = requestAnimationFrame(animate);
 }
 $('#seek').oninput = (e) => {
   pause(true);
   tick = Number(e.target.value);
+  fraction = 0;
   draw(0);
 };
 function pause(value) {
-  if (!value && tick >= 1600) {
-    tick = 0;
-    $('#hint').textContent = '空心圆为原位　·　拖动时间轴回看';
-  }
   paused = value;
   const label = paused ? '继续' : '暂停';
   $('#pause').setAttribute('aria-label', label);
@@ -157,9 +156,10 @@ function pause(value) {
 }
 function reset() {
   t = 0;
-  trial = null;
-  tick = 0;
-  zoom = 265;
+  branch = null;
+  frames = piece === 7 ? initialFrames() : [];
+  tick = frames.length - 1;
+  fraction = 0;
   input = { x: 0.5, y: 0.42, tx: 0.5, ty: 0.42, step: 0, count: 0, pulse: 0, surge: 10 };
   $('#timeline').hidden = true;
   status('');
@@ -169,6 +169,7 @@ function reset() {
 }
 function select() {
   piece = (embedded ? fixed : location.hash.slice(1) || fixed) === '7' ? 7 : 6;
+  document.body.dataset.piece = piece;
   const info = exhibits[piece];
   document.title = '失控 · ' + info.title;
   for (const link of links) {
@@ -207,19 +208,23 @@ function position(x, y, foot = false) {
       draw(0);
     }
   } else if (foot) {
-    const dx = (input.tx - 0.5) * w,
-      dy = input.ty * h - cy;
-    delta = 0.004 + 0.008 * min(1, hypot(dx, dy) / (unit * 300));
-    trial = trace(delta, atan2(dy, dx));
-    tick = 0;
-    zoom = 265;
-    // A running minimum keeps the entire history in frame, even on rewind.
-    limits = trial.map((points) => {
-      for (const [x, y] of points) zoom = min(zoom, 290 / max(1, Math.abs(y)), 430 / max(1, Math.abs(x)));
-      return zoom;
-    });
+    const now = frames[tick];
+    const X = ((input.tx - 0.5) * w) / (unit * zoom),
+      Y = (input.ty * h - cy) / (unit * zoom);
+    const distances = now.bodies.map((b) => hypot(X - b.x, Y - b.y));
+    const star = distances.indexOf(min(...distances));
+    const bodies = now.bodies.map((b) => ({ ...b })),
+      b = bodies[star];
+    const angle = atan2(Y - b.y, X - b.x),
+      delta = 0.028 + min(0.065, distances[star] * 0.065);
+    b.x += delta * cos(angle);
+    b.y += delta * sin(angle);
+    branch = { step: now.step, star, count: (branch?.count || 0) + 1 };
+    frames.length = tick + 1;
+    frames[tick] = { ...now, bodies, ref: now.bodies };
+    fraction = 0;
     $('#timeline').hidden = false;
-    $('#hint').textContent = '空心圆为原位　·　拖动时间轴回看';
+    $('#hint').textContent = '拖动回看　·　再点可干预';
     pause(false);
     draw(0);
   }

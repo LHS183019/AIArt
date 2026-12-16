@@ -3,8 +3,8 @@
 }
 :root {
   color-scheme: dark;
-  --gold: #e9c58b;
-  --paper: #fff6df;
+  --gold: #84b8b3;
+  --paper: #c0d2d4;
   --edge: clamp(22px, 4vw, 82px);
 }
 body {
@@ -79,7 +79,7 @@ i {
   display: inline-block;
   width: 30px;
   height: 1px;
-  background: #d5b98299;
+  background: currentColor;
 }
 svg {
   fill: none;
@@ -186,12 +186,12 @@ p {
   line-height: 1.9;
 }
 #verse {
-  color: #d4cfc5;
+  color: var(--paper);
   font-size: clamp(14px, 1.1vw, 19px);
 }
 #instruction {
   letter-spacing: 0.16em;
-  color: #efe3cf;
+  color: var(--paper);
   gap: 12px;
   text-shadow: 0 1px 5px black;
 }
@@ -203,7 +203,7 @@ p {
   gap: 14px;
 }
 .controls button {
-  border: 1px solid #f4dbad60;
+  border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent);
   border-radius: 50%;
   width: 44px;
   height: 44px;
@@ -216,7 +216,7 @@ dialog {
   background: #0a0f15f7;
   padding: 38px;
   color: var(--paper);
-  border: 1px solid #c9a87680;
+  border: 1px solid var(--gold);
   width: min(450px, 92%);
   max-height: 94%;
   line-height: 1.9;
@@ -242,7 +242,7 @@ small,
 }
 #keys {
   font-size: 13px;
-  border-top: 1px solid #e9c58b40;
+  border-top: 1px solid #85858540;
   padding-top: 12px;
   letter-spacing: 0.04em;
 }
@@ -424,7 +424,7 @@ small,
   touch-action: none;
 }
 #seek::-webkit-slider-runnable-track {
-  background: #e9c58b91;
+  background: #a45a40;
   height: 1px;
 }
 #seek::-webkit-slider-thumb {
@@ -433,8 +433,8 @@ small,
   height: 10px;
   margin-top: -5px;
   transform: rotate(45deg);
-  background: #ffe4b0;
-  box-shadow: 0 0 12px #ffa939;
+  background: var(--gold);
+  box-shadow: 0 0 12px var(--gold);
 }
 #seek::-moz-range-track {
   background: #e9c58b91;
@@ -512,4 +512,16 @@ small,
   .embedded .brand {
     gap: 10px;
   }
+}
+
+body[data-piece='7'] {
+  --gold: #ca8969;
+  --paper: #dfc6b0;
+  background: #090405;
+}
+body[data-piece='7'] dialog {
+  background: #160c0bf7;
+}
+#stage {
+  opacity: 0.88;
 }

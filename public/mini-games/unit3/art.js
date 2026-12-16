@@ -1,9 +1,9 @@
 // Draw in scene coordinates. The viewport transform is set by gallery.js.
 const { PI, sin, cos, sqrt, hypot, atan2, floor, max, min, exp } = Math;
 const TAU = 2 * PI;
-const gold = '#ffce85',
-  ivory = '#fff6d3',
-  ice = '#94e6ff';
+const jade = '#80b8b1',
+  ivory = '#b1d4ce',
+  ice = '#6598be';
 function randomSource(seed) {
   return () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
 }
@@ -40,7 +40,7 @@ function gleam(c, x, y, r, color) {
   }
   c.fillStyle = ivory;
   c.fill();
-  circle(c, x, y, r * 0.135, '#fffefa', 0);
+  circle(c, x, y, r * 0.135, '#c0d9d6', 0);
 }
 // A seeded dust lane. Generate the low-frequency light once per resize.
 function heavens(c, w, h, unit, cy, piece) {
@@ -80,11 +80,18 @@ function heavens(c, w, h, unit, cy, piece) {
       const veil = exp(-11 * Math.abs(slope + 0.41 + v * 0.3));
       const dust =
         (max(0, 0.63 + v) ** 2 * 122 * haze + seam * 62 + veil * 33) * fall * (0.35 + min(1, d * 4));
-      const warm = piece === 7 ? 0.54 - 0.46 * sin(x * 1.9) : 0.12 + 0.55 * seam;
       const grain = rand() * 3;
-      pixels.data[k++] = 2 + dust * (0.16 + 0.96 * warm) + grain;
-      pixels.data[k++] = 3 + dust * (0.58 - 0.17 * warm) + grain;
-      pixels.data[k++] = 8 + dust * (1.19 - 0.88 * warm) + grain;
+      if (piece === 6) {
+        pixels.data[k++] = 1 + dust * 0.055 + grain;
+        pixels.data[k++] = 5 + dust * 0.29 + grain;
+        pixels.data[k++] = 9 + dust * 0.35 + grain;
+      } else {
+        // Oxidised copper dust on near-black paper.
+        const rust = (dust * 0.18 + 13 * fall) * (1 + 0.42 * v);
+        pixels.data[k++] = 7 + rust + grain;
+        pixels.data[k++] = 3 + rust * 0.31 + grain;
+        pixels.data[k++] = 4 + rust * 0.22 + grain;
+      }
       pixels.data[k++] = 255;
     }
   ctx.putImageData(pixels, 0, 0);
@@ -100,10 +107,10 @@ function heavens(c, w, h, unit, cy, piece) {
         ? (rand() * h - cy) / unit
         : x * (piece === 6 ? -0.33 : 0.36) + (rand() + rand() + rand() - 1.5) * 128;
     const r = (0.28 + rand() ** 6 * 1.2) / sqrt(unit);
-    c.globalAlpha = 0.07 + rand() ** 3 * 0.68;
-    c.fillStyle = i % 5 ? '#c5e2ff' : gold;
+    c.globalAlpha = 0.04 + rand() ** 3 * (piece === 6 ? 0.46 : 0.23);
+    c.fillStyle = piece === 7 ? '#c57959' : i % 5 ? '#8aacc4' : jade;
     c.fillRect(x, y, r, r);
-    if (i % 216 === 0) gleam(c, x, y, (3 + rand() * 6) / sqrt(unit), i % 3 ? ice : gold);
+    if (piece === 6 && i % 216 === 0) gleam(c, x, y, (3 + rand() * 6) / sqrt(unit), i % 3 ? ice : jade);
   }
   c.globalAlpha = 1;
   c.restore();
@@ -122,12 +129,12 @@ function oracle(c, t, input) {
   const across = min(1.23, w / (unit * 1040)),
     tall = min(1, h / (unit * 874));
   c.save();
-  c.globalCompositeOperation = 'lighter';
+  c.globalCompositeOperation = 'source-over';
   const centers = [];
   for (let band = 0; band < 4; band++) {
     const count = [68, 47, 28, 14][band],
       samples = [540, 472, 396, 307][band];
-    const color = ['#ffc771', '#52c6ff', '#ff7950', '#abaaff'][band];
+    const color = ['#6eaea7', '#427ca8', '#428979', '#696b96'][band];
     const l = band * 0.89;
     for (let row = 0; row < count; row++) {
       const v = row / count - 0.5,
@@ -137,7 +144,7 @@ function oracle(c, t, input) {
       const width = hot ? 1.65 : dust ? 1.18 : 0.96;
       const crest = hot ? floor(samples * (0.45 + 0.41 * sin(row * 71 + band + t * 0.32))) : -1;
       c.fillStyle = hot ? ivory : color;
-      c.globalAlpha = hot ? 0.83 : dust ? 0.29 : 0.5;
+      c.globalAlpha = hot ? 0.68 : dust ? 0.23 : 0.46;
       for (let j = 0; j < samples; j++) {
         const u = (j + rand() * 0.95) / samples,
           p = (u - 0.5) * 6.7;
@@ -195,20 +202,14 @@ function oracle(c, t, input) {
   }
 }
 
-// Equal masses, G = 1, with a softened potential to handle close approaches.
-// Symplectic Euler, fixed step 0.001, one trail sample per 10 steps.
-function system(delta = 0, angle = 0) {
-  return [
-    { x: -0.151 + delta * cos(angle), y: -0.922 + delta * sin(angle), u: 0.483, v: -0.057 },
-    { x: 0.625, y: 0.391, u: -0.14, v: 0.447 },
-    { x: -0.474, y: 0.531, u: -0.344, v: -0.391 },
-  ];
-}
-function integrate(bodies) {
+// Equal masses with softened gravity. Outside the central field a soft return
+// force prevents an escape from leaving a gallery screen empty indefinitely.
+function integrate(state) {
+  const bodies = state.map((b) => ({ ...b }));
   for (let n = 0; n < 10; n++) {
-    for (const b of bodies)
+    for (const b of bodies) {
       for (const m of bodies)
-        if (b !== m) {
+        if (m !== b) {
           const x = m.x - b.x,
             y = m.y - b.y,
             r = x * x + y * y + 0.004;
@@ -216,120 +217,145 @@ function integrate(bodies) {
           b.u += x * k;
           b.v += y * k;
         }
+      const radius = sqrt(b.x * b.x + b.y * b.y);
+      if (radius > 1.6) {
+        const k = (0.001 * 7 * (radius - 1.6) ** 2) / radius;
+        b.u -= k * b.x;
+        b.v -= k * b.y;
+      }
+    }
     for (const b of bodies) {
       b.x += 0.001 * b.u;
       b.y += 0.001 * b.v;
     }
   }
-  return bodies.map((b) => [b.x, b.y]);
+  return bodies;
 }
-function trace(delta = 0, angle = 0) {
-  const bodies = system(delta, angle);
-  const path = [bodies.map((b) => [b.x, b.y])];
-  for (let i = 0; i < 1600; i++) path.push(integrate(bodies));
-  return path;
+
+const memory = 1600;
+function nextFrame(prev) {
+  const bodies = integrate(prev.bodies);
+  const ref = prev.ref ? integrate(prev.ref) : null;
+  const extent = max(
+    ...bodies.map((b) => max(Math.abs(b.y) / 1.14, Math.abs(b.x) / 1.6)),
+    ...(ref || []).map((b) => max(Math.abs(b.y) / 1.14, Math.abs(b.x) / 1.6)),
+  );
+  const scale = min(260, 260 / max(1, extent));
+  return { bodies, ref, scale: min(scale, prev.scale + 0.22), step: prev.step + 1 };
 }
-const pigments = ['#ffd186', '#75e3ff', '#ff786b'];
-function orbits(c, ref, trial, index, scale) {
+function initialFrames() {
+  const bodies = [
+    { x: -0.151, y: -0.922, u: 0.483, v: -0.057 },
+    { x: 0.625, y: 0.391, u: -0.14, v: 0.447 },
+    { x: -0.474, y: 0.531, u: -0.344, v: -0.391 },
+  ];
+  // Only prime the past trail. Future positions are solved as time passes.
+  const past = [{ bodies, ref: null, step: 0, scale: 260 }];
+  while (past.length < 925) past.push(nextFrame(past.at(-1)));
+  return past;
+}
+
+const pigments = ['#d9a46d', '#bd4936', '#c58a80'];
+function orbits(c, frames, index, scale, branch) {
+  const now = frames[index];
   c.save();
   c.scale(scale, scale);
-  c.globalCompositeOperation = 'lighter';
-  const first = 0,
-    path = trial || ref,
-    end = trial ? index : ref.length - 1;
+  c.lineCap = 'round';
   for (let j = 0; j < 3; j++) {
     const color = pigments[j];
-    c.beginPath();
-    for (let i = 0; i < ref.length; i++) c.lineTo(...ref[i][j]);
-    c.setLineDash([0.022, 0.021]);
-    c.lineWidth = 0.005;
-    c.strokeStyle = trial ? '#ffefc699' : '#ffefc62a';
-    c.stroke();
-    c.setLineDash([]);
-    const rand = randomSource(3723 + j);
-    // Engraved filaments run along the local normal to each trajectory.
-    for (let band = -5; band <= 5; band++) {
+    if (now.ref) {
       c.beginPath();
-      for (let k = first; k <= end; k++) {
-        const [x, y] = path[k][j],
-          [px, py] = path[max(0, k - 1)][j];
-        const dist = hypot(x - px, y - py) || 1;
-        const d = band * 0.009 * (0.52 + 0.39 * sin(k * 0.047 + j) + 0.17 * cos(k * 0.1 + band * 0.16));
-        c.lineTo(x - (d * (y - py)) / dist, y + (d * (x - px)) / dist);
+      for (let i = max(0, index - 680); i <= index; i++) {
+        const ref = frames[i].ref;
+        if (ref && frames[i].step >= branch.step) c.lineTo(ref[j].x, ref[j].y);
       }
-      c.lineWidth = band === 0 ? 0.0055 : 0.0027;
-      c.strokeStyle = color + (band === 0 ? 'f4' : '68');
+      c.setLineDash([0.014, 0.028]);
+      c.lineWidth = 0.94 / scale;
+      c.strokeStyle = color + 'a3';
       c.stroke();
+      c.setLineDash([]);
     }
-    c.fillStyle = color;
-    for (let i = first; i <= end; i++) {
-      const [x, y] = path[i][j];
-      c.globalAlpha = 0.35 + 0.6 * exp(-Math.abs(i - index) * 0.012);
-      for (let n = 0; n < 4; n++) {
-        const r = rand() ** 3 * 0.081,
-          a = rand() * TAU,
-          size = 0.002 + rand() * 0.006;
-        c.fillRect(x + r * cos(a), y + r * sin(a), size, size);
+    // Draw short sections of the past at diminishing density. No future trail.
+    for (let end = index; end > 0 && end > index - 1220; end -= 64) {
+      const start = max(0, end - 64);
+      const age = index - end;
+      const alpha = exp(-age / 460);
+      c.globalAlpha = alpha;
+      for (let band = -3; band <= 3; band++) {
+        c.beginPath();
+        for (let k = start; k <= end; k++) {
+          const { x, y, u, v } = frames[k].bodies[j];
+          const speed = hypot(u, v) || 1;
+          const d =
+            band *
+            0.008 *
+            (0.72 + 0.48 * sin(frames[k].step * 0.039 + j) + 0.21 * cos(frames[k].step * 0.1 + band * 0.17));
+          c.lineTo(x - (d * v) / speed, y + (d * u) / speed);
+        }
+        c.lineWidth = (band === 0 ? 1.72 : 0.8) / scale;
+        c.strokeStyle = color + (band === 0 ? 'f0' : '92');
+        c.stroke();
+      }
+      c.fillStyle = color;
+      for (let k = start; k < end; k++) {
+        const { x, y } = frames[k].bodies[j],
+          rand = randomSource((frames[k].step + 1) * 3723 + j);
+        for (let n = 0; n < 6; n++) {
+          const r = rand() ** 2 * 0.091,
+            a = rand() * TAU,
+            size = 0.002 + rand() * 0.005;
+          c.fillRect(x + r * cos(a), y + r * sin(a), size, size);
+        }
       }
     }
     c.globalAlpha = 1;
   }
   c.beginPath();
-  for (const point of path[index]) c.lineTo(...point);
+  for (const { x, y } of now.bodies) c.lineTo(x, y);
   c.closePath();
-  c.strokeStyle = '#ffebbe59';
-  c.lineWidth = 0.7 / scale;
+  c.strokeStyle = '#bd80664a';
+  c.lineWidth = 0.75 / scale;
   c.stroke();
   c.restore();
   for (let j = 0; j < 3; j++) {
-    const [px, py] = path[index][j],
-      x = px * scale,
-      y = py * scale,
+    const b = now.bodies[j],
+      x = b.x * scale,
+      y = b.y * scale,
       color = pigments[j];
-    if (trial) {
-      const [a, b] = ref[index][j];
-      circle(c, a * scale, b * scale, 6, '#080811', 0);
-      circle(c, a * scale, b * scale, 6, color, 1.4);
+    if (now.ref) {
+      const a = now.ref[j];
+      circle(c, a.x * scale, a.y * scale, 5, '#100809', 0);
+      circle(c, a.x * scale, a.y * scale, 5, color, 1.2);
     }
     c.save();
-    c.globalCompositeOperation = 'lighter';
-    glow(c, x, y, 76, color, 0.86);
-    glow(c, x, y, 29, color, 0.99);
-    circle(c, x, y, 17, color + 'a3', 0.85);
-    circle(c, x, y, 11, color, 0);
-    circle(c, x, y, 8, ivory, 0);
-    const rand = randomSource(554 + j);
-    for (let n = 0; n < 530; n++) {
-      const age = rand(),
-        m = max(first, index - floor(age * 82));
-      const [u, v] = path[m][j],
-        a = rand() * TAU;
-      const r = (4 + age * 29) * rand() ** 2;
-      c.globalAlpha = (1 - age) * 0.9;
-      c.fillStyle = n % 5 ? color : ivory;
-      const size = 0.4 + rand() * 2.45;
-      c.fillRect(u * scale + r * cos(a), v * scale + r * sin(a), size, size);
+    glow(c, x, y, 54, color, 0.34);
+    // A dark, rim-lit sphere with a thin penumbra.
+    const shade = c.createRadialGradient(x - 5, y - 5, 1, x, y, 13);
+    shade.addColorStop(0, color);
+    shade.addColorStop(0.68, '#63281e');
+    shade.addColorStop(1, '#1a0908');
+    circle(c, x, y, 12, shade, 0);
+    circle(c, x, y, 12, color, 1.2);
+    circle(c, x, y, 16, color + '77', 0.7);
+    if (branch && branch.star === j) {
+      const age = (now.step - branch.step) / 85;
+      if (age < 1.6) {
+        c.globalAlpha = 1 - age / 1.6;
+        circle(c, x, y, 20 + age * 56, color, 1.2);
+      }
     }
-    c.globalAlpha = 1;
-    const streak = c.createLinearGradient(x - 113, y, x + 113, y);
-    streak.addColorStop(0, color + '00');
-    streak.addColorStop(0.5, color);
-    streak.addColorStop(1, color + '00');
-    c.fillStyle = streak;
-    c.fillRect(x - 113, y - 1, 226, 2);
-    gleam(c, x, y, 33, color);
     c.restore();
   }
 }
 
 // The nearest dust crosses the frame faster than the fixed sky.
-function drift(c, t, input, piece, tick) {
+function drift(c, t, input) {
   const rand = randomSource(745);
   c.save();
   c.globalCompositeOperation = 'lighter';
-  const time = tick === null ? t : tick * 0.01;
-  const x = piece === 6 ? input.x - 0.5 : 0,
-    y = piece === 6 ? input.y - 0.5 : 0;
+  const time = t;
+  const x = input.x - 0.5,
+    y = input.y - 0.5;
   for (let i = 0; i < 1250; i++) {
     const a = rand() * TAU,
       depth = (rand() + time * 0.023) % 1;
@@ -338,9 +364,9 @@ function drift(c, t, input, piece, tick) {
       sy = d * sin(a) - (85 * y) / (depth + 0.18);
     c.globalAlpha = sin(PI * depth) * (0.4 + 0.33 * sin(a * 30 + time));
     const size = 0.45 / (0.09 + depth);
-    c.fillStyle = i % 3 ? ice : gold;
+    c.fillStyle = i % 3 ? ice : jade;
     c.fillRect(sx, sy, size, size);
-    if (i % 53 === 0) gleam(c, sx, sy, 7 * size, gold);
+    if (i % 53 === 0) gleam(c, sx, sy, 7 * size, jade);
   }
   c.globalAlpha = 1;
   c.restore();
@@ -350,7 +376,7 @@ function eruption(c, age, count) {
   c.save();
   c.globalCompositeOperation = 'lighter';
   for (let k = 0; k < 3; k++) {
-    c.strokeStyle = [gold, ice, ivory][k];
+    c.strokeStyle = [jade, ice, ivory][k];
     c.lineWidth = 0.82 + k * 0.28;
     c.beginPath();
     for (let i = 0; i < 570; i++) {
@@ -363,7 +389,7 @@ function eruption(c, age, count) {
       c.moveTo(cos(curl) * d, sin(curl) * d);
       c.lineTo(cos(curl + 0.014) * (d + len), sin(curl + 0.014) * (d + len));
     }
-    c.globalAlpha = 0.6 * sin((PI * age) / 2.35);
+    c.globalAlpha = 0.32 * sin((PI * age) / 2.35);
     c.stroke();
   }
   c.restore();

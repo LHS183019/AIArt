@@ -30,13 +30,15 @@ test('神谕机可在减少动态下逐步操作，重置后恢复初始图案',
   await expect(page.getByRole('dialog')).toBeHidden();
 });
 
-test('三体轨迹可触摸、回看、复演和重置', async ({ browser, baseURL }) => {
+test('三体轨迹可触摸、回看、继续干预和重置', async ({ browser, baseURL }) => {
   const page = await browser.newPage({ baseURL, viewport: { width: 390, height: 844 }, hasTouch: true });
   await page.goto(url('unit3-07-three-body'));
   await expect(page.locator('h1')).toHaveText('三体轨迹');
   await page.touchscreen.tap(330, 414);
   const slider = page.getByRole('slider');
   await expect(slider).toBeVisible();
+  await page.waitForTimeout(620);
+  await page.locator('#pause').tap();
   await slider.focus();
   await page.keyboard.press('End');
   const end = await page.locator('#readout').innerText();
@@ -46,7 +48,9 @@ test('三体轨迹可触摸、回看、复演和重置', async ({ browser, baseU
   await page.keyboard.press('End');
   await expect(page.locator('#readout')).toHaveText(end);
   await page.locator('#pause').tap();
-  await expect.poll(async () => Number(await slider.inputValue())).toBeLessThan(1600);
+  await expect.poll(() => page.locator('#readout').innerText()).not.toBe(end);
+  await page.touchscreen.tap(95, 295);
+  await expect(page.locator('#readout')).toContainText(/第\s*2\s*次/);
   await page.locator('#reset').tap();
   await expect(slider).toBeHidden();
   await page.locator('nav a').first().tap();
