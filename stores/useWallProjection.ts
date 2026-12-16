@@ -1,9 +1,9 @@
 import { create } from 'zustand';
-import type { Exhibit } from '@/types';
+import type { MediaExhibit } from '@/types';
 import { startSoundtrack } from './projectionSoundtrack';
 
 interface Playback {
-  exhibit: Exhibit;
+  exhibit: MediaExhibit;
   startedAt: number;
   video?: HTMLVideoElement;
   soundtrack?: ReturnType<typeof startSoundtrack>;
@@ -24,7 +24,7 @@ export function stopProjection() {
 }
 
 // Start audio and video inside the orb click's user gesture.
-export function startProjection(exhibit: Exhibit) {
+export function startProjection(exhibit: MediaExhibit) {
   stopProjection();
   const startedAt = performance.now();
   if (exhibit.projectionArt) {
