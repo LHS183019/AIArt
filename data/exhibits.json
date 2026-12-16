@@ -293,6 +293,36 @@
           }
         ]
       }
+    },
+    {
+      "id": "unit3-06-oracle",
+      "title": "神谕机",
+      "position": [
+        18.8,
+        1.5,
+        1.6
+      ],
+      "type": "iframe",
+      "display": "popup",
+      "content": {
+        "url": "/mini-games/unit3/index.html?piece=6",
+        "description": "移动指针，看星尘结成纹样。轻点一次，留下一步。试着回到刚才的位置，它还会给出同一个回答吗？"
+      }
+    },
+    {
+      "id": "unit3-07-three-body",
+      "title": "三体轨迹",
+      "position": [
+        16.6,
+        1.5,
+        2.3
+      ],
+      "type": "iframe",
+      "display": "popup",
+      "content": {
+        "url": "/mini-games/unit3/index.html?piece=7",
+        "description": "轻点星空，稍稍挪动金色的星。空心圆沿原路前行。拖动时间轴，找出它们开始分离的那一刻。"
+      }
     }
   ]
 }

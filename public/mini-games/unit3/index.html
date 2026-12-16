@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>失控 · 神谕机</title>
+    <link rel="stylesheet" href="gallery.css" />
+  </head>
+  <body>
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <canvas id="stage" tabindex="0" aria-describedby="hint" aria-label="互动图像"></canvas>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 40 40" aria-hidden="true">
+          <path d="M2 30L14 12L24 27L34 5L14 12M8 22L32 35" opacity=".75" />
+          <circle cx="14" cy="12" r="3" fill="currentColor" />
+          <circle cx="34" cy="5" r="2" />
+          <circle cx="24" cy="27" r="1.5" fill="currentColor" />
+          <circle cx="2" cy="30" r="1" /></svg
+        >第三单元 <i></i> 失控
+      </div>
+      <nav aria-label="选择展品">
+        <a href="#6"><em>06</em>神谕机</a>
+        <a href="#7"><em>07</em>三体轨迹</a>
+      </nav>
+      <div class="tools">
+        <button id="about">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 4q5 -1 9 2q4 -3 9 -2v15q-5 -1 -9 2q-4 -3 -9 -2zM12 6v15" /></svg
+          >展签
+        </button>
+        <button id="full" aria-label="全屏" title="全屏">
+          <svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6" /></svg>
+        </button>
+      </div>
+    </header>
+    <section id="caption">
+      <div class="folio"><span id="number"></span><i></i><span id="phase"></span></div>
+      <h1></h1>
+      <p id="verse"></p>
+    </section>
+    <div id="timeline" hidden>
+      <div id="readout"></div>
+      <input id="seek" aria-label="推演时间轴" type="range" min="0" max="1600" value="0" />
+    </div>
+    <footer>
+      <div id="instruction">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 1L16 8L23 12L16 16L12 23L8 16L1 12L8 8Z" />
+          <circle cx="12" cy="12" r="2" fill="currentColor" /></svg
+        ><span id="hint"></span>
+      </div>
+      <div class="controls">
+        <button id="pause" aria-label="暂停" title="暂停">
+          <svg viewBox="0 0 24 24"><path d="M8 4V20M16 4V20" stroke-width="2.5" /></svg>
+        </button>
+        <button id="reset" aria-label="重置" title="重置">
+          <svg viewBox="0 0 24 24"><path d="M4 10a8.3 8.3 0 1 1 1 7M4 4v6h6" /></svg>
+        </button>
+      </div>
+    </footer>
+    <dialog aria-labelledby="label">
+      <form method="dialog"><button aria-label="关闭展签">×</button></form>
+      <small>第三单元　／　失控</small>
+      <h2 id="label"></h2>
+      <p id="note"></p>
+      <p id="method"></p>
+      <div id="keys">聚焦画面后用方向键移动，空格触发。按 P 暂停或继续，R 重置。</div>
+    </dialog>
+    <script src="art.js"></script>
+    <script src="gallery.js"></script>
+  </body>
+</html>
