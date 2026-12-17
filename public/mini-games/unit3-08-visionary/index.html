@@ -411,7 +411,91 @@
         display: none;
       }
     }
+    #collect {
+      border: 1px solid #bc655b88;
+      padding: 0 12px;
+      min-height: 34px;
+      color: #e6cec4;
+      background: #0c060799;
+      transition:
+        border-color 0.2s ease,
+        background 0.2s ease,
+        color 0.2s ease;
+    }
+    #collect:hover,
+    #collect:focus-visible {
+      border-color: #da7362;
+      background: #251011cc;
+      color: #ffdad0;
+    }
+    #collect-screen {
+      border-bottom: 1px solid #bc655b;
+      color: #ebb7a8;
+    }
+    #collect-screen:hover,
+    #collect-screen:focus-visible {
+      color: #ffddd3;
+      border-bottom-color: #ff9b87;
+    }
+    .ticket-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 12;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: #040406dc;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .ticket-card {
+      width: min(350px, 92vw);
+      background: #0b0708f7;
+      border: 1px solid #bc655b88;
+      box-shadow: 0 24px 64px #000d;
+      color: #e0dcd3;
+    }
+    .ticket-card img {
+      border: 1px solid #bc655b44;
+      background: #050506;
+    }
+    .ticket-card p {
+      font-size: 12.5px;
+      line-height: 1.72;
+      letter-spacing: 0.05em;
+      color: #d7cfc7;
+    }
+    .ticket-card .wallet-status {
+      font:
+        11px/1.5 Consolas,
+        monospace;
+      letter-spacing: 0.08em;
+      color: #df9d8f;
+    }
+    .ticket-card button {
+      border: 1px solid #da7362;
+      padding: 6px 20px;
+      min-height: 36px;
+      font-size: 13px;
+      letter-spacing: 0.16em;
+      background: #da736224;
+      color: #f0e4dc;
+    }
+    .ticket-card button:hover,
+    .ticket-card button:focus-visible {
+      background: #da7362;
+      color: #0b0607;
+    }
+    @media (max-width: 740px) {
+      #collect {
+        padding: 0 8px;
+        min-height: 30px;
+        font-size: 11px;
+      }
+    }
   </style>
+  <link rel="stylesheet" href="../ticket-result.css" />
   <body data-scene="intro">
     <canvas id="room" aria-label="镜室中的虚拟行走者"></canvas>
     <header>
@@ -423,7 +507,7 @@
         >失控 <i>08</i>
       </div>
       <div class="bar">
-        <button id="soft">减弱动态</button><button id="audio">声音 · 关</button
+        <button id="collect" type="button">留存镜影</button><button id="soft">减弱动态</button><button id="audio">声音 · 关</button
         ><button id="pause" hidden>暂停</button><button id="exit" hidden>退出</button>
       </div>
     </header>
@@ -435,7 +519,8 @@
         <p id="meta">8 × 8 米镜室　 /　 单人体验　 /　 3 分 10 秒</p>
         <button id="listen" aria-pressed="false">开启配乐与脚步回声</button>
         <div class="actions">
-          <button id="enter">进入镜室</button><button id="leave" hidden>返回入口</button>
+          <button id="enter">进入镜室</button><button id="leave" hidden>返回入口</button
+          ><button id="collect-screen" type="button" hidden>留存镜影票卡</button>
         </div>
         <p id="warning">
           含空间扭曲、震动与短促尖锐噪声。对声光敏感、有心脏病史、癫痫史或幽闭恐惧者请谨慎体验。可减弱动态，按
@@ -455,6 +540,14 @@
     </footer>
     <div id="fallback" hidden>
       镜室需要浏览器开启 WebGL 2。请在支持硬件加速的 Chrome 或 Edge 中打开此 HTML。
+    </div>
+    <div id="ticket-overlay" class="ticket-overlay" hidden>
+      <div class="ticket-card ticket-result" role="dialog" aria-modal="true" aria-label="过载的神视者纪念票卡">
+        <img id="ticket-img" alt="过载的神视者纪念票卡" />
+        <p id="ticket-desc"></p>
+        <div id="ticket-status" class="wallet-status" aria-live="polite"></div>
+        <button id="ticket-close" type="button">继续体验</button>
+      </div>
     </div>
     <script type="module" src="./main.js"></script>
   </body>

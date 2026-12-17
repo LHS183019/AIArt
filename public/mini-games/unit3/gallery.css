@@ -525,3 +525,104 @@ body[data-piece='7'] dialog {
 #stage {
   opacity: 0.88;
 }
+#collect {
+  border: 1px solid color-mix(in srgb, var(--gold) 52%, transparent);
+  background: #070a0e80;
+  padding: 0 13px;
+  min-height: 36px;
+  font-size: 13px;
+  gap: 7px;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease,
+    color 0.2s ease;
+}
+#collect svg {
+  width: 16px;
+  height: 16px;
+}
+#collect:hover,
+#collect:focus-visible {
+  border-color: var(--gold);
+  background: color-mix(in srgb, var(--gold) 14%, #070a0e);
+  color: var(--gold);
+}
+.ticket-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: #02050ad4;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+body[data-piece='7'] .ticket-overlay {
+  background: #0d0505da;
+}
+.ticket-card {
+  width: min(350px, 92vw);
+  background: #090e14f5;
+  border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
+  box-shadow: 0 24px 64px #000c;
+  color: var(--paper);
+}
+body[data-piece='7'] .ticket-card {
+  background: #140a09f5;
+}
+.ticket-card img {
+  border: 1px solid color-mix(in srgb, var(--gold) 28%, transparent);
+  background: #04070b;
+}
+.ticket-card p {
+  font-size: 12.5px;
+  line-height: 1.72;
+  letter-spacing: 0.05em;
+  color: var(--paper);
+}
+.ticket-card .wallet-status {
+  font:
+    11px/1.5 ui-monospace,
+    Consolas,
+    monospace;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+}
+.ticket-card button {
+  border: 1px solid var(--gold);
+  padding: 6px 20px;
+  min-height: 36px;
+  font-size: 13px;
+  letter-spacing: 0.16em;
+  background: color-mix(in srgb, var(--gold) 14%, transparent);
+  color: var(--paper);
+}
+.ticket-card button:hover,
+.ticket-card button:focus-visible {
+  background: var(--gold);
+  color: #05080c;
+}
+@media (max-width: 680px), (max-height: 560px) {
+  #collect {
+    padding: 0 9px;
+    min-height: 34px;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    gap: 5px;
+  }
+  #collect svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+@media (max-width: 355px) {
+  #collect-label {
+    display: none;
+  }
+  #collect {
+    min-width: 34px;
+    padding: 0;
+  }
+}

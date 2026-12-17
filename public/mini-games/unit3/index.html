@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>失控 · 神谕机</title>
     <link rel="stylesheet" href="gallery.css" />
+    <link rel="stylesheet" href="../ticket-result.css" />
   </head>
   <body>
     <canvas id="sky" aria-hidden="true"></canvas>
@@ -24,6 +25,11 @@
         <a href="#7"><em>07</em>三体轨迹</a>
       </nav>
       <div class="tools">
+        <button id="collect" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 3h14v18H5zM8 8h8M8 12h8M8 16h5" />
+          </svg><span id="collect-label">拓印神谕</span>
+        </button>
         <button id="about">
           <svg viewBox="0 0 24 24">
             <path d="M3 4q5 -1 9 2q4 -3 9 -2v15q-5 -1 -9 2q-4 -3 -9 -2zM12 6v15" /></svg
@@ -67,6 +73,14 @@
       <p id="method"></p>
       <div id="keys">聚焦画面后用方向键移动，空格触发。按 P 暂停或继续，R 重置。</div>
     </dialog>
+    <div id="ticket-overlay" class="ticket-overlay" hidden>
+      <div class="ticket-card ticket-result" role="dialog" aria-modal="true" aria-label="展品纪念票卡">
+        <img id="ticket-img" alt="展品纪念票卡" />
+        <p id="ticket-desc"></p>
+        <div id="ticket-status" class="wallet-status" aria-live="polite"></div>
+        <button id="ticket-close" type="button">继续观测</button>
+      </div>
+    </div>
     <script src="art.js"></script>
     <script src="gallery.js"></script>
   </body>

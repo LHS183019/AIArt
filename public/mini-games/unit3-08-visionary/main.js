@@ -111,13 +111,29 @@ let soft = preference.matches,
   previousPhase = -1;
 let avatar,
   past,
-  stress = 0;
+  stress = 0,
+  steps = 0,
+  ticketOpen = false,
+  creationId = null,
+  endSnapshot = null;
+const phaseNames = ['迟映', '附着', '裂变', '暗影'];
+const ticketOverlay = $('#ticket-overlay'),
+  ticketImg = $('#ticket-img'),
+  ticketDesc = $('#ticket-desc'),
+  ticketStatus = $('#ticket-status'),
+  ticketClose = $('#ticket-close'),
+  collectBtn = $('#collect'),
+  collectScreenBtn = $('#collect-screen');
 const pressed = new Set();
 const joy = { x: 0, z: 0 };
+function currentPhaseIndex() {
+  const n = Math.floor(elapsed);
+  return n < 30 ? 0 : n < 45 ? 1 : cueTime() < 180 ? 2 : 3;
+}
 function reset() {
   avatar = { x: -0.82, z: 1.47, yaw: Math.PI, stride: 0, pace: 0, time: 0 };
   past = [{ ...avatar }];
-  elapsed = stress = 0;
+  elapsed = stress = steps = 0;
   previousPhase = -1;
 }
 function clearInput() {
@@ -170,6 +186,7 @@ function advance(dt) {
   p.stride += dist * 4.83;
   p.pace += (Math.min(1, dist / (dt * 1.61 || 1)) - p.pace) * (1 - Math.exp(-dt * 16));
   if (beat !== Math.floor((p.stride + 1.57) / Math.PI)) {
+    steps++;
     stepSound(p.x / 4);
     stress = 1;
   }
@@ -333,8 +350,188 @@ function labels() {
   audioButton.textContent = sound ? '声音 · 开' : '声音 · 关';
   U.soften.value = +soft;
 }
+function captureRoomFrame() {
+  paint();
+  const snap = document.createElement('canvas');
+  snap.width = 308;
+  snap.height = 276;
+  const g = snap.getContext('2d');
+  g.fillStyle = '#050506';
+  g.fillRect(0, 0, snap.width, snap.height);
+  if (canvas.width > 0 && canvas.height > 0) {
+    const sc = Math.max(snap.width / canvas.width, snap.height / canvas.height);
+    const sw = snap.width / sc,
+      sh = snap.height / sc;
+    g.drawImage(canvas, (canvas.width - sw) / 2, (canvas.height - sh) / 2, sw, sh, 0, 0, snap.width, snap.height);
+  }
+  return snap;
+}
+function renderTicketCard(snap) {
+  const card = document.createElement('canvas');
+  card.width = 360;
+  card.height = 480;
+  const g = card.getContext('2d');
+
+  g.fillStyle = '#050506';
+  g.fillRect(0, 0, 360, 480);
+
+  g.strokeStyle = 'rgba(188, 101, 91, 0.48)';
+  g.lineWidth = 1;
+  g.strokeRect(14, 14, 332, 452);
+
+  const wx = 26,
+    wy = 26,
+    ww = 308,
+    wh = 276;
+  g.drawImage(snap.frame, wx, wy, ww, wh);
+  g.strokeStyle = 'rgba(188, 101, 91, 0.36)';
+  g.strokeRect(wx, wy, ww, wh);
+
+  // Eye-and-iris mirror emblem divider
+  g.strokeStyle = 'rgba(188, 101, 91, 0.38)';
+  g.lineWidth = 0.9;
+  g.beginPath();
+  g.moveTo(46, 330);
+  g.lineTo(156, 330);
+  g.moveTo(204, 330);
+  g.lineTo(314, 330);
+  g.stroke();
+
+  g.strokeStyle = '#da7362';
+  g.lineWidth = 1.1;
+  g.beginPath();
+  g.moveTo(164, 330);
+  g.quadraticCurveTo(180, 319, 196, 330);
+  g.quadraticCurveTo(180, 341, 164, 330);
+  g.stroke();
+  g.beginPath();
+  g.arc(180, 330, 4.5, 0, Math.PI * 2);
+  g.stroke();
+  g.fillStyle = '#b54133';
+  g.beginPath();
+  g.arc(180, 330, 1.8, 0, Math.PI * 2);
+  g.fill();
+
+  const phaseName = phaseNames[snap.phaseIndex] || '迟映';
+  g.textAlign = 'center';
+  g.fillStyle = '#e8e2d8';
+  g.font = '400 20px "Songti SC", SimSun, Georgia, serif';
+  g.fillText('08 · 过载的神视者', 180, 368);
+
+  g.fillStyle = '#df9d8f';
+  g.font = '11px Consolas, monospace';
+  const telemetry =
+    snap.mode === 'intro'
+      ? '镜室入口 · 8×8m 递归镜室'
+      : `${phaseName}阶段 · ${clock(snap.elapsed)} / ${clock(duration)} · ${snap.steps} 步`;
+  g.fillText(telemetry, 180, 396);
+
+  g.fillStyle = 'rgba(224, 220, 211, 0.68)';
+  g.font = '11px Consolas, monospace';
+  g.fillText(`足迹 (${snap.x.toFixed(1)}m, ${snap.z.toFixed(1)}m) · 镜像延迟 1.6s`, 180, 420);
+
+  g.fillStyle = 'rgba(224, 220, 211, 0.42)';
+  g.font = '9.5px Consolas, monospace';
+  g.fillText('UNIT 03 · OVERLOADED VISIONARY', 180, 448);
+
+  return card.toDataURL('image/png');
+}
+function closeTicket(restoreFocus = false) {
+  if (!ticketOverlay.hidden) ticketOverlay.hidden = true;
+  ticketOpen = false;
+  creationId = null;
+  last = performance.now();
+  if (ac && sound && state === 'run') {
+    master.gain.setTargetAtTime(0.34, ac.currentTime, 0.16);
+  }
+  if (restoreFocus) {
+    if (state === 'run') canvas.focus({ preventScroll: true });
+    else collectBtn.focus({ preventScroll: true });
+  }
+}
+function collectTicket() {
+  const useEnd = state === 'end' && endSnapshot !== null;
+  const snap = useEnd
+    ? endSnapshot
+    : {
+        frame: captureRoomFrame(),
+        elapsed,
+        phaseIndex: currentPhaseIndex(),
+        x: avatar.x,
+        z: avatar.z,
+        steps,
+        mode: state,
+      };
+  const phaseName = phaseNames[snap.phaseIndex] || '迟映';
+  if (!creationId) {
+    creationId =
+      globalThis.crypto?.randomUUID?.() ?? `unit3-08-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  }
+  const imageUrl = renderTicketCard(snap);
+  let title, description;
+  if (snap.mode === 'intro') {
+    title = '过载的神视者 · 镜室入口';
+    description = '第三单元「失控」《过载的神视者》镜室印记。8 × 8 米递归镜室入口，往前走几步再停下，看镜子里的人何时停下。';
+  } else if (snap.mode === 'end') {
+    title = `过载的神视者 · ${phaseName}`;
+    description = `第三单元「失控」《过载的神视者》镜室纪实。历时 ${clock(snap.elapsed)}，共走 ${snap.steps} 步，停驻于 (${snap.x.toFixed(1)}m, ${snap.z.toFixed(1)}m)——你已经离开，镜子还记得你的最后一步。`;
+  } else {
+    title = `过载的神视者 · ${phaseName}`;
+    description = `第三单元「失控」《过载的神视者》镜影切片。于 ${clock(snap.elapsed)}（${phaseName}阶段）行至 (${snap.x.toFixed(1)}m, ${snap.z.toFixed(1)}m)，镜中倒影仍以 1.6 秒延迟独自前行。`;
+  }
+
+  clearInput();
+  ticketOpen = true;
+  if (ac && sound && state === 'run') {
+    master.gain.setTargetAtTime(0, ac.currentTime, 0.08);
+  }
+  ticketImg.src = imageUrl;
+  ticketImg.alt = `${title} 纪念票卡`;
+  ticketDesc.textContent = description;
+  ticketStatus.textContent = window.parent !== window ? '正在收入票夹…' : '本地预览已生成票卡';
+  ticketOverlay.hidden = false;
+  ticketClose.focus({ preventScroll: true });
+
+  if (window.parent !== window) {
+    const ticket = {
+      id: creationId,
+      title,
+      issuedAt: new Date().toISOString(),
+      description,
+      imageUrl,
+    };
+    window.parent.postMessage({ type: 'exhibition:ticket', ticket }, window.location.origin);
+  }
+}
+window.addEventListener('message', (event) => {
+  if (event.origin !== window.location.origin || event.source !== window.parent) return;
+  const data = event.data;
+  if (data && data.type === 'exhibition:ticket-result' && data.id === creationId) {
+    if (data.accepted) {
+      ticketStatus.textContent = data.persisted ? '已收入我的票夹' : '已暂存至当前页面票夹';
+    } else if (data.reason === 'duplicate') {
+      ticketStatus.textContent = '该次镜影票卡已在票夹中';
+    } else {
+      ticketStatus.textContent = '未能收入票夹，请重试';
+    }
+  }
+});
 const initial = ['过载的神视者', '往前走几步，然后停下。<br>看镜子里的人何时停下。', '进入镜室'];
 function setState(value) {
+  if (value === 'end') {
+    endSnapshot = {
+      frame: captureRoomFrame(),
+      elapsed,
+      phaseIndex: currentPhaseIndex(),
+      x: avatar.x,
+      z: avatar.z,
+      steps,
+      mode: 'end',
+    };
+  } else if (value === 'intro') {
+    endSnapshot = null;
+  }
+  closeTicket(false);
   state = value;
   clearInput();
   const live = value === 'run',
@@ -345,6 +542,7 @@ function setState(value) {
   for (const id of ['#pad', '#pause', '#exit']) $(id).hidden = !live;
   $('#listen').hidden = !intro;
   $('#leave').hidden = intro;
+  collectScreenBtn.hidden = intro;
   $('#warning').hidden = !intro;
   $('#meta').hidden = !intro;
   if (!live) {
@@ -369,12 +567,18 @@ function setState(value) {
   paint();
 }
 function start() {
+  endSnapshot = null;
   reset();
   setState('run');
 }
 $('#enter').onclick = () => (state === 'pause' ? setState('run') : start());
 $('#exit').onclick = $('#leave').onclick = () => setState('intro');
 $('#pause').onclick = () => setState('pause');
+collectBtn.onclick = collectScreenBtn.onclick = collectTicket;
+ticketClose.onclick = () => closeTicket(true);
+ticketOverlay.addEventListener('click', (e) => {
+  if (e.target === ticketOverlay) closeTicket(true);
+});
 $('#soft').onclick = () => {
   soft = !soft;
   labels();
@@ -387,6 +591,13 @@ $('#listen').onclick = audioButton.onclick = () => {
   labels();
 };
 function key(e) {
+  if (ticketOpen) {
+    if (e.key === 'Escape' && !e.repeat) {
+      e.preventDefault();
+      closeTicket(true);
+    }
+    return;
+  }
   if (e.key === 'Escape' && !e.repeat) {
     if (state === 'run' || state === 'pause') e.preventDefault();
     if (state === 'run') setState('pause');
@@ -467,7 +678,7 @@ function paint() {
   renderer.render(shell, flat);
 }
 function loop(now) {
-  if (state === 'run' && !document.hidden) {
+  if (state === 'run' && !document.hidden && !ticketOpen) {
     let dt = Math.max(0, (now - last) * 0.001);
     last = now;
     while (dt > 0 && elapsed < duration) {
@@ -482,6 +693,9 @@ function loop(now) {
   }
   requestAnimationFrame(loop);
 }
+addEventListener('pagehide', () => {
+  silence();
+});
 addEventListener('resize', () => {
   resize();
   paint();
