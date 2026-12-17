@@ -1,9 +1,10 @@
-import { Suspense, useRef, type ComponentRef, type RefObject } from 'react';
+import { Suspense, useEffect, useMemo, useRef, type ComponentRef, type RefObject } from 'react';
 import { Line, useTexture } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
-import { MathUtils, SRGBColorSpace, Vector3, type Camera, type GridHelper, type Group, type MeshBasicMaterial } from 'three';
+import { DoubleSide, MathUtils, Shape, ShapeGeometry, SRGBColorSpace, Vector3, type Camera, type GridHelper, type Group, type MeshBasicMaterial } from 'three';
 import { layout } from '@/data';
 import { useExhibitionStore } from '@/stores/useExhibitionStore';
+import { EXHIBITION_ZONES, ZONE_THRESHOLD_LINES } from './exhibitionZones';
 import OverviewExhibitLabels from './OverviewExhibitLabels';
 import { walls } from './walls';
 
@@ -21,6 +22,78 @@ for (const { start, end, height } of walls) {
   }
 }
 const wallVerticals = Array.from(jambs.values()).flat();
+
+const zoneThresholdPoints = ZONE_THRESHOLD_LINES.flatMap(([a, b]) => [
+  new Vector3(a[0], 0.02, a[1]), new Vector3(b[0], 0.02, b[1]),
+]);
+
+function UnitZoneOverlays({ overview }: { overview: RefObject<number> }) {
+  const materials = useRef<(MeshBasicMaterial | null)[]>([]);
+  const thresholdLine = useRef<ComponentRef<typeof Line>>(null);
+
+  const geometries = useMemo(() => EXHIBITION_ZONES.map((zone) => {
+    const shape = new Shape();
+    zone.polygon.forEach(([x, z], idx) => {
+      if (idx === 0) shape.moveTo(x, z);
+      else shape.lineTo(x, z);
+    });
+    shape.closePath();
+    return new ShapeGeometry(shape);
+  }), []);
+
+  useEffect(() => () => { geometries.forEach((g) => g.dispose()); }, [geometries]);
+
+  useFrame(() => {
+    const alpha = MathUtils.smoothstep(overview.current, 0.35, 0.94);
+    for (const mat of materials.current) {
+      if (mat) mat.opacity = 0.20 * alpha;
+    }
+    if (thresholdLine.current) {
+      thresholdLine.current.material.opacity = 0.65 * alpha;
+    }
+  });
+
+  return (
+    <group name="unit-zone-overlays">
+      {EXHIBITION_ZONES.map((zone, idx) => (
+        <mesh
+          key={zone.id}
+          name={`zone-fill-${zone.id}`}
+          geometry={geometries[idx]}
+          position-y={-0.02}
+          rotation-x={Math.PI / 2}
+          renderOrder={2}
+        >
+          <meshBasicMaterial
+            ref={(el) => { materials.current[idx] = el; }}
+            color={zone.fillColor}
+            transparent
+            opacity={0}
+            depthWrite={false}
+            toneMapped={false}
+            side={DoubleSide}
+          />
+        </mesh>
+      ))}
+      <Line
+        ref={thresholdLine}
+        name="zone-thresholds"
+        segments
+        points={zoneThresholdPoints}
+        color="#d8e0ec"
+        lineWidth={1.3}
+        dashed
+        dashSize={0.38}
+        gapSize={0.28}
+        transparent
+        opacity={0}
+        depthWrite={false}
+        toneMapped={false}
+        renderOrder={4}
+      />
+    </group>
+  );
+}
 
 function FloorplanImage({ overview }: { overview: RefObject<number> }) {
   const texture = useTexture(layout.floorplan);
@@ -87,7 +160,8 @@ export default function DebugFloorplan({ player, overview }: { player: Camera; o
   return (
     <group ref={group} name="debug-floorplan" visible={false}>
       <Suspense fallback={null}><FloorplanImage overview={overview} /></Suspense>
-      <gridHelper ref={grid} name="one-meter-grid" args={[gridSize, gridSize, '#8f9da8', '#67747f']} renderOrder={2}
+      <UnitZoneOverlays overview={overview} />
+      <gridHelper ref={grid} name="one-meter-grid" args={[gridSize, gridSize, '#8f9da8', '#67747f']} renderOrder={3}
         material-transparent material-opacity={0} material-depthWrite={false} />
       <Line ref={feet} name="wall-feet" segments points={wallFeet} color="white" lineWidth={1.4}
         transparent opacity={0} depthWrite={false} toneMapped={false} renderOrder={3} />

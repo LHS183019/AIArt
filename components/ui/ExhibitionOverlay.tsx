@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { useExhibitionStore } from '@/stores/useExhibitionStore';
 import { exhibitionCopy } from '@/content/exhibition';
 import { exhibits } from '@/data';
+import UnitZoneWhisper from './UnitZoneWhisper';
 
 const workshop = exhibits.find((exhibit) => exhibit.display === 'scene');
 const book = exhibits.find((exhibit) => exhibit.display === 'book');
@@ -23,6 +24,7 @@ export default function ExhibitionOverlay() {
   const enterInstallation = useExhibitionStore((state) => state.enterInstallation);
   const setInstallationPhase = useExhibitionStore((state) => state.setInstallationPhase);
   const aimingAtExhibit = useExhibitionStore((state) => state.aimedExhibitId !== null);
+  const currentZoneId = useExhibitionStore((state) => state.currentZoneId);
   const openExhibit = useExhibitionStore((state) => state.openExhibit);
   const requestWalk = useExhibitionStore((state) => state.requestWalk);
   const walkReady = useExhibitionStore((state) => state.walkRequestHandler !== null);
@@ -47,6 +49,7 @@ export default function ExhibitionOverlay() {
           onClick={() => enterInstallation(workshop.id)}>操作《{workshop.title}》</button>}
         <p className="walk-status" role="status">{walkReady ? '' : '展馆加载中…'}</p>
       </section>
+      <UnitZoneWhisper visible={roamingView && !presenting && !debug && !exitPending && !resuming} />
       {showAim && (
         <span className={`crosshair${showHand ? ' crosshair--hand' : ''}${cursor === 'grabbing' ? ' crosshair--grabbing' : ''}`} aria-hidden="true">
           {showHand && <svg viewBox="0 0 24 24" width="21" height="21" focusable="false">
@@ -60,7 +63,7 @@ export default function ExhibitionOverlay() {
           if (useExhibitionStore.getState().resumeAfterInstallation) requestWalk();
         }} aria-label="退出装置操作">×</button>}
       <footer className="exhibition-footer" hidden={presenting || exitPending || resuming}>
-        {roamingView ? <p className="walk-hint">{debug ? '悬停光点查看名称和路线　·　松开 Tab 返回' : <><kbd>Tab</kbd> 地图　　<kbd>Esc</kbd> 暂停</>}</p> : <details className="walk-help">
+        {roamingView ? <p className="walk-hint">{debug ? '悬停光点查看名称和路线　·　松开 Tab 返回' : <><kbd>Tab</kbd> 地图{currentZoneId && <>　　<kbd>I</kbd> 导言</>}　　<kbd>Esc</kbd> 暂停</>}</p> : <details className="walk-help">
           <summary>操作说明</summary>
           <dl><div><dt>W A S D</dt><dd>移动</dd></div><div><dt>鼠标</dt><dd>环视 · 点击光球查看展品</dd></div><div><dt>Esc</dt><dd>暂停漫游</dd></div><div><dt>Tab</dt><dd>按住俯视 · 松开返回</dd></div></dl>
         </details>}

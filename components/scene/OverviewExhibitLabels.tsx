@@ -6,6 +6,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { MathUtils, Vector3, type Camera } from 'three';
 import { exhibits, layout } from '@/data';
 import type { Position2 } from '@/types';
+import { EXHIBITION_ZONES } from './exhibitionZones';
 import { overviewRoute } from './overviewRoute';
 
 const screenOrigin = (): [number, number] => [0, 0];
@@ -64,7 +65,27 @@ export default function OverviewExhibitLabels({ player, overview }: { player: Ca
       if (p.moved && distance < nearest) { nearest = distance; focus = i; }
     });
 
-    const layer = root.querySelector('g')!;
+    // Project unit zone architectural headers & north-wall brackets
+    const zoneGroups = root.querySelectorAll<SVGGElement>('[data-zone-header]');
+    EXHIBITION_ZONES.forEach((zone, i) => {
+      const zg = zoneGroups[i];
+      if (!zg) return;
+      const [x1, yWall] = screen(zone.labelSpan[0], -4.25);
+      const [x2] = screen(zone.labelSpan[1], -4.25);
+      const midX = (x1 + x2) / 2;
+      const tickTop = yWall - 14;
+      const bracket = zg.querySelector('path');
+      const labelEl = zg.querySelector('text');
+      if (bracket) {
+        bracket.setAttribute('d', `M${x1.toFixed(1)} ${yWall.toFixed(1)} V${tickTop.toFixed(1)} H${x2.toFixed(1)} V${yWall.toFixed(1)}`);
+      }
+      if (labelEl) {
+        labelEl.setAttribute('x', midX.toFixed(1));
+        labelEl.setAttribute('y', (tickTop - 16).toFixed(1));
+      }
+    });
+
+    const layer = root.querySelector('[data-hover-layer]')!;
     const label = layer.querySelector('text')!;
     if (focus < 0) {
       layer.setAttribute('visibility', 'hidden');
@@ -93,10 +114,28 @@ export default function OverviewExhibitLabels({ player, overview }: { player: Ca
 
   return <Html calculatePosition={screenOrigin} onOcclude={ignoreOriginOcclusion} pointerEvents="none">
     <svg ref={svg} width={size.width} height={size.height} style={{ display: 'block', pointerEvents: 'none', opacity: 0 }}>
+      {EXHIBITION_ZONES.map((zone) => (
+        <g key={zone.id} data-zone-header={zone.id}>
+          <path fill="none" stroke={zone.accentColor} strokeOpacity={0.72} strokeWidth={1.15} />
+          <text
+            fill={zone.accentColor}
+            stroke="#050608"
+            strokeWidth={3.5}
+            paintOrder="stroke"
+            fontSize={13}
+            letterSpacing="0.14em"
+            fontFamily="Songti SC, STSong, Noto Serif SC, Georgia, serif"
+            textAnchor="middle"
+            dominantBaseline="central"
+          >
+            {zone.number}　{zone.title}
+          </text>
+        </g>
+      ))}
       {targets.map(({ id, width }) => width
         ? <path key={id} data-map-point={id} stroke="white" strokeWidth={4} />
         : <circle key={id} data-map-point={id} fill="white" r={2.1} />)}
-      <g visibility="hidden">
+      <g data-hover-layer="" visibility="hidden">
         <polyline stroke="white" strokeWidth={1.6} strokeDasharray="4 5" strokeLinecap="round" fill="none" />
         <circle stroke="white" strokeWidth={1.2} fill="none" r={7} />
         <text fill="white" stroke="black" strokeWidth={3} paintOrder="stroke"
