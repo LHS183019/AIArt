@@ -1,3 +1,4 @@
+import { publicUrl } from '@/lib/publicUrl';
 import Link from 'next/link';
 import { exhibitionCopy } from '@/content/exhibition';
 import './entrance.css';
@@ -16,13 +17,13 @@ export default function HomePage() {
           <div className="cover-aura" />
           <div className="cover-triptych">
             <div className="cover-panel cover-panel-1" data-drift="58">
-              <img className="cover-panel-img" src="/images/cover-relic-litho.jpg" alt="" decoding="async" />
+              <img className="cover-panel-img" src={publicUrl('/images/cover-relic-litho.jpg')} alt="" decoding="async" />
             </div>
             <div className="cover-panel cover-panel-2" data-drift="-76">
-              <img className="cover-panel-img" src="/images/cover-relic-litho.jpg" alt="" decoding="async" />
+              <img className="cover-panel-img" src={publicUrl('/images/cover-relic-litho.jpg')} alt="" decoding="async" />
             </div>
             <div className="cover-panel cover-panel-3" data-drift="96">
-              <img className="cover-panel-img" src="/images/cover-relic-litho.jpg" alt="" decoding="async" />
+              <img className="cover-panel-img" src={publicUrl('/images/cover-relic-litho.jpg')} alt="" decoding="async" />
             </div>
           </div>
         </div>
@@ -141,10 +142,10 @@ export default function HomePage() {
             </g>
           </svg>
           <div className="team-birds-layer team-birds-far" data-drift="-85">
-            <img className="team-birds-img" src="/images/team-birds-far.jpg" alt="" decoding="async" />
+            <img className="team-birds-img" src={publicUrl('/images/team-birds-far.jpg')} alt="" decoding="async" />
           </div>
           <div className="team-birds-layer team-birds-near" data-drift="-175">
-            <img className="team-birds-img" src="/images/team-birds-near.jpg" alt="" decoding="async" />
+            <img className="team-birds-img" src={publicUrl('/images/team-birds-near.jpg')} alt="" decoding="async" />
           </div>
         </div>
         <div className="team-introduction" data-reveal>

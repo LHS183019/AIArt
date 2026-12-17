@@ -1,5 +1,6 @@
 'use client';
 
+import { publicUrl } from '@/lib/publicUrl';
 import { AnimatePresence, LayoutGroup, motion, useAnimationControls, useReducedMotion } from 'framer-motion';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
@@ -294,7 +295,7 @@ export default function TicketWallet() {
     };
     const onKey = (event: KeyboardEvent) => {
       if (event.code === 'KeyB' && !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey &&
-        location.pathname === '/exhibition' && document.pointerLockElement && !useExhibitionStore.getState().isWalletClosing) {
+        location.pathname.replace(/\/$/, '') === publicUrl('/exhibition') && document.pointerLockElement && !useExhibitionStore.getState().isWalletClosing) {
         event.preventDefault(); useExhibitionStore.getState().openWallet();
       }
     };
