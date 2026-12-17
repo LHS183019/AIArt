@@ -26,13 +26,23 @@ export const stages = [
       {"id":"M06","name":"汞","meaning":"流动、智性、转换","description":"液态银白、高反射感","detail":"☿ 水星"},
       {"id":"M07","name":"银","meaning":"直觉、映照、内省","description":"冷白、柔和反光","detail":"☽ 月亮"}
     ] },
-  { key: 'sigilShape', phase: 'sigil', title: '元素', english: 'Element', guide: '选一种元素，刻在印上。',
+  { key: 'sigilShape', phase: 'sigil', title: '印形', english: 'Sigil', guide: '选择要刻下的印形。',
     options: [
       { id: 'E01', name: '火', meaning: '意志、热情、转化', description: '尖端向上的三角形。', detail: '五芒星右下角' },
       { id: 'E02', name: '水', meaning: '情感、直觉、流动', description: '尖端向下的三角形。', detail: '五芒星右上角' },
       { id: 'E03', name: '风', meaning: '思维、交流、自由', description: '一横穿过正三角形。', detail: '五芒星左上角' },
       { id: 'E04', name: '土', meaning: '物质、安定、生长', description: '一横穿过倒三角形。', detail: '五芒星左下角' },
-      { id: 'E05', name: '灵', meaning: '精神、超越、联结', description: '八根轮辐汇于圆心。', detail: '五芒星顶角' }
+      { id: 'E05', name: '灵', meaning: '精神、超越、联结', description: '八根轮辐汇于圆心。', detail: '五芒星顶角' },
+      // 《生命之树三十二条智慧路径》表 3。同一印形可对应多条路径。
+      { id: 'K10', name: '王国', meaning: '王国', description: '两条斜线在圆心交叉。', detail: '10 Malkuth' },
+      { id: 'P01', name: '土星', meaning: '领会、世界', description: '十字下方伸出弯钩。', detail: '03 Binah · 32 Tav' },
+      { id: 'P02', name: '木星', meaning: '仁慈、命运之轮', description: '弧线向左下折回，接入十字。', detail: '04 Chesed · 21 Kaph' },
+      { id: 'P03', name: '火星', meaning: '力量、高塔', description: '箭头从圆周指向右上方。', detail: '05 Geburah · 27 Peh' },
+      { id: 'P04', name: '太阳', meaning: '美、太阳', description: '圆心一点。', detail: '06 Tiphereth · 30 Resh' },
+      { id: 'P05', name: '金星', meaning: '胜利、女帝', description: '圆下悬着十字。', detail: '07 Netzach · 14 Daleth' },
+      { id: 'P06', name: '水星', meaning: '宏伟、魔法师', description: '上弧、中圆、下十字。', detail: '08 Hod · 12 Beth' },
+      { id: 'P07', name: '月亮', meaning: '根基、女祭司', description: '向左开口的弯月。', detail: '09 Yesod · 13 Gimel' },
+      { id: 'G03', name: '玫瑰十字', label: '玫瑰', meaning: '玫瑰十字', description: '圆环围绕十字的交点。', detail: '《仪式魔法全书》下册，第 339 页' }
     ] }
 ];
 
@@ -116,6 +126,16 @@ const glyphs = {
   E03: upright + '<path d="M-32 -8H32"/>',
   E04: inverted + '<path d="M-32 8H32"/>',
   E05: '<circle r="46"/><path d="M0 -46V46M-46 0H46M-32.53 -32.53 32.53 32.53M-32.53 32.53 32.53 -32.53"/>',
+  K10: '<circle r="45"/><path d="M-31.82 -31.82L31.82 31.82M31.82 -31.82L-31.82 31.82"/>',
+  P01: '<path d="M-19 -49V28M-38 -30H0M-19 6C10 -30 43 -8 19 22Q1 48 29 48"/>',
+  P02: '<path d="M-40 -19C-42 -55 16 -49 -13 -13L-42 13H40M17 -43V44"/>',
+  P03: '<circle cx="-11" cy="11" r="31"/><path d="M11 -11 42 -42M12 -42H42V-12"/>',
+  P04: '<circle r="44"/><circle r="3" fill="currentColor" stroke="none"/>',
+  P05: '<circle cy="-15" r="30"/><path d="M0 15V48M-19 32H19"/>',
+  P06: '<circle cy="-4" r="24"/><path d="M-23 -48C-23 -21.33 23 -21.33 23 -48M0 20V50M-17 35H17"/>',
+  P07: '<path d="M-19 -46A47 47 0 0 1 -19 46Q30 0 -19 -46Z"/>',
+  G03: '<path d="M0 -52V52M-37 -15H37"/><circle cy="-15" r="19"/>',
+  // Retained for old wallet sheets.
   G01: [
     '<path d="M0 -36 21 29 -34 -11H34L-21 29Z"/>',
     '<circle cy="-48" r="6"/><path d="M0 -54v12M-6 -48H6M-4 -52l8 8M4 -52l-8 8"/>',
@@ -135,7 +155,6 @@ const glyphs = {
     '<circle cx="-42" cy="23" r="4"/><path d="M-46 15a4 4 0 0 0 8 0M-42 27v6M-46 30h8"/>',
     '<circle cx="-44" cy="-22" r="4.5"/><path d="M-41 -25l6 -6M-41 -31h6v6"/>',
   ].join(''),
-  G03: '<path d="M0 -52V52M-37 -15H37"/><circle cy="-15" r="19"/>',
   G04: '<path d="M-2 -53h4v13h10v4H2v27h-4v-27h-10v-4h10Z"/>' +
     '<path d="M0 -12 40 51H-40ZM0 1 28 44H-28Z"/>',
   G05: [
@@ -156,7 +175,6 @@ const glyphs = {
 const legacySigils = [
   { id: 'G01', name: '元素五芒星', label: '五芒' },
   { id: 'G02', name: '行星六芒星', label: '六芒' },
-  { id: 'G03', name: '玫瑰十字', label: '玫瑰' },
   { id: 'G04', name: '十字与三角形', label: '三角' },
   { id: 'G05', name: '太阳徽章', label: '太阳' },
   { id: 'G06', name: '迪伊七统护符', label: '七统' },
@@ -197,7 +215,7 @@ function emblem(selection, engraving) {
     });
   }
   return `<path d="${boundaries[boundary.id]}" fill="none" stroke="${color.detail}" stroke-width="1.6"/>
-    <g transform="scale(1.42)" fill="none" stroke="${ink}" stroke-linejoin="round" stroke-width="1.65">${glyph}</g>
+    <g transform="scale(1.42)" fill="none" color="${ink}" stroke="${ink}" stroke-linejoin="round" stroke-width="1.65">${glyph}</g>
     ${legacyGlyphs[sigil.id] ? `<circle r="2.2" fill="${ink}"/>` : ''}`;
 }
 

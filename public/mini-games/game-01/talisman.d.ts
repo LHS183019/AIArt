@@ -3,8 +3,9 @@ export type PaperShape = 'B01' | 'B02' | 'B03' | 'B04' | 'B05';
 export type SigilMaterial = 'M01' | 'M02' | 'M03' | 'M04' | 'M05' | 'M06' | 'M07';
 export const screenInks: Record<SigilMaterial, string>;
 type ElementSigil = 'E01' | 'E02' | 'E03' | 'E04' | 'E05';
-type EarlierSigil = 'G01' | 'G02' | 'G03' | 'G04' | 'G05' | 'G06' | 'F01' | 'F02' | 'F03' | 'F04' | 'F05' | 'F06';
-export type SigilShape = ElementSigil | EarlierSigil;
+type PlanetSigil = 'P01' | 'P02' | 'P03' | 'P04' | 'P05' | 'P06' | 'P07';
+type EarlierSigil = 'G01' | 'G02' | 'G04' | 'G05' | 'G06' | 'F01' | 'F02' | 'F03' | 'F04' | 'F05' | 'F06';
+export type SigilShape = ElementSigil | 'K10' | PlanetSigil | 'G03' | EarlierSigil;
 export interface TalismanSelection { paperColor: PaperColor; paperShape: PaperShape; sigilMaterial: SigilMaterial; sigilShape: SigilShape }
 export type TalismanResult = Readonly<TalismanSelection & { id: string; issuedAt: string }>;
 export type TalismanPhase = 'idle' | 'color' | 'paper' | 'material' | 'sigil' | 'sealing' | 'printing' | 'complete';

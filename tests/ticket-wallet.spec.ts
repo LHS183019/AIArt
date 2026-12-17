@@ -25,6 +25,31 @@ async function openWallet(page: Page) {
   await expect(page.locator('.ticket-wallet')).toHaveAttribute('data-phase', 'open');
 }
 
+test('普通展品抽出后不显示重命名，竖幅票图在桌面和手机上完整展开', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/exhibition');
+  await expect(page.locator('#wallet-entry')).toBeVisible();
+  const imageUrl = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800"><rect width="600" height="800" fill="white"/></svg>');
+  await receive(page, { ...ticket(0), imageUrl, description: '观星。'.repeat(18) });
+  await openWallet(page);
+  await page.locator('.wallet-pockets .ticket-card').click({ position: { x: 45, y: 20 } });
+  const detail = page.locator('.ticket-card--expanded');
+  await expect(detail).toBeVisible();
+  await expect(detail.getByRole('button', { name: '重命名' })).toHaveCount(0);
+  await expect(detail.getByText('观星', { exact: true })).toHaveCount(1);
+  const image = detail.locator('img');
+  await expect(image).toHaveCSS('object-fit', 'contain');
+  for (const width of [1280, 375]) {
+    await page.setViewportSize({ width, height: 720 });
+    await expect(detail).toBeInViewport({ ratio: 1 });
+    const bounds = await image.boundingBox();
+    expect(Math.min(bounds!.width, bounds!.height * 0.75)).toBeGreaterThan(270);
+    expect(await detail.evaluate(el => el.scrollHeight <= el.clientHeight)).toBe(true);
+  }
+  await image.click();
+  await expect(detail).toHaveCount(0);
+});
+
 test('清空快捷键仅在票夹内生效，可取消，确认后不影响其他数据或其他标签页的后续收票', async ({ page, context }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/exhibition');

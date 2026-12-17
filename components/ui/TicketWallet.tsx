@@ -40,10 +40,10 @@ function TicketRune({ ticket }: { ticket: WalletTicket }) {
 function CardFace({ ticket, newest, expanded = false }: { ticket: WalletTicket; newest: boolean; expanded?: boolean }) {
   if (expanded && ticket.artworkKind === 'talisman-v1') return <TicketRune ticket={ticket}/>;
   return <>
-    <div className="ticket-card-top"><span className="ticket-card-title">{ticket.title}</span>{newest && <span className="ticket-new">新入藏</span>}<span className="ticket-corner"><TicketRune ticket={ticket}/></span></div>
+    <div className="ticket-card-top"><span className="ticket-card-title">{ticket.title}</span>{newest && <span className="ticket-new">新入藏</span>}{!expanded && <span className="ticket-corner"><TicketRune ticket={ticket}/></span>}</div>
     <TicketRune ticket={ticket}/>
-    <div className="ticket-card-bottom"><span>“神秘”与认知边界</span><time dateTime={ticket.issuedAt}>{new Date(ticket.issuedAt).toLocaleDateString('zh-CN')}</time></div>
     {expanded && ticket.description && <p className="ticket-description">{ticket.description}</p>}
+    <div className="ticket-card-bottom"><span>“神秘”与认知边界</span><time dateTime={ticket.issuedAt}>{new Date(ticket.issuedAt).toLocaleDateString('zh-CN')}</time></div>
   </>;
 }
 
@@ -221,9 +221,9 @@ function WalletPanel() {
         }
       }}>
         {selected && <motion.div className="ticket-inspection" key="inspection" initial={false} animate={{ opacity: 1 }} exit={{ opacity: 0.999, transition: { duration } }}>
-          <motion.div className={`ticket-card ticket-card--expanded ticket-card--detail ${selected.artworkKind === 'talisman-v1' ? 'ticket-card--talisman' : 'ticket-card--legacy'}`} layoutId={`ticket-${selected.id}`} transition={{ layout: { duration, ease } }}>
+          <motion.div className={`ticket-card ticket-card--expanded ticket-card--detail ${selected.artworkKind === 'talisman-v1' ? 'ticket-card--talisman' : 'ticket-card--exhibit'}`} layoutId={`ticket-${selected.id}`} transition={{ layout: { duration, ease } }}>
             <button className="talisman-sheet-return" ref={sheetButton} aria-label={`放回票卡：${selected.title}`} title="点卡面放回票夹" onClick={putBack}><CardFace ticket={selected} newest={selected.id === newestId} expanded/></button>
-            <div className="talisman-tools">
+            {selected.artworkKind === 'talisman-v1' && <div className="talisman-tools">
               {draft !== null ? <form onSubmit={(event) => {
                 event.preventDefault();
                 if (useTicketWalletStore.getState().rename(selected.id, draft)) finishEdit();
@@ -236,14 +236,14 @@ function WalletPanel() {
               </form> : <>
                 <div className="talisman-name"><span title={selected.title}>{selected.title}</span>
                   <button className="talisman-rename" ref={renameButton} onClick={() => setDraft(selected.title)}>重命名</button></div>
-                {selected.artworkKind === 'talisman-v1' && <div className="talisman-actions">
+                <div className="talisman-actions">
                   <button onClick={printSelected}>打印纸样</button>
                   <a href={selected.imageUrl} download={selected.title + '.svg'}>下载印样</a>
-                </div>}
+                </div>
               </>}
               {nameError && <p role="alert">名称未能保存，请重试。</p>}
               {printError && <p role="status">当前浏览器无法打开打印，请下载印样后打印。</p>}
-            </div>
+            </div>}
             {selected.artworkKind === 'talisman-v1' && selected.imageUrl && createPortal(<div className="wallet-print-sheet" aria-hidden="true"><img src={selected.imageUrl} alt=""/></div>, document.body)}
           </motion.div>
         </motion.div>}

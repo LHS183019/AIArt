@@ -82,7 +82,7 @@ test('封印后不可改选或重复封印，完成后重置但冻结结果保�
   session.confirm(); session.turn(-1);
   session.confirm(); session.turn(-1);
   const selection = session.selection;
-  expect(selection).toEqual({ paperColor: 'C05', paperShape: 'B05', sigilMaterial: 'M07', sigilShape: 'E05' });
+  expect(selection).toEqual({ paperColor: 'C05', paperShape: 'B05', sigilMaterial: 'M07', sigilShape: 'G03' });
   session.back();
   expect(session.phase).toBe('material');
   expect(session.selection).toEqual(selection);
@@ -99,13 +99,18 @@ test('封印后不可改选或重复封印，完成后重置但冻结结果保�
   expect(result).toMatchObject({ ...selection });
 });
 
-test('印形只轮转五个元素，两代旧印样仍能凭名称恢复', () => {
+test('印形依次轮转元素、王国、七曜和玫瑰十字，新旧印样均可凭名称恢复', () => {
   const session = createSession();
   session.back();
-  for (const name of ['火', '水', '风', '土', '灵', '火']) {
+  const names = ['火', '水', '风', '土', '灵', '王国', '土星', '木星', '火星', '太阳', '金星', '水星', '月亮', '玫瑰十字'];
+  expect(stages[3].options.map(option => option.name)).toEqual(names);
+  for (const name of names) {
     expect(attributeLine(session.selection)).toBe('素白 · 碑 · 铅 · ' + name);
+    expect(restoreCardArtwork(attributeLine(session.selection))).toBe(renderCard(session.selection));
+    expect(renderPanel(session.selection, null, 0.5)).toContain('stroke-dashoffset');
     session.turn(1);
   }
+  expect(session.selection.sigilShape).toBe('E01');
   expect(restoreCardArtwork('素白 · 碑 · 铅 · 锚定')).toBe(renderCard({ ...session.selection, sigilShape: 'F03' }));
   expect(restoreCardArtwork('素白 · 碑 · 铅 · 迪伊七统护符')).toBe(renderCard({ ...session.selection, sigilShape: 'G06' }));
 });
