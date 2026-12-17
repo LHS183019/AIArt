@@ -1,3 +1,4 @@
+import { publicUrl } from '@/lib/publicUrl';
 import layoutJson from './layout.json';
 import exhibitsJson from './exhibits.json';
 import earthHeavenJson from './earth-heaven.json';
@@ -59,7 +60,7 @@ function readLayout(value: unknown): Layout {
     };
   });
   return {
-    floorplan: string(source.floorplan, 'data/layout.json floorplan'),
+    floorplan: publicUrl(string(source.floorplan, 'data/layout.json floorplan')),
     floorplanWidthMeters: positive(source.floorplanWidthMeters, 'data/layout.json floorplanWidthMeters'),
     floorplanDepthMeters: positive(source.floorplanDepthMeters, 'data/layout.json floorplanDepthMeters'),
     spawnPosition: tuple(source.spawnPosition, 3, 'data/layout.json spawnPosition'), exits, walls,
@@ -104,7 +105,7 @@ function readExhibits(value: unknown): ExhibitsData {
           const start = track.startSeconds ?? 0;
           const at = track.atSeconds;
           return {
-            url: string(track.url, `${key}.url`),
+            url: publicUrl(string(track.url, `${key}.url`)),
             atSeconds: at === undefined || at === 0 ? at : positive(at, `${key}.atSeconds`),
             startSeconds: start === 0 ? 0 : positive(start, `${key}.startSeconds`),
             durationSeconds: positive(track.durationSeconds, `${key}.durationSeconds`),
@@ -119,7 +120,7 @@ function readExhibits(value: unknown): ExhibitsData {
       const pages: BookPage[] = records(content.pages, `${where}.content.pages`).map((page, pageIndex) => {
         const pageWhere = `${where}.content.pages[${pageIndex}]`;
         const entry = object(page, pageWhere);
-        const result: BookPage = { url: string(entry.url, `${pageWhere}.url`) };
+        const result: BookPage = { url: publicUrl(string(entry.url, `${pageWhere}.url`)) };
         if (entry.alt !== undefined) result.alt = string(entry.alt, `${pageWhere}.alt`);
         if (entry.caption !== undefined) result.caption = string(entry.caption, `${pageWhere}.caption`);
         return result;
@@ -128,7 +129,7 @@ function readExhibits(value: unknown): ExhibitsData {
       return { ...base, type, display, content: { description, pages } };
     }
     return { id, title: string(row.title, `${where}.title`), position: tuple(row.position, 3, `${where}.position`), type, display, projectionWalls, projectionArt, soundtrack,
-      content: { url: string(content.url, `${where}.content.url`), description: string(content.description, `${where}.content.description`) } };
+      content: { url: publicUrl(string(content.url, `${where}.content.url`)), description: string(content.description, `${where}.content.description`) } };
   });
   return { exhibits };
 }
@@ -176,7 +177,7 @@ function readEarthHeaven(value: unknown) {
 
   return {
     exhibit, stars, revealAreas,
-    videoUrl: string(row.videoUrl, `${where}.videoUrl`),
+    videoUrl: publicUrl(string(row.videoUrl, `${where}.videoUrl`)),
     wall: { segments: segments.map(segment => segment.id), start, end, length, width: length - inset * 2, bottom, height, rotation: -Math.atan2(dz, dx) },
     triggerRadius: positive(row.triggerRadius, `${where}.triggerRadius`),
     revealSeconds: positive(row.revealSeconds, `${where}.revealSeconds`),

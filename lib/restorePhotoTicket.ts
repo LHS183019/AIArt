@@ -1,8 +1,9 @@
+import { publicUrl } from '@/lib/publicUrl';
 import { ITEMS, REELS, drawArchive, drawScaphe } from '@/public/mini-games/photo-tickets.js';
 
 async function loadPhoto(folder: string, src: string) {
   const photo = new Image();
-  photo.src = `/mini-games/${folder}/${src}`;
+  photo.src = publicUrl(`/mini-games/${folder}/${src}`);
   await photo.decode();
   return photo;
 }
