@@ -312,7 +312,8 @@
     </div>
   </div>
 
-  <script>
+  <script type="module">
+    import { createTicketContext, encodeTicket } from "../ticket-canvas.js";
     (() => {
       'use strict';
 
@@ -1612,9 +1613,7 @@
           { ch: '金', label: '冷银凝晶', col: PALETTE_RGB[4] }
         ][dominantIdx];
 
-        const c = document.createElement('canvas');
-        c.width = 360; c.height = 480;
-        const g = c.getContext('2d');
+        const g = createTicketContext();
 
         g.fillStyle = '#040406';
         g.fillRect(0, 0, 360, 480);
@@ -1660,7 +1659,7 @@
         g.font = '9.5px monospace';
         g.fillText('UNIT 01 · PARTICLE INK MORPHOGENESIS', 180, 446);
 
-        return c.toDataURL('image/png');
+        return encodeTicket(g.canvas);
       }
 
       function collectTicket() {

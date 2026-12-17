@@ -1,3 +1,4 @@
+import { createTicketContext, encodeTicket } from "../ticket-canvas.js";
 import * as THREE from './three.module.js';
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1216,10 +1217,7 @@ muteBtn.addEventListener('click', () => audio.toggleMute());
 let creationId = null;
 
 function renderEtchedCard() {
-  const c = document.createElement('canvas');
-  c.width = 360;
-  c.height = 480;
-  const g = c.getContext('2d');
+  const g = createTicketContext();
 
   // Pitch black etching ground
   g.fillStyle = '#030303';
@@ -1312,7 +1310,7 @@ function renderEtchedCard() {
   g.font = '9.5px monospace';
   g.fillText('UNIT 01 · COGNITIVE BOUNDARY', 180, 438);
 
-  return c.toDataURL('image/png');
+  return encodeTicket(g.canvas);
 }
 
 function imprintCocoon() {
