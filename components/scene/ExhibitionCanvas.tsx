@@ -10,6 +10,7 @@ import DebugFloorplan from './DebugFloorplan';
 import Exhibits from './Exhibits';
 import EarthHeaven from './EarthHeaven';
 import ExhibitWallGlow from './ExhibitWallGlow';
+import MirrorRoom from './MirrorRoom';
 import ExitMarkers from './ExitMarkers';
 import Installation from './Installation';
 import Roaming, { computePointer } from './Roaming';
@@ -65,6 +66,7 @@ function Exhibition({ active }: { active: boolean }) {
       <WallProjection active={active} player={player} />
       <ExhibitWallGlow player={player} overview={overview} lights={exhibitLights} environment={environment} muralWallLight={muralWallLight} />
       <DebugFloorplan player={player} overview={overview} />
+      <MirrorRoom player={player} overview={overview} environment={environment} />
       <ExitMarkers player={player} overview={overview} environment={environment} />
       <Suspense fallback={null}><Exhibits active={active} lights={exhibitLights} /></Suspense>
       <Suspense fallback={null}><EarthHeaven active={active} player={player} environment={environment} /></Suspense>

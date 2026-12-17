@@ -3,6 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import { DoubleSide, MathUtils, type Camera, type Mesh, type ShaderMaterial } from 'three';
 import { distanceAlongWall, walls } from './walls';
 import { muralCoverage, muralFadeGLSL } from './muralWallFade';
+import { mirrorRoom } from './mirrorRoomLayout';
 import { earthHeaven } from '@/data';
 
 const REVEAL_DISTANCE = 5.6;
@@ -96,6 +97,12 @@ function Ripple({ wall, player, overview, environment, muralWallLight }: {
     // Keep a readable collision boundary when the visitor strays off the path.
     const quiet = bordersTrail ? (1 - muralWallLight.current) * MathUtils.smoothstep(distance, 0.28, 0.92) : 0;
     current.proximity.value = (1 - MathUtils.smoothstep(distance, 0.45, REVEAL_DISTANCE)) * fade * (1 - 0.87 * quiet);
+    // Keep the mirror room dim, including only its stretch of the shared east wall.
+    const east = wall.start[0] === mirrorRoom.east && wall.end[0] === mirrorRoom.east;
+    const zOnWall = wall.start[1] + contact * wall.tangentZ;
+    if (wall.id.startsWith('mirror-') || (east && zOnWall >= mirrorRoom.north && zOnWall <= mirrorRoom.south)) {
+      current.proximity.value *= 0.055;
+    }
     current.contact.value = contact;
     current.muralWallLight.value = muralWallLight.current;
   });

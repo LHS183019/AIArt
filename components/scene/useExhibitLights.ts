@@ -5,6 +5,7 @@ import { earthHeaven, exhibits } from '@/data';
 import { useEarthHeaven } from '@/stores/useEarthHeaven';
 import { useWallProjection } from '@/stores/useWallProjection';
 import { useExhibitionStore } from '@/stores/useExhibitionStore';
+import { inMirrorRoom, mirrorRoom } from './mirrorRoomLayout';
 import { nearestWallDistance } from './walls';
 
 const REVEAL_DISTANCE = 10;
@@ -69,7 +70,8 @@ export default function useExhibitLights(player: Camera, overview: RefObject<num
       const toLight = direction.current.subVectors(light.position, player.position);
       const distance = toLight.length();
       light.proximity = 1 - MathUtils.smoothstep(distance, 0.85, REVEAL_DISTANCE);
-      const visible = light.proximity > 0 && (distance === 0 ||
+      const accessible = light.exhibit.id !== mirrorRoom.id || inMirrorRoom(player.position.x, player.position.z);
+      const visible = accessible && light.proximity > 0 && (distance === 0 ||
         distance < nearestWallDistance(player.position, toLight.divideScalar(distance)));
       light.visibility = Math.max(visible ? light.proximity : 0, mapVisibility) * light.popupFade * light.installationFade * environment.current;
     }
