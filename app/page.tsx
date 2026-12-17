@@ -12,6 +12,20 @@ export default function HomePage() {
         <nav aria-label="展览导览"><a href="#trailer">宣传视频</a><a href="#units">三个单元</a><a href="#team">团队介绍</a></nav>
       </header>
       <section className="entrance-cover" aria-labelledby="home-title">
+        <div className="cover-collage" aria-hidden="true">
+          <div className="cover-aura" />
+          <div className="cover-triptych">
+            <div className="cover-panel cover-panel-1" data-drift="58">
+              <img className="cover-panel-img" src="/images/cover-relic-litho.jpg" alt="" decoding="async" />
+            </div>
+            <div className="cover-panel cover-panel-2" data-drift="-76">
+              <img className="cover-panel-img" src="/images/cover-relic-litho.jpg" alt="" decoding="async" />
+            </div>
+            <div className="cover-panel cover-panel-3" data-drift="96">
+              <img className="cover-panel-img" src="/images/cover-relic-litho.jpg" alt="" decoding="async" />
+            </div>
+          </div>
+        </div>
         <h1 id="home-title" className="cover-title" aria-label={exhibitionCopy.name}><span className="cover-title-main" data-drift="8"><span className="title-quote">“</span><span>神秘</span><span className="title-quote">”</span></span><span className="cover-title-secondary" data-drift="8">与认知边界</span></h1>
         <div className="cover-action" data-reveal>
           <Link href="/exhibition" className="entrance-button" transitionTypes={['enter-gallery']}>进入展馆</Link>
