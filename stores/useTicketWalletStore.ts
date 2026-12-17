@@ -93,7 +93,7 @@ export const useTicketWalletStore = create<TicketWalletState>((set, get) => ({
     const title = value.trim();
     if (!shortText(title, 100)) return false;
     get().hydrate(true);
-    if (!get().tickets.some(ticket => ticket.id === id)) return false;
+    if (!get().tickets.some(ticket => ticket.id === id && ticket.artworkKind === 'talisman-v1')) return false;
     const tickets = get().tickets.map(ticket => ticket.id === id ? { ...ticket, title } : ticket);
     try {
       localStorage.setItem(TICKET_STORAGE_KEY, JSON.stringify({ version: 1, tickets }));

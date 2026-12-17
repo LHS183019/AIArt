@@ -1,0 +1,45 @@
+/* The viewport here is the exhibit iframe. Reserve room for the return action. */
+.ticket-result {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto auto auto;
+  justify-items: center;
+  align-items: center;
+  gap: clamp(6px, 2vh, 12px);
+  max-width: 100%;
+  max-height: calc(100dvh - 40px);
+  padding: clamp(10px, 3vh, 18px);
+  overflow-y: auto;
+}
+.ticket-result img {
+  min-height: 0;
+  max-height: 100%;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+.ticket-result p, .ticket-result .wallet-status {
+  margin: 0;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.ticket-result p {
+  max-height: 24dvh;
+  overflow-y: auto;
+}
+.ticket-result button { min-height: 36px; }
+
+/* Use the available width for a larger print in shallow desktop popups. */
+@media (min-width: 520px) and (max-height: 600px) {
+  .ticket-result {
+    width: min(570px, 100%);
+    height: min(410px, 100dvh - 40px);
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto auto auto minmax(0, 1fr);
+    column-gap: clamp(16px, 3vw, 26px);
+  }
+  .ticket-result img { grid-area: 1 / 1 / -1 / 2; }
+  .ticket-result p { grid-area: 2 / 2; max-height: 34dvh; }
+  .ticket-result .wallet-status { grid-area: 3 / 2; }
+  .ticket-result button { grid-area: 4 / 2; }
+}

@@ -140,21 +140,6 @@
       "display": "popup"
     },
     {
-      "id": "purple-test-01",
-      "title": "紫色单元测试展品",
-      "position": [
-        17.123,
-        1.5,
-        0.255
-      ],
-      "type": "image",
-      "content": {
-        "url": "/images/exhibits/purple-test-01.jpeg",
-        "description": "紫色单元测试展品。"
-      },
-      "display": "popup"
-    },
-    {
       "id": "video-test-01",
       "title": "奇珍异物档案馆",
       "position": [

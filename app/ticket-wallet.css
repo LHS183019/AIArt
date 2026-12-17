@@ -46,15 +46,16 @@ html:has(.ticket-wallet[open]){overflow:hidden}
 .wallet-page-tabs button{background:none;color:inherit;border:0;min-height:32px;cursor:pointer}
 .wallet-storage-error{position:absolute;z-index:7;bottom:16px;left:28px;font:11px var(--gallery-serif);color:#e9e6df;margin:0}
 .ticket-inspection{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;pointer-events:none;padding:34px}
-.ticket-card--expanded{pointer-events:auto;width:min(390px,68vw);height:470px;padding:28px 26px 56px;box-shadow:0 14px 30px #0009;cursor:pointer;align-content:start}
+.ticket-card--expanded{pointer-events:auto;box-shadow:0 14px 30px #0009}
 .ticket-card--expanded .ticket-card-top{position:relative;top:auto;left:auto;right:auto;padding:0}
 .ticket-card--expanded .ticket-card-title{font-size:26px}
-.ticket-card--expanded .ticket-corner{display:none}
-.ticket-card--expanded .ticket-rune{width:230px;height:230px;max-width:100%;margin:25px auto 18px}
 .ticket-card--expanded.ticket-card--detail{display:flex;flex-direction:column;gap:10px;width:min(390px,88vw);height:auto;max-height:90dvh;padding:18px;overflow:auto;cursor:default}
 .ticket-card--expanded.ticket-card--talisman .ticket-rune{width:100%;height:100%;max-width:none;margin:0;object-fit:contain}
 .talisman-sheet-return{width:100%;aspect-ratio:640/580;min-height:0;padding:0;border:0;background:none;color:inherit;cursor:pointer}
-.ticket-card--legacy .talisman-sheet-return{position:relative;height:auto;aspect-ratio:auto;padding:0 4px 34px}
+.ticket-card--detail.ticket-card--exhibit{width:min(460px,90vw);height:min(750px,90dvh,160vw);padding:clamp(16px,3dvh,24px)}
+.ticket-card--exhibit .talisman-sheet-return{display:flex;flex-direction:column;align-items:stretch;gap:clamp(8px,2dvh,18px);height:100%;aspect-ratio:auto}
+.ticket-card--exhibit .ticket-rune{flex:1 1 0;min-height:0;width:100%;height:0;margin:0}
+.ticket-card--exhibit .ticket-card-bottom{position:static;font-size:10px}
 .talisman-tools{position:relative;color:var(--gallery-paper);font:14px/1.4 var(--gallery-serif)}
 .talisman-name,.talisman-actions,.talisman-tools form{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .talisman-name{justify-content:space-between;flex-wrap:nowrap}
@@ -81,7 +82,7 @@ html:has(.ticket-wallet[open]){overflow:hidden}
   .wallet-print-sheet{display:block;width:130mm;max-width:100%;margin:0 auto;break-inside:avoid}
   .wallet-print-sheet img{display:block;width:100%;height:auto;print-color-adjust:exact;-webkit-print-color-adjust:exact}
 }
-.ticket-description{font:12px/1.7 var(--gallery-serif);text-align:center;color:#c8c5bd;margin:10px 0;max-height:60px;overflow:auto}
+.ticket-description{flex:none;font:13px/1.65 var(--gallery-serif);text-align:center;text-wrap:pretty;overflow-wrap:anywhere;color:#c8c5bd;margin:0;max-height:min(20dvh,6.6em);overflow:auto;scrollbar-width:thin}
 .wallet-receipt{position:fixed;z-index:34;bottom:34px;right:40px;max-width:calc(100vw - 48px);padding:18px 22px;background:#101010;color:var(--gallery-paper);border:1px solid #73716b;font:14px var(--gallery-serif);cursor:pointer}
 .wallet-receipt span{margin-left:24px;border-bottom:1px solid}
 @media(max-width:700px){
@@ -94,8 +95,8 @@ html:has(.ticket-wallet[open]){overflow:hidden}
 .ticket-new{font-size:8px}.ticket-corner{width:24px;height:26px}.ticket-corner .ticket-rune{width:28px;height:28px}
 .wallet-clasp{right:-22px;width:59px;height:46px}.wallet-clasp>span{left:16px;top:16px}
 .wallet-spine{width:20px;left:calc(50% - 10px)}
-.ticket-inspection{padding:24px}.ticket-card--expanded{width:76vw;height:430px;padding:26px 24px 50px}
-.ticket-card--expanded .ticket-card-title{font-size:24px}.ticket-card--expanded .ticket-rune{width:200px;height:200px;margin:24px auto 18px}
+.ticket-inspection{padding:16px}
+.ticket-card--expanded .ticket-card-title{font-size:22px}
 .wallet-receipt{right:24px;bottom:24px}
 }
 @media(prefers-reduced-motion:reduce){.wallet-entry svg{transition:none;animation:none!important}}
