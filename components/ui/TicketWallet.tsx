@@ -26,8 +26,19 @@ function WalletButton() {
 }
 
 /** No raw SVG/HTML is injected. A received stamp is displayed as an image. */
-function TicketRune({ ticket }: { ticket: WalletTicket }) {
-  if (ticket.imageUrl) return <img className="ticket-rune ticket-rune--image" src={ticket.imageUrl} alt={`${ticket.title}的印记`}/>;
+function TicketRune({ ticket, expanded = false }: { ticket: WalletTicket; expanded?: boolean }) {
+  const [preview, setPreview] = useState<string | null>(null);
+  if (ticket.imageUrl) return <img className="ticket-rune ticket-rune--image" src={preview ?? ticket.imageUrl} alt={`${ticket.title}的印记`}
+    onLoad={async event => {
+      const image = event.currentTarget;
+      if (!expanded || preview || !ticket.description || !ticket.imageUrl?.startsWith('data:image/png;base64,')) return;
+      if (image.naturalWidth !== 360 || image.naturalHeight !== 480) return;
+      try {
+        const { restorePhotoTicket } = await import('@/lib/restorePhotoTicket');
+        const restored = await restorePhotoTicket(image, ticket.description);
+        if (restored && image.isConnected) setPreview(restored);
+      } catch { /* The saved ticket remains visible if the source is unavailable. */ }
+    }}/>;
   const seed = [...ticket.id].reduce((sum, char) => (sum * 31 + char.charCodeAt(0)) >>> 0, 7);
   return <svg className="ticket-rune" viewBox="0 0 160 160" fill="none" role="img" aria-label={`${ticket.title}的印记`}>
     <circle cx="80" cy="80" r="58"/><circle cx="80" cy="80" r="51" strokeDasharray="2 7"/>
@@ -41,7 +52,7 @@ function CardFace({ ticket, newest, expanded = false }: { ticket: WalletTicket; 
   if (expanded && ticket.artworkKind === 'talisman-v1') return <TicketRune ticket={ticket}/>;
   return <>
     <div className="ticket-card-top"><span className="ticket-card-title">{ticket.title}</span>{newest && <span className="ticket-new">新入藏</span>}{!expanded && <span className="ticket-corner"><TicketRune ticket={ticket}/></span>}</div>
-    <TicketRune ticket={ticket}/>
+    <TicketRune key={ticket.id} ticket={ticket} expanded={expanded}/>
     {expanded && ticket.description && <p className="ticket-description">{ticket.description}</p>}
     <div className="ticket-card-bottom"><span>“神秘”与认知边界</span><time dateTime={ticket.issuedAt}>{new Date(ticket.issuedAt).toLocaleDateString('zh-CN')}</time></div>
   </>;

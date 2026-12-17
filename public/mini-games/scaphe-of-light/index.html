@@ -403,15 +403,10 @@
     </div>
   </div>
 
-  <script>
+  <script type="module">
+    import { encodeTicket } from "../ticket-canvas.js";
+    import { ITEMS, drawScaphe } from "../photo-tickets.js";
     (function () {
-      const ITEMS = [
-        { kind: 'image', src: './assets/view-01.jpg', alt: '陈哲《星骨仪：流光盏》实拍图 01' },
-        { kind: 'image', src: './assets/view-02.jpg', alt: '陈哲《星骨仪：流光盏》实拍图 02' },
-        { kind: 'image', src: './assets/view-03.jpg', alt: '陈哲《星骨仪：流光盏》实拍图 03' },
-        { kind: 'video' }
-      ];
-
       const stageFrame = document.getElementById('stage-frame');
       const stageImg = document.getElementById('stage-img');
       const stageVideo = document.getElementById('stage-video');
@@ -517,91 +512,15 @@
       // ---- Ticket Wallet Integration (exhibition:ticket) ----
       let creationId = null;
 
-      function renderTicketCard() {
-        const c = document.createElement('canvas');
-        c.width = 360;
-        c.height = 480;
-        const g = c.getContext('2d');
-
-        // Deep obsidian gallery background
-        g.fillStyle = '#060606';
-        g.fillRect(0, 0, 360, 480);
-
-        // Antique brass double hairline frame
-        g.strokeStyle = 'rgba(218, 178, 110, 0.42)';
-        g.lineWidth = 1;
-        g.strokeRect(14, 14, 332, 452);
-
-        // Draw active photo (or hero photo) inside museum crop window
-        const imgSource = (ITEMS[current].kind === 'image' && stageImg.complete && stageImg.naturalWidth > 0)
-          ? stageImg
-          : (heroImg.complete && heroImg.naturalWidth > 0 ? heroImg : null);
-
-        const winX = 28, winY = 30, winW = 304, winH = 264;
-        g.fillStyle = '#020202';
-        g.fillRect(winX, winY, winW, winH);
-
-        if (imgSource) {
-          const iw = imgSource.naturalWidth;
-          const ih = imgSource.naturalHeight;
-          const scale = Math.max(winW / iw, winH / ih);
-          const sw = winW / scale;
-          const sh = winH / scale;
-          const sx = (iw - sw) / 2;
-          const sy = (ih - sh) / 2;
-          g.save();
-          g.beginPath();
-          g.rect(winX, winY, winW, winH);
-          g.clip();
-          g.drawImage(imgSource, sx, sy, sw, sh, winX, winY, winW, winH);
-          g.restore();
-        }
-
-        // Subtle brass border around image window
-        g.strokeStyle = 'rgba(218, 178, 110, 0.36)';
-        g.strokeRect(winX, winY, winW, winH);
-
-        // Delicate astronomical Scaphe ring accent divider
-        g.beginPath();
-        g.moveTo(46, 326);
-        g.lineTo(164, 326);
-        g.moveTo(196, 326);
-        g.lineTo(314, 326);
-        g.strokeStyle = 'rgba(218, 178, 110, 0.35)';
-        g.lineWidth = 0.8;
-        g.stroke();
-
-        g.beginPath();
-        g.arc(180, 326, 7, 0, Math.PI * 2);
-        g.strokeStyle = 'rgba(230, 198, 138, 0.72)';
-        g.stroke();
-
-        // Card typography
-        g.fillStyle = '#f5f1e8';
-        g.textAlign = 'center';
-        g.font = '400 21px "Songti SC", "Noto Serif SC", serif';
-        g.fillText('星骨仪：流光盏', 180, 372);
-
-        g.fillStyle = 'rgba(238, 234, 226, 0.68)';
-        g.font = 'italic 11px Georgia, serif';
-        g.fillText('Celestial-cranial Instrument: Scaphe of Light', 180, 398);
-
-        g.fillStyle = 'rgba(226, 194, 138, 0.78)';
-        g.font = '11px -apple-system, sans-serif';
-        g.fillText('陈哲 · 2022–2023', 180, 424);
-
-        g.fillStyle = 'rgba(238, 234, 226, 0.42)';
-        g.font = '9.5px monospace';
-        g.fillText('UNIT 01 · ANCIENT TIME & COSMOS', 180, 448);
-
-        return c.toDataURL('image/png');
-      }
-
       function collectTicket() {
         if (!creationId) {
           creationId = globalThis.crypto?.randomUUID?.() ?? `scaphe-${Date.now()}-${Math.random()}`;
         }
-        const imageUrl = renderTicketCard();
+        // Draw active photo (or hero photo) inside museum crop window
+        const imgSource = (ITEMS[current].kind === 'image' && stageImg.complete && stageImg.naturalWidth > 0)
+          ? stageImg
+          : (heroImg.complete && heroImg.naturalWidth > 0 ? heroImg : null);
+        const imageUrl = encodeTicket(drawScaphe(imgSource));
         const description = '陈哲《星骨仪：流光盏》（2022–2023）。借郭守敬仰仪与人类颅缝意象，以身为度，见证天体运行与生命呼吸之间的光影节律。';
 
         cardImgEl.src = imageUrl;
