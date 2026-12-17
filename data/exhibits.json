@@ -1,6 +1,21 @@
 {
   "exhibits": [
     {
+      "id": "prelude-poster",
+      "title": "「神秘」与认知边界 · 动态海报",
+      "position": [
+        -15.75,
+        1.5,
+        -1.65
+      ],
+      "type": "iframe",
+      "content": {
+        "url": "/mini-games/exhibition-poster/index.html",
+        "description": "序厅主视觉动态海报。星盘之瞳与九星宿图悬浮于玄黑虚空之上——悬停星点可唤醒单星坐标，悬停瞳心点亮整幅星图；轻点画布激起星尘涟漪与逐星流明，亦可将此刻的星象拓印为纪念票收进票夹。"
+      },
+      "display": "popup"
+    },
+    {
       "id": "body-cosmos",
       "title": "身中宇宙",
       "position": [-2.45, 1.5, 4.24],
