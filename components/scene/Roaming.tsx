@@ -5,6 +5,7 @@ import { MathUtils, Vector3 } from 'three';
 import { layout } from '@/data';
 import { useExhibitionStore } from '@/stores/useExhibitionStore';
 import { useEarthHeaven } from '@/stores/useEarthHeaven';
+import { findZoneAt } from './exhibitionZones';
 import { getEntranceHeading, walk } from './walls';
 
 const MOVEMENT_KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD']);
@@ -200,6 +201,10 @@ export default function Roaming({ active, camera, overview, installationDragging
     walkView.projectionMatrixInverse.copy(camera.projectionMatrixInverse);
     walkView.updateMatrixWorld();
     if (getScene().camera !== walkView) getScene().set({ camera: walkView });
+
+    // Track which exhibition unit the visitor is currently standing in for spatial curatorial whispers.
+    const nextZone = findZoneAt(camera.position.x, camera.position.z)?.id ?? null;
+    useExhibitionStore.getState().setCurrentZone(nextZone);
     if (!exit) return;
 
     const [exitX, exitZ] = exit.position;

@@ -8,8 +8,12 @@ export interface ExitPrompt {
 
 export type InstallationPhase = 'entering' | 'operating' | 'leaving';
 
+export type ExhibitionZoneId = 'prelude' | 'unit-01' | 'unit-02' | 'unit-03';
+
 export interface ExhibitionState {
   activeExhibitId: string | null;
+  currentZoneId: ExhibitionZoneId | null;
+  setCurrentZone: (id: ExhibitionZoneId | null) => void;
   activeInstallationId: string | null;
   installationPhase: InstallationPhase | null;
   installationCursor: 'grab' | 'grabbing' | null;
@@ -48,6 +52,10 @@ export interface ExhibitionState {
 
 export const useExhibitionStore = create<ExhibitionState>((set, get) => ({
   activeExhibitId: null,
+  currentZoneId: null,
+  setCurrentZone: (currentZoneId) => {
+    if (get().currentZoneId !== currentZoneId) set({ currentZoneId });
+  },
   activeInstallationId: null,
   installationPhase: null,
   installationCursor: null,

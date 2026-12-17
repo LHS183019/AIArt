@@ -3,12 +3,15 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
+import { EXHIBITION_EPILOGUE } from '@/components/scene/exhibitionZones';
 import { useExhibitionStore, type ExitPrompt } from '@/stores/useExhibitionStore';
+import { useTicketWalletStore } from '@/stores/useTicketWalletStore';
 import './exit-confirmation.css';
 
 function ExitDialog({ prompt }: { prompt: ExitPrompt }) {
   const router = useRouter();
   const reducedMotion = useReducedMotion();
+  const ticketCount = useTicketWalletStore((state) => state.tickets.length);
   const dialog = useRef<HTMLDialogElement>(null);
   const stayButton = useRef<HTMLButtonElement>(null);
   const [phase, setPhase] = useState<'opening' | 'confirm' | 'returning' | 'leaving'>('opening');
@@ -57,8 +60,17 @@ function ExitDialog({ prompt }: { prompt: ExitPrompt }) {
         }} />
       {phase === 'confirm' && (
         <motion.div className="exit-question" initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-          transition={{ duration: reducedMotion ? 0 : 0.18 }}>
+          transition={{ duration: reducedMotion ? 0 : 0.24 }}>
+          <p className="exit-kicker">EPILOGUE · 结语</p>
           <h2 id="exit-title">离开展厅？</h2>
+          <div className="exit-epilogue">
+            {EXHIBITION_EPILOGUE.map((paragraph, idx) => <p key={idx}>{paragraph}</p>)}
+          </div>
+          <p className="exit-memory">
+            {ticketCount > 0
+              ? `此行已收入 ${ticketCount} 枚个人印记，可在「我的票夹」中随时回望。`
+              : '展厅内多件装置可拓印你的专属印记，随时可折返继续漫游。'}
+          </p>
           <div className="exit-actions">
             <button ref={stayButton} type="button" onClick={stay}>继续漫游</button>
             <button type="button" onClick={leave}>返回首页</button>

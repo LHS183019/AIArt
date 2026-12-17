@@ -29,15 +29,46 @@
 
 .exit-question {
   position: relative;
-  width: min(100%, 480px);
+  width: min(100%, 580px);
   text-align: left;
 }
 
+.exit-kicker {
+  margin: 0 0 12px;
+  font-size: 10.5px;
+  letter-spacing: 0.22em;
+  color: #6b675f;
+}
+
 .exit-question h2 {
-  margin: 0 0 44px;
+  margin: 0 0 24px;
   font-family: var(--gallery-serif);
-  font-size: clamp(32px, 5vw, 46px);
+  font-size: clamp(30px, 4.5vw, 42px);
   font-weight: 400;
+}
+
+.exit-epilogue {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0 0 22px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(22, 22, 22, 0.18);
+  font-family: var(--gallery-serif);
+  font-size: 14px;
+  line-height: 2;
+  color: #36342f;
+}
+
+.exit-epilogue p {
+  margin: 0;
+}
+
+.exit-memory {
+  margin: 0 0 34px;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: #6b675f;
 }
 
 .exit-actions {
