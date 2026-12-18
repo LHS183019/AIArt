@@ -78,6 +78,44 @@
       "display": "popup"
     },
     {
+      "id": "unit2-b-tarot",
+      "title": "韦特塔罗牌谱",
+      "position": [
+        1.8,
+        1.26,
+        4.38
+      ],
+      "type": "iframe",
+      "display": "popup",
+      "furnishing": {
+        "model": "tarot",
+        "facing": "north"
+      },
+      "content": {
+        "url": "/mini-games/unit2-b-divination/tarot.html",
+        "description": "从八张重绘的塔罗牌中选一张。先看画面，再读牌名，试着分辨哪些意义来自图像，哪些来自你带来的问题。"
+      }
+    },
+    {
+      "id": "unit2-b-orb",
+      "title": "占卜水晶球",
+      "position": [
+        3.96,
+        1.38,
+        4.07
+      ],
+      "type": "iframe",
+      "display": "popup",
+      "furnishing": {
+        "model": "orb",
+        "facing": "west"
+      },
+      "content": {
+        "url": "/mini-games/unit2-b-divination/index.html",
+        "description": "当一道反光掠过水晶球，眼前的光斑会不会连成某种熟悉的形状？转动视角，看看那个形象能在玻璃里停留多久。"
+      }
+    },
+    {
       "id": "c-ritual-implements",
       "title": "法衣、法剑与旌旗",
       "position": [
@@ -364,7 +402,7 @@
     {
       "id": "c-alchemy",
       "title": "炼金实验室的蒸馏器",
-      "position": [0.76, 1.95, -2.32],
+      "position": [0.74, 1.95, -2.562],
       "type": "image",
       "content": {
         "url": "/images/exhibits/c-materials/lab.jpg",
@@ -392,7 +430,7 @@
       "position": [
         1.16,
         0.85,
-        -2.15
+        -2.37
       ],
       "type": "image",
       "content": {
@@ -468,7 +506,7 @@
     {
       "id": "c-sigils",
       "title": "符印与星象",
-      "position": [0.74, 1.85, -1.07],
+      "position": [0.74, 1.85, -1.342],
       "type": "image",
       "content": {
         "url": "/images/exhibits/c-sigils.svg",
@@ -483,7 +521,7 @@
     {
       "id": "c-minerals",
       "title": "紫水晶簇",
-      "position": [1.1, 0.48, -0.86],
+      "position": [1.1, 0.48, -1.15],
       "type": "image",
       "content": {
         "url": "/images/exhibits/c-materials/crystal.jpg",

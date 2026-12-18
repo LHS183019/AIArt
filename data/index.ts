@@ -130,7 +130,7 @@ function readExhibits(value: unknown): ExhibitsData {
       const key = `${where}.furnishing`;
       const spec = object(row.furnishing, key);
       const model = displayModels.find(name => name === spec.model);
-      if (!model || (spec.facing !== 'east' && spec.facing !== 'south')) return fail(key, 'invalid display model or facing');
+      if (!model || (spec.facing !== 'east' && spec.facing !== 'south' && spec.facing !== 'north' && spec.facing !== 'west')) return fail(key, 'invalid display model or facing');
       furnishing = { model, facing: spec.facing };
     }
     const base = { id, title: string(row.title, `${where}.title`), position: tuple(row.position, 3, `${where}.position`), sources, furnishing };

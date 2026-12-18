@@ -11,6 +11,7 @@ import { WALL_RIPPLE_ORDER } from './WallRipples';
 // One line buffer per stand. The stationary orb anchor is the origin, +Z faces the visitor.
 function drawing(model: DisplayModel, height: number) {
   const vertices: number[] = [];
+  const glass: number[] = [];
   // Only the solid surfaces interrupt the wave pattern. Air between the legs stays open.
   const backing: number[] = [];
   function panel(a: Position3, b: Position3, c: Position3, d: Position3) {
@@ -28,7 +29,53 @@ function drawing(model: DisplayModel, height: number) {
     }));
   }
   const sides = [-1, 1];
-  if (model === 'robe') {
+  if (model === 'tarot') {
+    // Open table with a standing fan and two small stacks on the cloth.
+    const y = -.36;
+    for (const h of [y, y-.05]) loop([-.68,h,-.39],[.68,h,-.39],[.68,h,.31],[-.68,h,.31]);
+    panel([-.68,y,-.39],[.68,y,-.39],[.68,y,.31],[-.68,y,.31]);
+    for (const s of sides) {
+      const x = s*.59;
+      for (const z of [-.3,.22]) {
+        path([x,y-.05,z],[x,-height,z],[x-.04*s,-height,z],[x-.04*s,y-.05,z]);
+        path([x,y-.23,z],[x-.16*s,y-.05,z]);
+      }
+      path([x,.14-height,-.3],[x,.14-height,.22]);
+      for (const h of [.006,.022,.036]) {
+        const u = .46*s;
+        loop([u-.083,y+h,-.12],[u+.083,y+h,-.12],[u+.083,y+h,.16],[u-.083,y+h,.16]);
+      }
+    }
+    for (let i=-3; i<=3; i++) {
+      const a = i*.26;
+      const point = (x: number, v: number): Position3 =>
+        [x*Math.cos(a)+v*Math.sin(a), x*-Math.sin(a)+v*Math.cos(a)-.4, -.07-Math.abs(i)*.018-v*.22];
+      const l = i>0 ? .046 : -.115, r = i<0 ? -.046 : .115;
+      const v = Math.abs(i)*.013+.19;
+      panel(point(l,v),point(r,v),point(r,.59),point(l,.59));
+      path(point(l,v),point(l,.59),point(r,.59),point(r,v));
+      path(point(l+.012,v),point(l+.012,.574),point(r-.012,.574),point(r-.012,v));
+    }
+    loop([-.17,y,-.015],[.17,y,-.015],[.12,y+.09,-.07],[-.12,y+.09,-.07]);
+    ring(0,y+.04,-.01,.015);
+  } else if (model === 'orb') {
+    // A turned stand, two glints on the glass, and ripples around its foot.
+    const profile = [[-.24,.145],[-.28,.19],[-.32,.16],[-.4,.084],[-.46,.084],[-.49,.23],[-.525,.23],[-.56,.16],[-height+.09,.19],[-height+.045,.245],[-height,.245]];
+    for (const [h,r] of profile) ring(0,h,0,r,true,56);
+    for (let k=0;k<8;k++) {
+      const a = k*Math.PI/4;
+      path(...profile.map(([h,r]): Position3 => [r*Math.cos(a),h,r*Math.sin(a)]));
+    }
+    // The apparent silhouette of a sphere faces the eye, independent of the plinth.
+    const start = vertices.length;
+    ring(0,0,0,.28,false,80);
+    for (const r of [.216,.234]) path(...Array.from({length:17},(_,i): Position3 => {
+      const a=1.89+.045*i;
+      return [r*Math.cos(a),r*Math.sin(a),Math.sqrt(.28**2-r**2)];
+    }));
+    glass.push(...vertices.splice(start));
+    for (const r of [.34,.44,.57]) ring(0,.012-height,0,r,true,80);
+  } else if (model === 'robe') {
     const z = -0.22;
     path([-.8,.56,z],[.8,.56,z]);
     path([-.55,.56,z],[0,.79,z],[.55,.56,z]);
@@ -153,11 +200,12 @@ function drawing(model: DisplayModel, height: number) {
       path([-.34,y+.017,-.038],[.29,y+.017,-.115],[.365,y+.04,-.105],[.32,y+.04,-.082]);
     }
   }
-  return { vertices: new Float32Array(vertices), backing: new Float32Array(backing) };
+  return { glass: new Float32Array(glass), vertices: new Float32Array(vertices), backing: new Float32Array(backing) };
 }
 
 export default function MaterialDisplay({ light }: { light: ExhibitLight }) {
   const lines = useRef<LineSegments<BufferGeometry, LineBasicMaterial>>(null);
+  const globe = useRef<LineSegments<BufferGeometry, LineBasicMaterial>>(null);
   const surface = useRef<MeshBasicMaterial>(null);
   const { furnishing, position } = light.exhibit;
   const model = furnishing?.model;
@@ -172,11 +220,22 @@ export default function MaterialDisplay({ light }: { light: ExhibitLight }) {
     const opacity = state.isDebugMode || state.activeInstallationId ? 0 : fade * light.visibility * .9;
     obj.visible = opacity > .005;
     obj.material.opacity = opacity;
+    if (globe.current) {
+      globe.current.visible = obj.visible;
+      globe.current.material.opacity = opacity;
+      globe.current.lookAt(camera.position);
+    }
     surface.current.visible = obj.visible;
     surface.current.opacity = Math.min(1, opacity * 1.2);
   });
   if (!buffers) return null;
-  return <group name={`stand-${model}`} position={position} rotation-y={furnishing?.facing === 'east' ? Math.PI / 2 : 0}>
+  return <group name={`stand-${model}`} position={position} rotation-y={furnishing && { north: Math.PI, south: 0, east: Math.PI/2, west: -Math.PI/2 }[furnishing.facing]}>
+    {model === 'orb' && <lineSegments ref={globe} visible={false} renderOrder={WALL_RIPPLE_ORDER + 3} raycast={() => null}>
+      <bufferGeometry>
+        <bufferAttribute attach="attributes-position" args={[buffers.glass, 3]} />
+      </bufferGeometry>
+      <lineBasicMaterial transparent depthWrite={false} toneMapped={false} />
+    </lineSegments>}
     <mesh renderOrder={WALL_RIPPLE_ORDER + 2} raycast={() => null}>
       <bufferGeometry>
         <bufferAttribute attach="attributes-position" args={[buffers.backing, 3]} />

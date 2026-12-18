@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>占卜水晶球 · 预知未来</title>
+<link rel="stylesheet" href="./stage.css">
+<script type="importmap">
+{"imports":{"three":"../game-01/three.module.js","three/examples/jsm/environments/RoomEnvironment.js":"./RoomEnvironment.js"}}
+</script>
+</head>
+<body>
+<main data-mode="orb">
+  <section>
+    <small>02 B　/　预知未来</small>
+    <h1>玻璃与黄铜</h1>
+    <div aria-live="polite"><p id="caption">光与倒影</p><p id="note">拖动环绕球体，向上或向下拖动改变视角。滚动滚轮，靠近观察球内星尘。</p></div>
+  </section>
+  <div id="stage" tabindex="0" aria-label="拖动或用方向键环绕水晶球，滚轮缩放"></div>
+  <nav aria-label="展品操作">
+    <button id="shadow">暗部</button>
+    <button id="base">底座</button>
+    <button id="reset">归位</button>
+  </nav>
+</main>
+<div id="fallback" hidden><img src="./orb.webp" alt="占卜水晶球 · 展陈图"><p>三维展示暂不可用，当前为静态图版。</p></div>
+<script type="module" src="./exhibit.js"></script>
+</body>
+</html>
