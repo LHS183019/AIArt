@@ -40,6 +40,14 @@ const fragmentShader = /* glsl */ `
 function wallPatches(lights: ExhibitLight[]) {
   return lights.flatMap((light) => {
     const [x, y, z] = light.exhibit.position;
+    // Share the available brightness between nearby sources. Use one weight per
+    // orb across all its wall patches, including the short segments at bends.
+    const overlap = lights.reduce((sum, other) => {
+      if (other === light || !other.exhibit.furnishing) return sum;
+      const [ox, oy, oz] = other.exhibit.position;
+      return sum + 1 - MathUtils.smoothstep(Math.hypot(ox-x, oy-y, oz-z), 0, LIGHT_RADIUS);
+    }, 0);
+    const gain = 1 / (1 + overlap);
     return walls.flatMap((wall) => {
       const [ax, az] = wall.start;
       const along = distanceAlongWall(x, z, wall);
@@ -53,7 +61,7 @@ function wallPatches(lights: ExhibitLight[]) {
       const top = Math.min(wall.height, y + PATCH_RADIUS);
       const center = (first + last) / 2;
       return [{
-        light, wall,
+        light, wall, gain,
         coveredEnds: muralCoverage(wall, first / wall.length, last / wall.length),
         width: last - first,
         height: top - bottom,
@@ -88,7 +96,7 @@ function WallPatch({ patch, player, overview, environment, muralWallLight }: {
       ? light.proximity * light.brightness * light.popupFade * light.installationFade * overviewFade * environment.current
       : 0;
     surface.visible = strength > 0.001;
-    surface.material.uniforms.strength.value = strength;
+    surface.material.uniforms.strength.value = strength * patch.gain;
     surface.material.uniforms.muralWallLight.value = muralWallLight.current;
   });
 

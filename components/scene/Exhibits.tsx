@@ -10,6 +10,7 @@ import type { ExhibitLight } from './useExhibitLights';
 import { mirrorRoom } from './mirrorRoomLayout';
 import { WALL_RIPPLE_ORDER } from './WallRipples';
 import { nearestWallDistance } from './walls';
+import MaterialDisplay from './MaterialDisplay';
 
 const RADIUS = 0.13;
 const MIN_VISIBILITY = 0.008;
@@ -88,7 +89,7 @@ function ExhibitOrb({ light, active }: { light: ExhibitLight; active: boolean })
         <sphereGeometry args={[RADIUS, 24, 16]} />
         <meshBasicMaterial colorWrite={false} depthWrite={false} />
       </mesh>
-      <mesh ref={halo} visible={false} renderOrder={exhibit.id === mirrorRoom.id ? WALL_RIPPLE_ORDER + 2 : 0}>
+      <mesh ref={halo} visible={false} renderOrder={exhibit.furnishing ? WALL_RIPPLE_ORDER + 4 : exhibit.id === mirrorRoom.id ? WALL_RIPPLE_ORDER + 2 : 0}>
         <planeGeometry args={[HALO_SIZE, HALO_SIZE]} />
         <shaderMaterial vertexShader={lightVertex} fragmentShader={lightFragment} uniforms={lightUniforms}
           blending={AdditiveBlending} transparent depthWrite={false} toneMapped={false} />
@@ -129,7 +130,8 @@ export default function Exhibits({ active, lights }: { active: boolean; lights: 
     if (aimedId !== state.aimedExhibitId) state.setAimedExhibit(aimedId);
   });
 
-  return <group name="exhibits">{lights.map((light) =>
-    <ExhibitOrb key={light.exhibit.id} light={light} active={active} />,
-  )}</group>;
+  return <group name="exhibits">
+    {lights.map(light => <ExhibitOrb key={light.exhibit.id} light={light} active={active} />)}
+    {lights.map(light => light.exhibit.furnishing && <MaterialDisplay key={light.exhibit.id} light={light} />)}
+  </group>;
 }

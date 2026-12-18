@@ -31,16 +31,29 @@ export interface ProjectionTrack {
   durationSeconds: number;
 }
 
+export interface ExhibitSource {
+  label: string;
+  url: string;
+}
+
 export interface BookPage {
   url: string;
   alt?: string;
   caption?: string;
+  period?: string;
+  note?: string;
+  sources?: ExhibitSource[];
 }
+
+export const displayModels = ['robe', 'scroll', 'desk', 'lab', 'altar', 'seals', 'quartz'] as const;
+export type DisplayModel = typeof displayModels[number];
 
 interface ExhibitBase {
   id: string;
   title: string;
   position: Position3;
+  furnishing?: { model: DisplayModel; facing: 'east' | 'south' };
+  sources?: ExhibitSource[];
 }
 
 export interface MediaExhibit extends ExhibitBase {

@@ -8,7 +8,7 @@ import { exhibits } from '@/data';
 import UnitZoneWhisper from './UnitZoneWhisper';
 
 const workshop = exhibits.find((exhibit) => exhibit.display === 'scene');
-const book = exhibits.find((exhibit) => exhibit.display === 'book');
+const book = exhibits.find((exhibit) => exhibit.display === 'book' && exhibit.content.pages.length > 2 && !exhibit.content.pages[0].note);
 
 export default function ExhibitionOverlay() {
   const [started, setStarted] = useState(false);

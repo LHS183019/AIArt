@@ -94,6 +94,7 @@ export default function BookViewer({ title, pages }: { title: string; pages: Boo
   }, [pages, shownSpread]);
 
   useEffect(() => {
+    if (lastSpread === 0) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
       const target = event.target;
@@ -108,7 +109,7 @@ export default function BookViewer({ title, pages }: { title: string; pages: Boo
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [go]);
+  }, [go, lastSpread]);
 
   const onStageClick = (event: MouseEvent<HTMLDivElement>) => {
     const bounds = event.currentTarget.getBoundingClientRect();
@@ -117,6 +118,15 @@ export default function BookViewer({ title, pages }: { title: string; pages: Boo
   };
 
   const style = { '--book-turn-duration': `${BOOK_TURN_MS}ms` } as CSSProperties;
+
+  if (pages.length === 2) {
+    return <section className="book-pair" aria-label={title} data-book-viewer data-book-pages={pages.length}>
+      {pages.map((page, index) => <figure key={index}>
+        <img src={page.url} alt={page.alt ?? `${title} · 第 ${index + 1} 页`} />
+        {page.caption && <figcaption>{page.caption}</figcaption>}
+      </figure>)}
+    </section>;
+  }
 
   return (
     <section className="book-viewer" aria-label={`${title}，摊开的图册，共 ${pages.length} 页`} style={style}
