@@ -1,4 +1,5 @@
 import { publicUrl } from '@/lib/publicUrl';
+import { displayModels } from '../types';
 import layoutJson from './layout.json';
 import exhibitsJson from './exhibits.json';
 import earthHeavenJson from './earth-heaven.json';
@@ -18,6 +19,16 @@ function string(value: unknown, where: string): string {
 function positive(value: unknown, where: string): number {
   if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) return fail(where, 'expected positive finite number');
   return value;
+}
+function readSources(value: unknown, where: string) {
+  if (value === undefined) return undefined;
+  return records(value, where).map((source, index) => {
+    const key = `${where}[${index}]`;
+    const ref = object(source, key);
+    const url = string(ref.url, `${key}.url`);
+    if (!URL.canParse(url) || new URL(url).protocol !== 'https:') return fail(key, 'expected an HTTPS source');
+    return { label: string(ref.label, `${key}.label`), url };
+  });
 }
 function tuple(value: unknown, length: 2, where: string): Position2;
 function tuple(value: unknown, length: 3, where: string): Position3;
@@ -113,7 +124,16 @@ function readExhibits(value: unknown): ExhibitsData {
         });
       }
     }
-    const base = { id, title: string(row.title, `${where}.title`), position: tuple(row.position, 3, `${where}.position`) };
+    const sources = readSources(row.sources, `${where}.sources`);
+    let furnishing: Exhibit['furnishing'];
+    if (row.furnishing !== undefined) {
+      const key = `${where}.furnishing`;
+      const spec = object(row.furnishing, key);
+      const model = displayModels.find(name => name === spec.model);
+      if (!model || (spec.facing !== 'east' && spec.facing !== 'south')) return fail(key, 'invalid display model or facing');
+      furnishing = { model, facing: spec.facing };
+    }
+    const base = { id, title: string(row.title, `${where}.title`), position: tuple(row.position, 3, `${where}.position`), sources, furnishing };
     const description = string(content.description, `${where}.content.description`);
     if (display === 'book') {
       if (type !== 'image') return fail(where, 'book display requires type image');
@@ -123,13 +143,20 @@ function readExhibits(value: unknown): ExhibitsData {
         const result: BookPage = { url: publicUrl(string(entry.url, `${pageWhere}.url`)) };
         if (entry.alt !== undefined) result.alt = string(entry.alt, `${pageWhere}.alt`);
         if (entry.caption !== undefined) result.caption = string(entry.caption, `${pageWhere}.caption`);
+        if (entry.note !== undefined) {
+          result.note = string(entry.note, `${pageWhere}.note`);
+          result.period = string(entry.period, `${pageWhere}.period`);
+          result.sources = readSources(entry.sources, `${pageWhere}.sources`);
+          if (!result.caption || !result.sources?.length) fail(pageWhere, 'object needs caption and sources');
+        }
         return result;
       });
       if (pages.length < 2) fail(`${where}.content.pages`, 'book requires at least two pages');
+      if (pages.some(p => p.note) && !pages.every(p => p.note)) fail(where, 'incomplete object notes');
       return { ...base, type, display, content: { description, pages } };
     }
-    return { id, title: string(row.title, `${where}.title`), position: tuple(row.position, 3, `${where}.position`), type, display, projectionWalls, projectionArt, soundtrack,
-      content: { url: publicUrl(string(content.url, `${where}.content.url`)), description: string(content.description, `${where}.content.description`) } };
+    return { ...base, type, display, projectionWalls, projectionArt, soundtrack,
+      content: { url: publicUrl(string(content.url, `${where}.content.url`)), description } };
   });
   return { exhibits };
 }

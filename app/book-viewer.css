@@ -1,5 +1,9 @@
 /* 「book」展示类型：摊开的两页图册与 3D 翻页。 */
 .exhibit-content--book { margin-top: 4px; }
+.book-pair { display: grid; grid-template-columns: 1fr 2fr; gap: clamp(12px, 3vw, 36px); }
+.book-pair figure { margin: 0; min-width: 0; }
+.book-pair img { width: 100%; height: min(46svh, 39vw); object-fit: contain; background: #000; }
+.book-pair figcaption { text-align: center; font-size: 14px; margin-top: 10px; color: var(--gallery-muted); }
 
 .book-viewer {
   --book-turn-duration: 760ms;

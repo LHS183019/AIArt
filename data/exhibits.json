@@ -79,58 +79,391 @@
     },
     {
       "id": "c-ritual-implements",
-      "title": "法器与法衣",
-      "position": [2.25, 1.65, -3.43],
+      "title": "法衣、法剑与旌旗",
+      "position": [
+        2.25,
+        1.65,
+        -3.43
+      ],
       "type": "image",
       "content": {
-        "url": "/images/exhibits/c-collection-placeholder.svg",
-        "description": "壁挂展区，预留给法剑、法镜、法衣与令旗等展品。"
+        "description": "从衣背到剑身，星辰以怎样的形状落在器物上？",
+        "pages": [
+          {
+            "url": "/images/exhibits/c-materials/robe.jpg",
+            "caption": "天宫纹道袍",
+            "alt": "天宫纹道袍，清代，18 世纪晚期",
+            "period": "清代，18 世纪晚期",
+            "note": "先看衣背正中的圆形天宫，再沿着两袖寻找云间的小楼。道士张开双臂时，绣在缎面上的宫阙也跟着展开。",
+            "sources": [
+              {
+                "label": "大都会艺术博物馆 · 30.75.3 · 公共领域",
+                "url": "https://www.metmuseum.org/art/collection/search/68508"
+              }
+            ]
+          },
+          {
+            "url": "/images/exhibits/c-materials/robe-black.jpg",
+            "caption": "黑色地绣花鸟龙虎纹降衣",
+            "alt": "清代黑地降衣正面，两襟各绣一座宝塔，衣缘嵌有花鸟圆纹",
+            "period": "清代 · 刺绣",
+            "note": "衣襟敞开，两座宝塔分立左右。沿着塔下的彩云向外看，金色圆纹从衣摆一路排到双袖，飞鸟的姿态也一一变换。",
+            "sources": [
+              {
+                "label": "明尼阿波利斯艺术博物馆藏 · 故宫图录第 15 页",
+                "url": "https://www.dpm.org.cn/Uploads/file/2025/03/07/1741335953saIatXhEr260.pdf#page=15"
+              }
+            ]
+          },
+          {
+            "url": "/images/exhibits/c-materials/robe-kesi.jpg",
+            "caption": "缂丝降衣",
+            "alt": "清代缂丝降衣背面，环列的金色圆纹围着楼阁，云间散布人物与白鹤",
+            "period": "清代 · 缂丝",
+            "note": "这件降衣把楼阁放在背心，一圈金色圆纹围住它。再往外看，人物与白鹤穿行在云间。织工用不同颜色的纬线分段织出这些细小的形象。",
+            "sources": [
+              {
+                "label": "罗德岛设计学院博物馆藏 · 故宫图录第 13 页",
+                "url": "https://www.dpm.org.cn/Uploads/file/2025/03/07/1741335953saIatXhEr260.pdf#page=13"
+              }
+            ]
+          },
+          {
+            "url": "/images/exhibits/c-materials/sword.jpg",
+            "caption": "七星剑",
+            "alt": "七星剑，剑与鞘",
+            "period": "剑与鞘",
+            "note": "朱红的木鞘上有一条金龙。看向剑柄与鞘口相接的地方，铜护手做成了张口衔刃的兽首。下一张图里，剑已出鞘。",
+            "sources": [
+              {
+                "label": "国立台湾历史博物馆 · 2006.003.0159",
+                "url": "https://collections.nmth.gov.tw/CollectionContent.aspx?a=132&rno=2006.003.0159"
+              }
+            ]
+          },
+          {
+            "url": "/images/exhibits/c-materials/blade.jpg",
+            "caption": "七星剑出鞘",
+            "alt": "七星剑出鞘，剑身与北斗",
+            "period": "剑身与北斗",
+            "note": "七星剑的名字藏在剑身上。钢刃两面各有七个浅色圆点，取象北斗。把这七点与黑令旗两侧的星图对照，星辰在两件法器上各有一种画法。",
+            "sources": [
+              {
+                "label": "国立台湾历史博物馆 · 2006.003.0159",
+                "url": "https://collections.nmth.gov.tw/CollectionContent.aspx?a=132&rno=2006.003.0159"
+              }
+            ]
+          },
+          {
+            "url": "/images/exhibits/c-materials/mirror.jpg",
+            "caption": "双凤八卦镜",
+            "alt": "双凤八卦镜，唐代，8 世纪中晚期",
+            "period": "唐代，8 世纪中晚期",
+            "note": "两只凤鸟夹着镜钮，上方是圆形，下方是方形。镜背铭文把天地、八卦与日月星辰写在一起。这里借它观察法镜常见的八卦图式，原件的科仪用途尚未确认。",
+            "sources": [
+              {
+                "label": "克利夫兰艺术博物馆 · 1995.351 · 公共领域",
+                "url": "https://www.clevelandart.org/art/1995.351"
+              }
+            ]
+          },
+          {
+            "url": "/images/exhibits/c-materials/black.jpg",
+            "caption": "黑令旗",
+            "alt": "黑令旗，墨色布面，白绘符令",
+            "period": "墨色布面，白绘符令",
+            "note": "顺着中央的「令」字往下看，两笔绕出三个圈。两侧的南斗、北斗与星点相应。这样的旗平日可立在庙前，出巡时又能随行列移动。",
+            "sources": [
+              {
+                "label": "国立台湾历史博物馆 · 2009.007.0003",
+                "url": "https://collections.nmth.gov.tw/CollectionContent.aspx?a=132&rno=2009.007.0003"
+              }
+            ]
+          },
+          {
+            "url": "/images/exhibits/c-materials/flag.jpg",
+            "caption": "五营旗 · 南营",
+            "alt": "五营旗 · 南营，三角红旗",
+            "period": "三角红旗",
+            "note": "和长方形的黑令旗相比，这面旗的轮廓更尖，边缘缀有流苏。在五营旗里，青、红、白、黑、黄分别指向东、南、西、北和中央。红色标出南营。",
+            "sources": [
+              {
+                "label": "国立台湾历史博物馆 · 2010.012.0066",
+                "url": "https://collections.nmth.gov.tw/CollectionContent.aspx?RNO=2010.012.0066&a=132"
+              }
+            ]
+          }
+        ]
       },
-      "display": "popup"
+      "display": "book",
+      "furnishing": {
+        "model": "robe",
+        "facing": "south"
+      }
     },
     {
       "id": "c-talismans",
-      "title": "符箓与真形图",
+      "title": "纸符与玉册",
       "position": [3.93, 1.95, -3.48],
       "type": "image",
       "content": {
-        "url": "/images/exhibits/c-collection-placeholder.svg",
-        "description": "墙面图像展区，预留给符箓与真形图。"
+        "description": "同样是符，刻在玉上与印在纸上，读法有何不同？",
+        "pages": [
+          {
+            "url": "/images/exhibits/c-materials/tiger.jpg",
+            "caption": "天师镇宅符",
+            "alt": "天师镇宅符，新竹，纸本朱印",
+            "period": "新竹，纸本朱印",
+            "note": "张天师跨坐在虎背上。顺着上方的「敕令」往下看，可以找到法印和天师像。左右两字各把一组字合写在一起，分别读作「镇宅」和「光明」。",
+            "sources": [
+              {
+                "label": "国立台湾历史博物馆 · 2010.003.0200",
+                "url": "https://collections.nmth.gov.tw/CollectionContent.aspx?a=132&rno=2010.003.0200"
+              }
+            ]
+          },
+          {
+            "url": "/images/exhibits/c-materials/amulet.jpg",
+            "caption": "避疫符",
+            "alt": "避疫符，《绛雪园古方选注》 · 1737 年",
+            "period": "《绛雪园古方选注》 · 1737 年",
+            "note": "同一页上，左栏的字逐行排开，右栏的笔画却连成一道长符。这幅木刻记录了用朱砂在黄纸上书符避疫的习俗。另看《二十八宿符》，一张符又可从上到下读作天、人、地。",
+            "sources": [
+              {
+                "label": "Wellcome Collection · L0038691",
+                "url": "https://commons.wikimedia.org/wiki/File:Chinese_woodcut;_Talisman_against_epidemic_diseases_Wellcome_L0038691.jpg"
+              },
+              {
+                "label": "CC BY 4.0 · 缩放压缩",
+                "url": "https://creativecommons.org/licenses/by/4.0/"
+              },
+              {
+                "label": "世界宗教博物馆《二十八宿符》",
+                "url": "https://www.mwr.org.tw/xmdoc/cont?xsmsid=0H305752539510091777&sid=0H327660810469870607"
+              }
+            ]
+          },
+          {
+            "url": "/images/exhibits/c-materials/jade.jpg",
+            "caption": "玉道教符铭册",
+            "alt": "玉道教符铭册，元代，青玉填朱",
+            "period": "元代，青玉填朱",
+            "note": "红色笔画沿着玉面反复折转。把玉册想象成一间小屋，顶面刻风、云、雷、电、雨，底面列五行，两侧则环绕二十八宿的星名。读完这道符，需要转动整块玉。",
+            "sources": [
+              {
+                "label": "中国国家博物馆 · 玉道教符铭册",
+                "url": "https://www.chnmuseum.cn/zp/zpml/201812/t20181218_24596.shtml"
+              }
+            ]
+          }
+        ]
       },
-      "display": "popup"
+      "display": "book",
+      "furnishing": {
+        "model": "scroll",
+        "facing": "south"
+      }
     },
     {
       "id": "c-writing-table",
-      "title": "书符案几",
-      "position": [4.17, 0.87, -2.99],
+      "title": "书符案几 · 印版、灵签与丹壶",
+      "position": [
+        4.17,
+        0.87,
+        -2.99
+      ],
       "type": "image",
       "content": {
-        "url": "/images/exhibits/c-collection-placeholder.svg",
-        "description": "案面展区，预留给法印、签筒、朱砂砚台与经典。"
+        "description": "刻在木版上的符、写在竹签上的字和铸在壶身上的星图，分别怎样被人读懂？",
+        "pages": [
+          {
+            "url": "/images/exhibits/c-materials/talisman-block.jpg",
+            "caption": "木刻三夫人符咒印版",
+            "alt": "长方木版上刻着三夫人符令，版面留有红色痕迹",
+            "period": "1895–1945 年 · 木刻",
+            "note": "手绘符令时，法师依次落笔。需要印制多张时，刻工把笔画反刻在木版上，着色后便可覆纸拓印。看版首并排的三个钩形符号，它们代表道教的三清。",
+            "sources": [
+              {
+                "label": "国立台湾历史博物馆 · 2003.009.0884 · P003",
+                "url": "https://collections.culture.tw/Object?RNO=MjAwMy4wMDkuMDg4NA&SYSUID=11"
+              },
+              {
+                "label": "CC BY · 缩放压缩",
+                "url": "https://collections.culture.tw/files/11/JPG/20030090884_P003.jpg"
+              },
+              {
+                "label": "对照阅读 · 郑茂林《书符秘诀》",
+                "url": "https://collections.culture.tw/Object?RNO=MjAxMi4wMTYuMDAxOA%3D%3D&SYSUID=11"
+              }
+            ]
+          },
+          {
+            "url": "/images/exhibits/c-materials/zhenwu-case.jpg",
+            "caption": "真武感应灵签 · 签筒",
+            "alt": "朱漆签筒全貌，筒身分节，圆盖上有一枚球形钮",
+            "period": "故宫钦安殿 · 朱漆",
+            "note": "筒身一节节隆起，朱漆在常被触碰的棱边露出深色。钦安殿的签筒里放着四十九支竹签。打开下一张图，就能看到它们从筒中取出、逐支排开的样子。",
+            "sources": [
+              {
+                "label": "故宫博物院 · 钦安殿灵签资料",
+                "url": "https://www.dpm.org.cn/topic/2025snakeyear.html"
+              }
+            ]
+          },
+          {
+            "url": "/images/exhibits/c-materials/zhenwu-sticks.jpg",
+            "caption": "真武感应灵签 · 竹签",
+            "alt": "四十九支朱色竹签并排展开，签身刻有金色文字",
+            "period": "故宫钦安殿 · 竹",
+            "note": "每支竹签上都刻着签号和签名，再往下是等第，从「上大吉」到「下下」共分十等。抽出一支签，记下签号，便能在簿册里找到相应的签文。",
+            "sources": [
+              {
+                "label": "故宫博物院 · 钦安殿真武感应灵签",
+                "url": "https://www.dpm.org.cn/topic/2025snakeyear.html"
+              }
+            ]
+          },
+          {
+            "url": "/images/exhibits/c-materials/lots.jpg",
+            "caption": "真武灵签簿册",
+            "alt": "真武灵签簿册，钦安殿，册页局部",
+            "period": "钦安殿，册页局部",
+            "note": "真武大帝身边的侍从有人执旗，有人捧卷。画面下方还藏着龟蛇。签筒之外，钦安殿另有满文、汉文簿册各一部，记录祝香文和各签的详解。",
+            "sources": [
+              {
+                "label": "故宫博物院 · 钦安殿真武感应灵签簿册",
+                "url": "https://www.dpm.org.cn/topic/2025snakeyear.html"
+              }
+            ]
+          },
+          {
+            "url": "/images/exhibits/c-materials/tianyi-vessel.jpg",
+            "caption": "天一山人丹壶",
+            "alt": "天一山人丹壶全貌，方口两侧伸出双耳，壶身凸点排列成星图",
+            "period": "铜合金 · 双耳方壶",
+            "note": "从方形壶口向下看，口沿饰有八卦，壶身上一颗颗凸起的圆点排成星宿，两侧的耳上还藏着日月。壶底的「天一山人丹壶」留下了主人的别号。",
+            "sources": [
+              {
+                "label": "圣路易斯艺术博物馆 · 17:2005",
+                "url": "https://www.slam.org/collection/objects/43382/"
+              },
+              {
+                "label": "大都会艺术博物馆 · 底款释文",
+                "url": "https://www.metmuseum.org/art/collection/search/901356"
+              }
+            ]
+          }
+        ]
       },
-      "display": "popup"
+      "display": "book",
+      "furnishing": {
+        "model": "desk",
+        "facing": "south"
+      }
     },
     {
       "id": "c-alchemy",
-      "title": "炼金装置与图解",
+      "title": "炼金实验室的蒸馏器",
       "position": [0.76, 1.95, -2.32],
       "type": "image",
       "content": {
-        "url": "/images/exhibits/c-collection-placeholder.svg",
-        "description": "墙面图像展区，预留给炼金装置及其原理图。"
+        "url": "/images/exhibits/c-materials/lab.jpg",
+        "description": "从砖炉上方的玻璃容器看起，两根长颈向外斜伸。加热时，蒸气沿管移动，冷却后重新凝成液滴。伦敦威康医学历史博物馆用 16 至 17 世纪的器具布置了这间实验室。照片里的器物让人看见，炼金术士如何观察物质改变形态。"
       },
-      "display": "popup"
+      "display": "popup",
+      "furnishing": {
+        "model": "lab",
+        "facing": "east"
+      },
+      "sources": [
+        {
+          "label": "Wellcome Collection · L0001814",
+          "url": "https://commons.wikimedia.org/wiki/File:Alchemist%27s_Laboratory_showing_original_apparatus._Wellcome_L0001814.jpg"
+        },
+        {
+          "label": "CC BY 4.0 · 压缩",
+          "url": "https://creativecommons.org/licenses/by/4.0/"
+        }
+      ]
     },
     {
       "id": "c-ritual-table",
-      "title": "仪式桌",
-      "position": [1.16, 0.85, -2.15],
+      "title": "仪式桌 · 四元素与杯杖",
+      "position": [
+        1.16,
+        0.85,
+        -2.15
+      ],
       "type": "image",
       "content": {
-        "url": "/images/exhibits/c-collection-placeholder.svg",
-        "description": "桌面展区，预留给魔杖、圣杯与五芒星盘等仪式器物。"
+        "description": "火、水、风、土如何变成手里的四种器物？",
+        "pages": [
+          {
+            "url": "/images/exhibits/c-materials/four-elements.jpg",
+            "caption": "四元素法器",
+            "alt": "左上蓝色水杯、左下黄柄风匕首、右侧红色火杖与前方四色土元素盘，后方另有十字挂饰",
+            "period": "黄金黎明 · 巫术与魔法博物馆",
+            "note": "红色火杖的一端像一簇火焰，蓝色水杯的杯口像绽开的花瓣。下方，黄柄风匕首的刃尖指向左侧，土元素盘平放在桌上。试着想象手握杖、托杯、执刃、捧盘时，手掌分别朝向哪里。",
+            "sources": [
+              {
+                "label": "火杖 · 1990",
+                "url": "https://museumofwitchcraftandmagic.co.uk/object/fire-wand/"
+              },
+              {
+                "label": "水杯 · 1992",
+                "url": "https://museumofwitchcraftandmagic.co.uk/object/water-cup/"
+              },
+              {
+                "label": "风匕首 · 1991",
+                "url": "https://museumofwitchcraftandmagic.co.uk/object/air-dagger-knife-knife/"
+              },
+              {
+                "label": "土元素盘 · 1993",
+                "url": "https://museumofwitchcraftandmagic.co.uk/object/earth-pentacle/"
+              }
+            ]
+          },
+          {
+            "url": "/images/exhibits/c-materials/cup.jpg",
+            "caption": "仪式杯",
+            "alt": "仪式杯，Mal Corvus 私人收藏 · 2011 年摄",
+            "period": "Mal Corvus 私人收藏 · 2011 年摄",
+            "note": "杯身向下收束，细柄下接一个宽底座。对照前面的蓝色水杯，想象把拇指和食指移到细柄的不同位置，杯子的重心会怎样变化？",
+            "sources": [
+              {
+                "label": "Malcolm Lidbury · 仪式杯",
+                "url": "https://commons.wikimedia.org/wiki/File:Cup_Chalice_Witchcraft_tools.jpg"
+              },
+              {
+                "label": "CC BY-SA 3.0 · 缩放压缩",
+                "url": "https://creativecommons.org/licenses/by-sa/3.0/"
+              }
+            ]
+          },
+          {
+            "url": "/images/exhibits/c-materials/wand.jpg",
+            "caption": "仪式杖",
+            "alt": "仪式杖，Mal Corvus 私人收藏 · 2011 年摄",
+            "period": "Mal Corvus 私人收藏 · 2011 年摄",
+            "note": "四支杖并排放置，弯曲和分叉各不相同。顺着轮廓从一端看到另一端，试着判断手会握在哪里，哪一端会指向身外。",
+            "sources": [
+              {
+                "label": "Malcolm Lidbury · 仪式杖",
+                "url": "https://commons.wikimedia.org/wiki/File:Ritual_Wands.jpg"
+              },
+              {
+                "label": "CC BY-SA 3.0 · 缩放压缩",
+                "url": "https://creativecommons.org/licenses/by-sa/3.0/"
+              }
+            ]
+          }
+        ]
       },
-      "display": "popup"
+      "display": "book",
+      "furnishing": {
+        "model": "altar",
+        "facing": "east"
+      }
     },
     {
       "id": "c-sigils",
@@ -141,18 +474,36 @@
         "url": "/images/exhibits/c-sigils.svg",
         "description": "从圆心向外看。左图的三芒落在倒三角里，三角的三个顶点又落在方框上。右图的线印由三重圆环围合，名字沿圆周排列，外圈分成七格。走到转角的《赋物工作室》，你会选什么形状来围住自己的印记？两图据《仪式魔法全书》下册第 279、289 页简绘，省略部分字母与数字。"
       },
-      "display": "popup"
+      "display": "popup",
+      "furnishing": {
+        "model": "seals",
+        "facing": "east"
+      }
     },
     {
       "id": "c-minerals",
-      "title": "矿石与水晶",
+      "title": "紫水晶簇",
       "position": [1.1, 0.48, -0.86],
       "type": "image",
       "content": {
-        "url": "/images/exhibits/c-collection-placeholder.svg",
-        "description": "近地展区，预留给矿石与水晶。"
+        "url": "/images/exhibits/c-materials/crystal.jpg",
+        "description": "视线从灰色的基岩向上移，紫色逐渐加深。许多晶尖朝不同方向生长，每个晶面都在不同的角度反光。这簇紫水晶来自乌拉圭阿蒂加斯，宽约 14 厘米。再抬头看上方的符印，那里相似的棱角出自人的手。"
       },
-      "display": "popup"
+      "display": "popup",
+      "furnishing": {
+        "model": "quartz",
+        "facing": "east"
+      },
+      "sources": [
+        {
+          "label": "Rob Lavinsky, iRocks.com · Quartz-57048",
+          "url": "https://commons.wikimedia.org/wiki/File:Quartz-57048.jpg"
+        },
+        {
+          "label": "CC BY-SA 3.0 · 压缩",
+          "url": "https://creativecommons.org/licenses/by-sa/3.0/"
+        }
+      ]
     },
     {
       "id": "video-test-01",
