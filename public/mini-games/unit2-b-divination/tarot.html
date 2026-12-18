@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>韦特塔罗牌谱 · 预知未来</title>
+<link rel="stylesheet" href="./stage.css">
+<script type="importmap">
+{"imports":{"three":"../game-01/three.module.js","three/examples/jsm/environments/RoomEnvironment.js":"./RoomEnvironment.js"}}
+</script>
+</head>
+<body>
+<main data-mode="tarot">
+  <section>
+    <small>02 B　/　预知未来</small>
+    <h1>八幅图解</h1>
+    <div aria-live="polite"><p id="caption"></p><p id="note"></p></div>
+  </section>
+  <div id="stage" tabindex="0" aria-label="点击侧牌或用左右方向键选牌，点击主牌或用上下方向键翻面"></div>
+  <nav aria-label="展品操作">
+    <button id="previous">上一张</button>
+    <button id="next">下一张</button>
+    <button id="flip">翻面</button>
+    <button id="reset">归位</button>
+  </nav>
+</main>
+<div id="fallback" hidden><img src="./deck.webp" alt="韦特塔罗牌谱 · 展陈图"><p>三维展示暂不可用，当前为静态图版。<a style="color:inherit" href="./fool.webp">查看愚者</a></p></div>
+<script type="module" src="./exhibit.js"></script>
+</body>
+</html>

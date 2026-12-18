@@ -45,14 +45,14 @@ export interface BookPage {
   sources?: ExhibitSource[];
 }
 
-export const displayModels = ['robe', 'scroll', 'desk', 'lab', 'altar', 'seals', 'quartz'] as const;
+export const displayModels = ['robe', 'scroll', 'desk', 'lab', 'altar', 'seals', 'quartz', 'tarot', 'orb'] as const;
 export type DisplayModel = typeof displayModels[number];
 
 interface ExhibitBase {
   id: string;
   title: string;
   position: Position3;
-  furnishing?: { model: DisplayModel; facing: 'east' | 'south' };
+  furnishing?: { model: DisplayModel; facing: 'east' | 'south' | 'north' | 'west' };
   sources?: ExhibitSource[];
 }
 
