@@ -9,7 +9,3 @@ test-results/
 playwright-report/
 .env*
 !.env.example
-/public/**/*.mp4
-/public/**/*.mp3
-/public/**/*.jpeg
-/public/**/*.png
